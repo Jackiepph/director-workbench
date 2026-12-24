@@ -1,0 +1,196 @@
+﻿<!DOCTYPE html>
+<!--
+  导演工作台 · Director Workbench (DWB)
+  Copyright (c) 2026 二次元bug
+  Repository: https://github.com/Jackiepph/director-workbench
+  License: PolyForm-Noncommercial-1.0.0 (Non-Commercial Open Source)
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<title>分镜头脚本 · 比较 — 导演工作台</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:13px/1.55 system-ui,"Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;height:100vh;overflow:hidden}
+header{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);flex:none}
+h1{font-size:14px;margin:0;font-weight:600}
+.sp1{flex:1}
+.btn{background:var(--studio-panel-grad);border:1px solid var(--line2);color:var(--text);border-radius:8px;padding:5px 12px;cursor:pointer;font-size:12px}
+.btn.pr{background:var(--ac2-grad);border-color:var(--studio-ac-line)}
+.btn.sm{padding:3px 9px;font-size:11px}
+.hint{color:var(--dim);font-size:12px}
+main{flex:1;min-height:0;overflow:auto;padding:14px 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:10px;background:var(--panel);display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.card.added{border-color:var(--studio-ac-line)}
+.card.dropped{border-color:color-mix(in srgb, var(--bad) 45%, transparent);opacity:.72}
+.card.changed{border-color:color-mix(in srgb, var(--warn) 45%, transparent)}
+.card-h{display:flex;align-items:center;gap:8px;padding:8px 11px;border-bottom:1px solid var(--line);font-size:12px;flex:none}
+.card-h .no{font-family:ui-monospace,Consolas,monospace;color:var(--blue);font-weight:600}
+.card-h .badge{font-size:10px;border-radius:999px;padding:1px 7px;border:1px solid var(--line2);color:var(--tx2)}
+.badge.new{border-color:var(--studio-ac-line);color:var(--ac)}
+.badge.gone{border-color:color-mix(in srgb, var(--bad) 45%, transparent);color:var(--bad)}
+.badge.mod{border-color:color-mix(in srgb, var(--warn) 45%, transparent);color:var(--warn)}
+.card-b{padding:10px 11px;font-size:12px;line-height:1.6;color:var(--tx);max-height:190px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.meta{display:flex;gap:10px;flex-wrap:wrap;padding:0 11px 8px;font-size:11px;color:var(--dim)}
+.card-f{display:flex;gap:6px;padding:8px 11px;border-top:1px solid var(--line);flex-wrap:wrap}
+textarea{width:100%;background:var(--well);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:7px;font:11.5px/1.55 inherit;resize:vertical;min-height:70px}
+footer{display:flex;gap:8px;align-items:center;padding:9px 16px;border-top:1px solid var(--line);flex:none}
+.toast{position:fixed;left:50%;bottom:52px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--ac);color:var(--ac);padding:8px 16px;border-radius:8px;font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.empty{padding:34px;text-align:center;color:var(--dim)}
+.chk{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--dim)}
+</style>
+<link rel="stylesheet" href="core/studio-theme.css">
+</head>
+<body>
+<header>
+  <h1>分镜头脚本 · 比较</h1>
+  <span class="hint" id="proj"></span>
+  <span class="sp1"></span>
+  <span class="hint" id="sum"></span>
+  <label class="chk"><input type="checkbox" id="onlyDiff"/> 只看有变化</label>
+  <button class="btn sm" id="copyAll">复制全部提示词</button>
+</header>
+<main id="main"></main>
+<footer>
+  <span class="hint" id="status">每张卡可单独生成提示词并复制，用于资产/画面生成</span>
+  <span class="sp1"></span>
+  <button class="btn" id="closeWin">关闭</button>
+</footer>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+  var state = { shots: [], prev: [], project: '', at: '' };
+
+  function el(t, c, x){ var e = document.createElement(t); if(c) e.className = c; if(x != null) e.textContent = x; return e; }
+  function qs(k){ try{ return new URLSearchParams(location.search).get(k) || ''; }catch(e){ return ''; } }
+  function toast(m){ var t = document.getElementById('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t.__t); t.__t = setTimeout(function(){ t.classList.remove('on'); }, 1500); }
+
+  function prevMap(){
+    var m = {};
+    (state.prev || []).forEach(function(p){ m[p.no] = p; });
+    return m;
+  }
+
+  function statusOf(cur, prev){
+    if(!prev) return 'new';
+    var diffs = [];
+    if(String(cur.desc) !== String(prev.desc)) diffs.push('画面');
+    if(String(cur.dlg) !== String(prev.dlg)) diffs.push('对白');
+    if(String(cur.size) !== String(prev.size)) diffs.push('景别');
+    if(String(cur.dur) !== String(prev.dur)) diffs.push('时长');
+    return diffs.length ? 'changed' : 'same';
+  }
+
+  function promptOf(s){
+    var L = [];
+    L.push('【' + (s.no || '') + '】');
+    if(s.scene) L.push('场次：第 ' + s.scene + ' 场');
+    if(s.size || s.move) L.push('镜头：' + [s.size, s.move].filter(Boolean).join(' · '));
+    L.push('');
+    L.push(String(s.desc || '').trim());
+    if(String(s.dlg || '').trim()){ L.push(''); L.push('对白：'); L.push(String(s.dlg).trim()); }
+    return L.join(String.fromCharCode(10));
+  }
+
+  function copy(v){
+    try{
+      navigator.clipboard.writeText(v).then(function(){ toast('已复制'); }).catch(function(){ legacy(v); });
+    }catch(e){ legacy(v); }
+  }
+  function legacy(v){
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = v; ta.style.cssText = 'position:fixed;left:-9999px';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('已复制');
+    }catch(e){}
+  }
+
+  function render(){
+    var main = document.getElementById('main');
+    main.innerHTML = '';
+    var pm = prevMap();
+    var shown = state.shots.map(function(s){ return { s: s, st: statusOf(s, pm[s.no]) }; });
+    var onlyDiff = document.getElementById('onlyDiff').checked;
+    if(onlyDiff) shown = shown.filter(function(x){ return x.st !== 'same'; });
+
+    document.getElementById('proj').textContent = state.project ? (state.project + (state.at ? ' · ' + state.at : '')) : '';
+    var added = shown.filter(function(x){ return x.st === 'new'; }).length;
+    var changed = shown.filter(function(x){ return x.st === 'changed'; }).length;
+    var same = shown.filter(function(x){ return x.st === 'same'; }).length;
+    document.getElementById('sum').textContent = '共 ' + state.shots.length + ' 镜 · 新增 ' + added + ' · 修改 ' + changed + ' · 未变 ' + same;
+
+    if(!shown.length){
+      main.appendChild(el('div', 'empty', state.shots.length ? '没有有变化的镜头（取消勾选「只看有变化」可看全部）' : '还没有分镜数据。先在 03 环节保存一个版本，再来比较。'));
+      return;
+    }
+
+    var g = el('div', 'grid');
+    shown.forEach(function(x){
+      var s = x.s, st = x.st;
+      var card = el('div', 'card ' + (st === 'new' ? 'added' : (st === 'changed' ? 'changed' : '')));
+      var h = el('div', 'card-h');
+      h.appendChild(el('span', 'no', s.no || '—'));
+      var label = st === 'new' ? '新增' : (st === 'changed' ? '已修改' : '未变');
+      h.appendChild(el('span', 'badge ' + (st === 'new' ? 'new' : (st === 'changed' ? 'mod' : '')), label));
+      card.appendChild(h);
+
+      var meta = el('div', 'meta');
+      if(s.size || s.move) meta.appendChild(el('span', null, [s.size, s.move].filter(Boolean).join(' · ')));
+      if(s.dur) meta.appendChild(el('span', null, s.dur + 's'));
+      if(s.scene) meta.appendChild(el('span', null, '第 ' + s.scene + ' 场'));
+      card.appendChild(meta);
+
+      var b = el('div', 'card-b');
+      b.textContent = String(s.desc || '') + (String(s.dlg || '').trim() ? (String.fromCharCode(10, 10) + '对白：' + String(s.dlg).trim()) : '');
+      card.appendChild(b);
+
+      var ta = el('textarea');
+      ta.value = promptOf(s);
+      ta.style.display = 'none';
+      card.appendChild(ta);
+
+      var f = el('div', 'card-f');
+      var gen = el('button', 'btn sm', '生成提示词');
+      gen.onclick = function(){
+        var open = ta.style.display === 'none';
+        ta.style.display = open ? '' : 'none';
+        gen.textContent = open ? '收起提示词' : '生成提示词';
+      };
+      var cp = el('button', 'btn sm pr', '复制');
+      cp.onclick = function(){ copy(ta.style.display === 'none' ? promptOf(s) : ta.value); };
+      f.appendChild(gen); f.appendChild(cp);
+      card.appendChild(f);
+
+      g.appendChild(card);
+    });
+    main.appendChild(g);
+  }
+
+  window.__dw4160_set = function(json){
+    try{
+      var o = typeof json === 'string' ? JSON.parse(json) : json;
+      state.shots = (o && o.shots) || [];
+      state.prev = (o && o.prev) || [];
+      state.project = (o && o.project) || '';
+      state.at = (o && o.at) || '';
+      render();
+    }catch(e){}
+  };
+
+  document.getElementById('onlyDiff').onchange = render;
+  document.getElementById('copyAll').onclick = function(){
+    var all = state.shots.map(promptOf).join(String.fromCharCode(10, 10) + '—————' + String.fromCharCode(10, 10));
+    if(!all){ toast('没有内容'); return; }
+    copy(all);
+  };
+  document.getElementById('closeWin').onclick = function(){ try{ window.close(); }catch(e){} };
+
+  window.__dw4160_set(qs('data'));
+  window.dwDesktop?.onWindowPayload?.(payload=>{if(payload?.kind==='diff')window.__dw4160_set(payload.data);});
+})();
+</script>
+<script src="core/dw-i18n.js"></script>
+</body>
+</html>

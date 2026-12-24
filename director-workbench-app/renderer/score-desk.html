@@ -1,0 +1,357 @@
+<!doctype html>
+<!--
+  导演工作台 · Director Workbench (DWB)
+  Copyright (c) 2026 二次元bug
+  Repository: https://github.com/Jackiepph/director-workbench
+  License: PolyForm-Noncommercial-1.0.0 (Non-Commercial Open Source)
+-->
+<html lang="zh-CN">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: file:; media-src 'self' data: blob: file:; connect-src http://127.0.0.1:11434 blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>声场配乐台</title>
+<link rel="stylesheet" href="core/studio-theme.css">
+<link rel="stylesheet" href="core/score-desk.css">
+<link rel="stylesheet" href="core/score-host.css">
+<link rel="stylesheet" href="core/score-api.css">
+<link rel="stylesheet" href="core/score-toolbar.css">
+<link rel="stylesheet" href="core/score-layout.css">
+</head>
+<body>
+<script src="core/score-strings.js"></script>
+<script src="core/score-i18n.js"></script>
+<script src="core/score-appearance.js"></script>
+<header id="scoreBar" aria-label="配乐工具栏">
+ <div class="sb-brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><b class="sb-stage" hidden>09 <span>配乐</span></b><b class="sb-studio">声场配乐台</b></div>
+ <div class="sb-name">
+  <input id="projectName" aria-label="项目名" maxlength="90" placeholder="未命名配乐" autocomplete="off">
+  <label class="sb-picker sb-stage" hidden><select id="sbTasks" aria-label="项目配乐"></select></label>
+ </div>
+ <div class="sb-set sb-stage" data-compact="680" hidden>
+  <button data-command="list" data-icon="list">任务总览</button>
+  <button data-command="new" data-icon="new">新配乐</button>
+ </div>
+ <div class="sb-set sb-stage" hidden>
+  <select id="sbVersions" aria-label="版本"></select>
+  <button data-command="more" data-icon="layers">版本操作</button>
+ </div>
+ <button data-command="suggestion" data-icon="suggestion" class="sb-accent" hidden>按建议新建版本</button>
+ <button data-command="cancel" data-icon="cancel" class="sb-warn" hidden>取消生成</button>
+ <span class="sb-space"></span>
+ <span id="sbDuration" class="mono"></span>
+ <button id="sbInfo" data-icon="info" popovertarget="sbDetails">配乐信息</button>
+ <div class="sb-set sb-cut" data-compact="740">
+  <button id="undo" data-icon="undo" title="撤销 Ctrl+Z" disabled>撤销</button>
+  <button id="redo" data-icon="redo" title="重做 Ctrl+Shift+Z" disabled>重做</button>
+ </div>
+ <div class="sb-set sb-cut" data-compact="900">
+  <button id="projectOpen" data-icon="open">打开项目</button>
+  <button id="projectSave" data-icon="save" title="将配乐、混音和视频路径保存为项目文件">保存项目</button>
+  <button id="exportOpen" data-icon="export">导出作品</button>
+ </div>
+ <div class="sb-set sb-cut">
+  <button id="dwRead" data-icon="timeline">读取时间轴</button>
+  <button id="dwNine" data-icon="bookmark" title="保存为当前项目的本机候选版本">保存至 09</button>
+  <button id="dwAgent" data-icon="agent" title="保存至 09，并打开当前环节 Agent">Agent</button>
+  <button id="dwApply" data-icon="apply" class="dw-action">放入音乐轨</button>
+ </div>
+ <div class="sb-set sb-stage sb-cut" hidden>
+  <button data-command="lock" data-icon="unlock">锁定环节</button>
+  <button data-command="window" data-icon="window" class="sb-accent">独立窗口</button>
+ </div>
+ <div class="sb-set sb-studio sb-cut">
+  <button id="dwBack" data-icon="back" title="回到导演工作台，保留配乐窗口">导演工作台</button>
+  <button id="dwDock" data-icon="dock" class="sb-accent">进入 09 配乐</button>
+ </div>
+ <button id="sbMore" data-icon="overflow" popovertarget="sbExtras" hidden>更多操作</button>
+ <div id="sbExtras" class="sb-pop" popover="auto"></div>
+ <div id="sbDetails" class="sb-pop" popover="auto">
+  <b id="dwName">独立创作</b>
+  <span id="dwState" role="status" aria-live="polite">可从 05 故事板、06 镜头卡或 07 成片读取时间轴</span>
+  <span id="saveState" role="status">本地项目</span>
+  <span id="sbSaved" hidden></span>
+  <span id="sbNotice" hidden></span>
+ </div>
+ <input type="file" id="openFile" accept=".json,application/json" hidden>
+</header>
+<dialog id="dwSend" aria-labelledby="dwSendName"><div class="dialogHead"><h2 id="dwSendName">保存至 09 配乐</h2></div>
+ <div class="body stack"><b id="dwSendProject"></b><p>将在此项目保存配乐、剧本与意图的本机草稿，不修改音乐轨。</p><div class="actions"><button class="primary" id="dwSendOk">保存至 09</button><button id="dwSendCancel">取消</button></div></div></dialog>
+<dialog id="dwRange" aria-labelledby="dwDialogTitle">
+ <div class="dialogHead"><h2 id="dwDialogTitle">时间轴配乐</h2><button id="dwClose" aria-label="关闭时间轴面板">关闭</button></div>
+ <div class="body stack">
+  <div class="dw-title-line"><b id="dwProject"></b><span id="dwOverview" class="mono"></span></div>
+  <div id="dwOptions" class="stack">
+   <div class="dw-choices" role="group" aria-label="读取范围">
+    <button data-range="all">整条时间轴</button><button data-range="work">工作区</button>
+    <button data-range="clip">当前镜头</button><button data-range="custom">自定范围</button>
+   </div>
+   <div class="dw-graph">
+    <div id="dwScale"><span id="dwShots"></span><span id="dwSlice"></span><i id="dwMarker"></i></div>
+    <div class="dw-title-line mono"><span>00:00.000</span><span id="dwTimeTotal"></span></div>
+   </div>
+   <div class="dw-inputs">
+    <label>起点（秒）<input type="number" id="dwIn" min="0" step=".001"></label>
+    <label>终点（秒）<input type="number" id="dwOut" min="0" step=".001"></label>
+    <div class="dw-count"><span>选中范围</span><strong id="dwCount"></strong></div>
+   </div>
+   <div class="dw-inputs" id="dwSettings">
+    <label>配乐手法<select id="dwStyle"></select></label>
+    <label class="dw-auto"><input type="checkbox" id="dwCompose" checked> 按镜头落点编曲</label>
+   </div>
+   <div id="dwExisting" hidden><label>继续编辑音乐轨上的配乐<select id="dwVersions"><option value="">新建配乐</option></select></label></div>
+   <div id="dwExplain" class="note"></div>
+  </div>
+  <div id="dwWarn" role="alert"></div>
+  <div class="dw-bottom">
+   <span id="dwProgress" role="status"></span>
+   <button id="dwRefresh">重新读取</button>
+   <button id="dwGo" class="dw-action">载入并编曲</button>
+  </div>
+ </div>
+</dialog>
+<dialog id="dwScriptPanel" class="large" aria-labelledby="dwScriptTitle">
+ <div class="dialogHead"><h2 id="dwScriptTitle">读取项目剧本</h2><button id="dwScriptClose">取消</button></div>
+ <div class="body stack">
+  <p class="note" id="dwScriptTip">选中一段文字即可只取选区，未选择时使用全部。这里的修改仅用于配乐任务。</p>
+  <textarea id="dwScriptPreview" aria-describedby="dwScriptTip" aria-label="项目剧本预览" rows="14" spellcheck="false"></textarea>
+  <div class="dw-bottom">
+   <span class="note" id="dwLength"></span>
+   <button id="dwReplace">替换输入框内容</button>
+   <button id="dwAppend" class="primary">追加到分镜</button>
+  </div>
+ </div>
+</dialog>
+
+<div class="wrap">
+ <aside class="rail">
+  <div class="sectionHead"><h2>配乐手法</h2><button id="guide" title="查看手法与制作单">说明</button></div>
+  <nav id="presets" aria-label="选择配乐手法"></nav>
+  <div class="railTools">
+   <button id="resume" hidden>恢复上次草稿</button><button id="shortcuts">操作与快捷键</button>
+  </div>
+  <div class="credit"><span class="onlineDot"></span> 本地工作台 <button id="about">音源信息</button></div>
+ </aside>
+ <main>
+  <div id="recovery" class="notice" hidden><span id="recoveryText"></span><button id="recoverNow">恢复草稿</button><button id="later">稍后</button></div>
+  <div class="upper">
+   <section class="panel viewer" id="monitor" aria-label="画面与配乐预览">
+    <div class="bar"><div class="heading"><h2 id="pictureMeta">画面预览</h2><span id="clipBadge" class="mono"></span>
+     <button class="mini" id="toggleWave" hidden aria-pressed="true" aria-controls="melodyPanel" aria-label="旋律波形" title="显示或隐藏旋律波形">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 10v4m4-8v12m4-15v18m4-13v8m4-11v14m4-9v4"/></svg>
+     </button>
+    </div><div class="actions">
+    <button class="mini accent" id="spotScore" hidden>按镜头编曲</button><button class="mini" id="editClip">片段与路径</button><button class="mini" id="pickTop">选择视频</button></div></div>
+    <input type="file" id="videoFile" accept="video/*,.m4v,.mov,.mkv" hidden>
+    <div class="previewSpace"><div id="previewPanes">
+    <div class="stage" id="stage">
+     <div id="hero"><canvas id="art" aria-hidden="true"></canvas><div class="heroText">
+      <div class="eyebrow" id="english"></div><h1 id="title"></h1><p id="desc"></p>
+      <button id="chooseFilm" class="ghost">＋　导入视频</button><small>或拖放至此</small>
+     </div></div>
+     <video id="film" muted playsinline preload="auto" hidden></video>
+     <div id="filmError" hidden></div><span id="nowCue" hidden></span>
+     <button id="expand" class="mini" hidden title="全屏预览（F）" aria-label="全屏预览">⛶</button>
+     <button id="fullPlay" class="mini primary">▶　试听</button>
+    </div>
+    <section id="melodyPanel" hidden aria-labelledby="waveHeading" title="配乐实时波形（不含视频原声）">
+     <span id="waveHeading">旋律波形</span>
+     <canvas id="filmScope" aria-hidden="true"></canvas>
+    </section>
+    </div></div>
+    <div class="actions" id="fullStrip"><span id="fullTime" class="mono"></span><input type="range" id="fullSeek" step=".001" min="0" max="32" value="0" aria-label="全屏播放进度"></div>
+    <div class="lower"><span id="pathStatus" class="note">选择视频后自动匹配片段时长</span><div class="actions" id="pictureOptions" hidden>
+     <label><input id="syncFilm" type="checkbox" checked> 同步画面</label>
+     <label><input id="originalSound" type="checkbox"> 原声</label>
+     <input type="range" id="originalLevel" aria-label="视频原声音量" min="0" max="100" value="65" disabled><output id="originalOut" class="mono">65%</output>
+     <button id="dropFilm" class="mini">移除</button></div>
+     <div id="scoreMeter" title="配乐输出电平（不含视频原声）"><canvas id="miniScope" aria-hidden="true"></canvas><span id="peakLevel" class="mono" aria-hidden="true">−∞ dB</span></div>
+    </div>
+   </section>
+   <aside class="panel inspector">
+    <nav class="tabs" aria-label="配乐与编辑"><button data-pane="music" aria-pressed="true">编曲</button><button data-pane="segments" aria-pressed="false">分段</button><button id="toggleAI" data-pane="aiPanel" aria-pressed="false">AI 配乐</button></nav>
+    <section id="music" class="tabPanel">
+     <div class="row"><h2 id="styleName"></h2><button class="mini" id="variant" title="更换伴奏乐句，保留当前画面分段">换一版</button></div>
+     <div class="pair">
+      <label>乐器<span class="field"><select id="engine"><option value="sample">实录采样</option><option value="synth">经典合成</option></select></span></label>
+      <label>主奏<span class="field"><select id="lead"><option value="auto">原配器</option><option value="piano">立式钢琴</option><option value="soft">弱音钢琴</option><option value="harp">竖琴</option><option value="flute">长笛</option><option value="violin">小提琴</option><option value="cello">大提琴</option></select></span></label>
+     </div>
+     <div class="setting"><label for="duration">时长</label><input id="duration" type="number" min=".1" max="360" value="32" step=".001"><span class="note">秒</span><button id="matchSpan" class="mini" hidden>匹配视频</button></div>
+     <div class="setting"><label for="tempo">速度</label><input id="tempo" type="range" min="48" max="150" value="78"><output id="tempoOut"></output></div>
+     <div class="setting" id="hitField"><label for="hit">重击</label><input id="hit" type="range" min=".001" max="31.999" step=".001"><button class="readout" id="hitHere" title="将重击设在当前播放位置"><span id="hitOut"></span></button></div>
+     <div class="setting"><label for="space">混响</label><input id="space" type="range" min="0" max="55" value="20"><output id="spaceOut"></output></div>
+     <div class="setting"><label for="master">配乐</label><input id="master" type="range" min="-36" max="6" value="0" step="0.5"><output id="masterOut"></output></div>
+     <div class="pair fade"><label>淡入（秒）<input id="fadeIn" type="number" min="0" max="30" step=".1" value="0"></label><label>淡出（秒）<input id="fadeOut" type="number" min="0" max="30" step=".1" value=".5"></label></div>
+     <div id="manualDuck"><label><input type="checkbox" id="duck"> 对白避让　−6 dB</label><div id="duckFields" hidden class="pair"><label>从（秒）<input id="start" type="number" value="6" min="0" step=".01"></label><label>至（秒）<input id="end" type="number" value="12" min=".01" step=".01"></label></div></div>
+    </section>
+    <section id="segments" class="tabPanel" hidden>
+     <div class="actions"><button id="addCue" class="mini accent">在此分段</button><button id="scanCuts" class="mini" disabled>检测切镜</button><button id="cueExpand" class="mini">展开编辑</button></div>
+     <button id="spotFromCues" class="mini accent">按镜头编曲</button>
+     <p class="note" id="cueHint">点时间定位。每段可独立调整强度及对白避让。</p>
+     <div id="cueList"></div>
+    </section>
+    <section id="aiPanel" class="tabPanel" hidden>
+      <div class="sc-mode" role="group" aria-label="配乐方案来源">
+       <button id="studioApi" aria-pressed="true">内置 API</button><button id="studioPaste" aria-pressed="false">手动粘贴</button>
+      </div>
+      <div id="studioBar">
+       <div class="sc-route"><select id="studioModel" aria-label="配乐模型" title="与 API 中心的配乐模型同步" data-no-i18n></select><button class="mini" id="studioSettings">API 中心</button></div>
+       <div class="note" id="studioWarn" role="status" hidden></div>
+      </div>
+      <label class="sc-style">编曲手法<select id="aiStyle"><option value="">由 AI 选择手法</option></select></label>
+      <div id="studioApiBox">
+       <label>配乐意图<textarea id="studioWish" rows="2" maxlength="5000" placeholder="例如，轻松惬意，钢琴轻一点，给对白留空间。"></textarea></label>
+       <label class="sc-frames" id="studioFrameOpt" hidden><input type="checkbox" id="studioFrames"> 本次附带时间码关键帧</label>
+       <div class="note" id="studioHint">仅发送文字，不含原片和路径。</div>
+       <div class="actions"><button class="mini" id="studioPreview">预览请求</button><button class="primary" id="studioMake" title="生成配乐 JSON，回填并试听">生成并回填</button></div>
+      </div>
+      <div id="studioManual" hidden>
+       <div class="actions"><button class="accent wide" id="copyTask">复制 AI 配乐任务</button></div>
+       <div id="taskCopyStatus" class="note" role="status"></div><button id="readTask" class="link" hidden>查看任务全文</button>
+      </div>
+      <div id="studioResult" hidden><strong id="studioSummary"></strong><button class="mini" id="studioInspect">查看 JSON</button></div>
+      <div class="note" id="aiMsg" role="status"></div>
+      <button id="studioFix" class="mini" hidden>检查回复</button>
+      <div class="actions sc-tools"><button class="mini" id="scriptOpen">剧本与意图</button><button class="mini" id="dwGetScript">读取项目剧本</button><button class="mini" id="saveFrames" disabled>导出关键帧图</button></div>
+      <div class="sc-route"><label for="planJSON">AI 返回的配乐 JSON</label><button class="mini" id="studioCopy">复制 JSON</button></div>
+      <textarea rows="3" id="planJSON" spellcheck="false" placeholder="将 AI 的完整回复粘贴到这里"></textarea>
+      <div class="actions"><button class="primary" id="applyPlan">载入方案并试听</button><button class="mini" id="aiExpand">展开</button></div>
+      <button class="link" id="ollamaOpen">使用本机 Ollama</button>
+    </section>
+   </aside>
+  </div>
+  <div id="activePlan" class="notice" hidden><span id="planTitle"></span><button id="editMelody">编辑旋律</button><button id="exitPlan">回到手动编曲</button></div>
+  <section class="panel tracks">
+   <div class="transport">
+    <div class="actions">
+     <button class="tool" id="rewind" title="回到开头（Home）" aria-label="回到开头">|◀</button>
+     <button id="play" class="primary" title="播放 / 暂停（空格）">▶　试听</button>
+     <button class="tool" id="loop" aria-pressed="false" title="循环播放（L）" aria-label="循环播放">⟳</button>
+     <button class="tool" id="compatPlay" aria-pressed="false" title="兼容试听 · 遇到无声或卡顿时切换" aria-label="兼容试听"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M3 15v-3a9 9 0 0 1 18 0v3"/><rect x="3" y="13" width="5" height="8" rx="2"/><rect x="16" y="13" width="5" height="8" rx="2"/></svg></button>
+     <span class="clock"><strong id="counter"></strong> <span id="total"></span></span>
+    </div>
+    <div class="loopTools actions"><button id="setA" class="mini" title="在播放位置设定循环起点（[）">A 起点</button><button id="setB" class="mini" title="在播放位置设定循环终点（]）">B 终点</button><button id="resetLoop" class="mini" title="恢复全曲循环范围">重置</button></div>
+    <div class="actions"><span class="note" id="trackMeta"></span><button id="mixReset" class="mini">重置混音</button></div>
+   </div>
+   <input id="seek" aria-label="播放进度" type="range" min="0" max="32" step=".001" value="0">
+   <div id="score">
+    <div id="names"></div>
+    <div id="grid" tabindex="0" aria-label="点按或拖动定位时间轴">
+     <div id="ruler"></div><div id="cueStrip"></div><div id="lanes"></div><div id="hitMark" hidden></div>
+     <div id="region" hidden></div><div id="head"></div>
+    </div>
+   </div>
+   <div id="scoreNav" role="group" aria-label="时间轴工具">
+    <div class="scoreZoomTools">
+     <button type="button" class="tool" id="scoreZoomOut" title="缩小时间轴" aria-label="缩小时间轴"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+     <input type="range" id="scoreZoom" min="0" max="5" step=".05" value="0" aria-label="横向缩放" title="按住 Ctrl 滚轮缩放，按住 Shift 拖动或滚轮横移">
+     <button type="button" class="tool" id="scoreZoomIn" title="放大时间轴" aria-label="放大时间轴"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+     <span id="scoreScale" class="mono">100%</span>
+     <button type="button" class="tool" id="scoreFit" title="显示完整时间轴" aria-label="显示完整时间轴"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v14M21 5v14M6 12h12M9 9l-3 3 3 3M15 9l3 3-3 3"/></svg></button>
+     <button type="button" class="tool" id="scoreFollow" title="跟随播放头" aria-label="跟随播放头" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M5 8l4 4-4 4M19 8l-4 4 4 4"/></svg></button>
+    </div>
+    <input id="scorePan" type="range" min="0" max="1000" value="0" aria-label="横移时间轴" title="按住 Ctrl 滚轮缩放，按住 Shift 拖动或滚轮横移" disabled>
+   </div>
+   <div class="foot"><span id="message" role="status"></span><button class="link" id="extraMix">声像与配器</button></div>
+  </section>
+ </main>
+</div>
+<dialog id="clipDialog"><div class="dialogHead"><h2>视频片段与文件路径</h2><button data-close>关闭</button></div>
+ <div class="body">
+  <div class="actions"><button id="chooseAgain" class="accent">选择本机视频</button><button id="manualPath">从路径打开</button></div>
+  <div class="note" id="selectHelp"></div><div id="pathMsg" class="info"></div>
+  <div id="pathBox" hidden><label for="filmPath">完整路径</label><div class="inline"><input type="text" id="filmPath" placeholder="D:\视频\片段.mp4" spellcheck="false"><button id="loadPath">载入路径</button></div></div>
+  <p id="filmInfo" class="note">可处理 0.1 到 360 秒的片段。</p>
+  <div id="videoBox" hidden><div class="pair"><label>原片起点（秒）<input id="clipFrom" type="number" min="0" step=".001" value="0"></label><label>原片终点（秒）<input id="clipTo" type="number" min=".001" step=".001"></label></div>
+   <div class="actions"><button id="useStart">用播放位置作起点</button><button id="useEnd">用播放位置作终点</button></div>
+   <p class="note">画面和配乐从片段起点开始计时。更改片段长度时，分段和已有旋律会等比例调整。</p>
+   <div class="actions"><button class="primary" id="commitSpan">应用片段</button><button id="wholeFilm">选取前 360 秒</button></div>
+   <div id="spanError" role="alert"></div>
+  </div>
+ </div>
+</dialog>
+<dialog class="large" id="taskDialog"><div class="dialogHead"><h2>AI 配乐任务</h2><button id="dwFromScript" class="mini">读取项目剧本</button><button data-close>关闭</button></div><div class="body two">
+ <div class="stack"><label>剧本或分镜<textarea id="scriptText" rows="7" placeholder="粘贴剧本，可直接写对白的起止时间。"></textarea></label>
+ <label>你想听到什么<textarea id="wish" rows="4" placeholder="例如，开场只有钢琴，在回头的镜头加入低弦。"></textarea></label>
+ <p class="note">将任务交给可访问本地视频的 AI。使用在线 AI 时，请另附视频或带时间码的关键帧图。</p>
+ <div class="actions"><button id="dialogCopy" class="primary">复制 AI 配乐任务</button><button id="dialogFrames">导出关键帧图</button></div><div class="info" id="dialogCopyStatus"></div></div>
+ <div id="taskPreview"><label>本次任务全文<textarea id="taskText" rows="14" readonly spellcheck="false"></textarea></label><div class="actions"><button id="selectTask">全选任务文字</button><button id="saveTask">保存任务 TXT</button></div></div>
+</div></dialog>
+<dialog id="studioPreviewDialog" aria-labelledby="studioPreviewTitle">
+ <div class="dialogHead"><h2 id="studioPreviewTitle">预览请求</h2><button data-close>关闭</button></div>
+ <div class="body">
+  <div class="sc-route"><b id="studioDest" data-no-i18n></b><span id="studioKind"></span></div>
+  <p class="note" id="studioReview">尚未发送。确认后会生成配乐 JSON，自动载入并试听。</p>
+  <img id="studioSheet" alt="时间码关键帧" hidden>
+  <textarea id="studioText" rows="12" readonly spellcheck="false" aria-label="发送内容" data-no-i18n></textarea>
+ </div>
+ <div class="sc-foot"><span id="studioPreviewStatus" class="note" role="status"></span><button data-close>返回修改</button><button class="primary" id="studioConfirm">确认生成并回填</button></div>
+</dialog>
+<dialog id="jsonDialog"><div class="dialogHead"><h2 id="jsonHeading">载入 AI 方案</h2><div class="actions"><button id="expandedCopy">复制 JSON</button><button data-close>关闭</button></div></div><div class="body">
+ <textarea id="expandedJSON" rows="13" spellcheck="false" aria-label="完整 JSON"></textarea><div class="actions"><button class="primary" id="expandedApply">载入方案并试听</button><button id="jsonFileOpen">从 JSON 文件读取</button><input id="jsonFile" type="file" accept=".json,.txt" hidden></div><div role="status" class="note" id="expandedNote"></div><div role="alert" id="jsonError"></div>
+</div></dialog>
+<dialog id="ollamaDialog"><div class="dialogHead"><h2>本机 Ollama</h2><button data-close>关闭</button></div><div class="body">
+ <p>有视频时请选择支持图像的本地模型。运行时会将剧本、配乐意图和关键帧图发往本机 11434 端口。</p>
+ <label>本地模型名<input id="modelName" type="text" list="localModels" placeholder="填写或选择本机已安装的模型"><datalist id="localModels"></datalist></label>
+ <div class="actions"><button id="listModels">读取已安装模型</button><button id="runModel" class="primary">本机 AI 生成配乐</button></div><div id="ollamaMsg" class="info"></div>
+</div></dialog>
+<dialog id="guideDialog"><div class="dialogHead"><h2>编曲说明与制作单</h2><button data-close>关闭</button></div><div class="body"><h3 id="guideStyle"></h3><ul id="rules"></ul><label>画面备注<textarea id="scene" rows="3" placeholder="写入制作单的画面备注"></textarea></label><div class="actions"><button id="copy">复制制作单</button><button id="txt">保存 TXT</button></div><div id="guideMsg" role="status" class="note"></div></div></dialog>
+<dialog id="exportDialog"><div class="dialogHead"><h2>导出作品</h2><button data-close>关闭</button></div>
+ <div class="body"><div id="exportInfo" class="info"></div>
+ <div class="exportList">
+  <button id="wav"><b>配乐音频 · WAV</b><small>48 kHz · 24 位立体声，含分轨混音与分段变化</small></button>
+  <button id="midi"><b>多轨乐谱 · MIDI</b><small>音符、乐器、每轨音量、声像与段落标记</small></button>
+  <button id="savePlan"><b>当前配乐方案 · JSON</b><small>可继续编辑或交给 AI 修改</small></button>
+  <button id="movie"><b>带配乐的视频 · MP4</b><small id="movieInfo">选择参考视频后可在本机合成</small></button>
+ </div><div id="exportStatus" role="status" class="info"></div>
+ </div>
+</dialog>
+<dialog id="cueDialog" class="large"><div class="dialogHead"><h2>按画面调整配乐</h2><button data-close>完成</button></div>
+ <div class="body"><div id="cueControls" class="actions"><button id="cuePlay" class="primary">▶ 试听</button><button id="splitInEditor">在此分段</button><button id="clearSegments">合并为一段</button><span id="cueClock" class="mono"></span></div><p class="note">点时间定位，点「循环」反复试听该段。对白段会额外降低约 6 dB。</p><div id="cueEditor"></div><div class="info" role="status" id="cueStatus"></div></div>
+</dialog>
+<dialog id="notesDialog" class="large"><div class="dialogHead"><h2>原创旋律</h2><button data-close>完成</button></div><div class="body">
+ <div class="actions"><button id="notesPlay" class="primary">▶ 试听</button><button id="newNote">在此添加音符</button><span id="noteClock" class="mono"></span></div>
+ <p class="note">时间单位为秒，音高使用 MIDI 编号。点音名可从该音开始试听。</p>
+ <div id="notesEditor"></div><div id="notesStatus" role="status" class="info"></div></div></dialog>
+<dialog id="mixDialog"><div class="dialogHead"><h2>声像与配器</h2><button data-close>完成</button></div><div class="body"><div class="actions"><button id="mixPlay" class="primary">▶ 试听</button><button id="resetTracks">重置混音</button></div><div id="channelList"></div><div id="mixNote" class="note">声像负值偏左，正值偏右。M 为静音，S 为独听。</div></div></dialog>
+<dialog id="helpDialog"><div class="dialogHead"><h2>操作与快捷键</h2><button data-close>关闭</button></div>
+ <div class="body help">
+ <p>拖入本地视频，选择手法即可试听。点「按镜头编曲」检测切镜，勾选切点后可本地生成旋律。请自行标记对白，按需选定重击位置。</p>
+ <p>打开「AI 配乐」可复制带片段时间的任务，粘贴 AI 给出的 JSON 后再按镜头微调。分段强度、对白、声像和静音会作用于试听与导出。原声只会写入 MP4。</p>
+ <p>按住 Ctrl 滚轮缩放，按住 Shift 拖动或滚轮横移。</p>
+ <p>点时间轴定位，按空格播放或暂停。左右方向键移动 1 秒，按住 Shift 时移动 0.1 秒。Home 回到开头，F 全屏预览。</p>
+ <p>按 [ 和 ] 设置循环起止点，L 开关循环。点 M 静音或点 S 单独试听。双击轨道音量滑块恢复 0 dB。</p>
+ <p>Ctrl+Z 撤销，Ctrl+Shift+Z 重做，Ctrl+S 保存项目。项目文件保存编曲、混音及本地素材路径。移动视频后可重新关联。</p>
+ <p>在导演工作台的「视图」菜单中切换主题或语言，配乐台会同步更新。试听时，示波器显示混音后的配乐，不含视频原声。</p>
+ <p>点「读取时间轴」选择工作区或镜头。试听后点「写回音乐轨」，即可在工作台继续剪辑。双击音乐块可重新编曲。</p>
+ <div class="sectionHead"><h2>音源信息</h2></div>
+ <p>内置 85 个实录采样，源自 <a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noreferrer">VSCO 2 Community Edition</a>（CC0）。录音 Sam Gossner、Simon Dalzell，剪辑 Elan Hickler / Soundemote。已进行起音、响度和时长处理。</p>
+ <p>配乐手法分类与交互式编曲创意灵感启发自 X 创作者 <a href="https://x.com/cashinmyhouse/status/2130897803467723050" target="_blank" rel="noreferrer">@cashinmyhouse（CASH 卡师）的分享</a>，特此致谢；本模块全部交互、合成引擎与工程代码均由本项目独立实现。</p>
+ </div>
+</dialog>
+<dialog id="scanDialog"><div class="dialogHead"><h2 id="scanTitle">检测切镜</h2><button data-close>关闭</button></div><div class="body">
+ <p id="scanInfo">将在本机比较相邻画面，提取可能的镜头切换点。</p>
+ <div id="cutList" class="actions"></div>
+ <div class="actions"><button id="scanStart" class="mini">开始检测</button><button id="applyCuts" class="primary" disabled>加入分段</button><button id="stopScan" hidden>停止</button></div>
+ <section id="spotOptions" class="stack" hidden>
+  <div class="pair"><label>编曲手法<select id="spotStyle"></select></label>
+  <label>旋律密度<select id="spotDensity"><option value="0">疏朗</option><option value="1" selected>适中</option><option value="2">紧凑</option></select></label></div>
+  <div class="pair"><label>速度<select id="spotSpeed"><option value="sync">匹配镜头节奏</option><option value="keep">沿用当前速度</option></select></label>
+  <label id="spotHitField">重击位置<select id="spotHit"></select></label></div>
+  <div class="info" id="spotInfo"></div>
+  <p class="note">在本机根据切点和镜头长度编写新旋律，已有分段与对白标记会保留。此功能不识别台词或剧情。可用撤销找回上一版。</p>
+  <div class="actions"><button class="primary" id="writeSpot">编曲并试听</button></div>
+ </section>
+</div></dialog>
+<div id="busy" hidden><span id="busyText"></span><button id="cancelAI" hidden>取消</button></div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<script src="core/score-music.js"></script>
+<script src="core/score-scope.js"></script>
+<script src="core/score-engine.js"></script>
+<script src="core/score-toolbar.js"></script>
+<script src="core/score-host.js"></script>
+<script src="core/score-task.js"></script>
+<script src="core/score-api-ui.js"></script>
+<script src="core/score-layout.js"></script>
+
+</body></html>

@@ -1,0 +1,40 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+out/
+release/
+build/
+打包版本/
+本地体验包/
+本地打包体验.bat
+director-workbench-app/scripts/pack-local-preview.cjs
+*.zip
+*.exe
+*.apk
+
+# Large local binaries (bundled in Releases, excluded from Git source)
+director-workbench-app/bin/ffmpeg.exe
+director-workbench-app/bin/ffprobe.exe
+
+# Secrets, local env, logs & personal project data
+.env
+.env.*
+*.log
+*.bak
+*.bak*
+_dbg/
+_backup/
+_bak*/
+backup_*/
+_t323_sync/
+projects/
+project-data/
+secrets/
+last-release.json
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

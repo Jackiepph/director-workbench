@@ -1,0 +1,675 @@
+﻿<!DOCTYPE html>
+<!--
+  导演工作台 · Director Workbench (DWB)
+  Copyright (c) 2026 二次元bug
+  Repository: https://github.com/Jackiepph/director-workbench
+  License: PolyForm-Noncommercial-1.0.0 (Non-Commercial Open Source)
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<title>项目管理 · 公共资产库 — 导演工作台</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:13px/1.45 system-ui,"Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;height:100vh;overflow:hidden}
+header{display:flex;flex-wrap:wrap;min-width:0;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);flex:none}
+h1{font-size:14px;margin:0;font-weight:600;white-space:nowrap}
+.tabs{display:flex;gap:6px}
+.tab{background:var(--studio-panel-grad);border:1px solid var(--line2);color:var(--dim);border-radius:8px;padding:5px 12px;cursor:pointer;font-size:12px}
+.tab.on{background:var(--acs);border-color:var(--studio-ac-line);color:var(--ac)}
+.sp1{flex:1}
+.btn{background:var(--studio-panel-grad);border:1px solid var(--line2);color:var(--text);border-radius:8px;padding:5px 10px;cursor:pointer;font-size:12px}
+.btn.pr{background:var(--ac2-grad);border-color:var(--studio-ac-line)}
+.btn.sm{padding:3px 8px;font-size:11px}
+.btn.bad{background:var(--panel);border-color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px 14px;overflow-y:auto;overflow-x:hidden;align-content:start}
+main::-webkit-scrollbar{width:10px}main::-webkit-scrollbar-track{background:transparent}
+main::-webkit-scrollbar-thumb{background:var(--hover);border-radius:6px;border:2px solid transparent;background-clip:content-box}
+main::-webkit-scrollbar-thumb:hover{background:var(--tx3);background-clip:content-box}
+.pane-wrap{flex:1;min-height:0;min-width:0;display:flex;gap:10px}
+.pane{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden}
+.pane-h{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);flex:none;flex-wrap:wrap}
+.pane-h b{font-size:13px}
+.pane-b{flex:1;overflow:auto;padding:8px;background:var(--well)}
+.cat{margin-bottom:8px}
+.cat-h{display:flex;align-items:center;gap:8px;padding:6px 8px;cursor:pointer;user-select:none;border-radius:6px}
+.cat-h:hover{background:var(--hover)}
+.cat-h .arw{width:12px;color:var(--dim);transition:transform .12s;display:inline-block}
+.cat.closed .arw{transform:rotate(-90deg)}
+.cat.closed .cat-b{display:none}
+.cat-b{display:flex;flex-direction:column;gap:3px;padding-left:4px}
+.it{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:6px;background:var(--well);font-size:12px;cursor:pointer}
+.it:hover{box-shadow:inset 0 0 0 1px var(--line2)}
+.it.sel{background:var(--acs);box-shadow:inset 0 0 0 1px var(--studio-ac-line);color:var(--ac)}
+.it .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it input[type=checkbox]{margin-block:0;flex:none}
+.it .dup{color:var(--warn);font-size:10px;white-space:nowrap}
+.badge{font-size:10px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:1px 7px;white-space:nowrap}
+.mid{display:flex;flex-direction:column;justify-content:center;gap:8px;flex:none}
+.mid .btn{white-space:nowrap}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(126px,100%),1fr));gap:10px}
+.pcard{border:1px solid var(--line);border-radius:9px;background:var(--studio-panel-grad);overflow:hidden;display:flex;flex-direction:column;cursor:pointer}
+.pcard.sel{box-shadow:inset 0 0 0 2px var(--ac);background:var(--acs)}
+.pcard .thumb{position:relative;aspect-ratio:4/3;background:var(--well);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pcard .thumb img,.pcard .thumb video{width:100%;height:100%;object-fit:cover;display:block}
+.pcard .thumb .ph{color:var(--tx3);font-size:11px;padding:4px;text-align:center;line-height:1.3}
+.pcard .thumb .cb{position:absolute;left:6px;top:6px;width:15px;height:15px}
+.pcard .thumb .kb{position:absolute;right:5px;bottom:5px;font-size:9px;background:var(--studio-scrim);color:var(--tx);border-radius:4px;padding:1px 5px}
+.pcard .nm{font-size:11.5px;padding:5px 7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pcard .dup2{font-size:10px;color:var(--warn);padding:0 7px 5px}
+.pcard .cat2{font-size:10px;color:var(--dim);padding:0 7px 5px}
+.sec-h2{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim);margin:12px 0 6px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr));gap:10px}
+.card{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel);display:flex;flex-direction:column;gap:6px}
+.card{color:var(--tx2)}
+.card .t{color:var(--tx)}
+.card.sel{box-shadow:inset 0 0 0 2px var(--ac);background:var(--acs)}
+.card.sel input[type=checkbox]{accent-color:var(--ac)}
+.card.sel .t{color:var(--tx);font-weight:600}
+.card.sel .m{color:var(--tx2)}
+.card .t{font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.card .m{font-size:11px;color:var(--dim)}
+.card .acts{display:flex;gap:6px;margin-top:2px}
+.row{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.row .t{flex:1;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list{display:flex;flex-direction:column;gap:6px}
+.tag{font-size:10px;border-radius:999px;padding:1px 7px;border:1px solid var(--line);color:var(--dim)}
+.tag.seed{color:var(--blue);border-color:color-mix(in srgb, var(--blue) 45%, transparent)}
+.tag.hatch{color:var(--warn);border-color:color-mix(in srgb, var(--warn) 45%, transparent)}
+.tag.proj{color:var(--ac);border-color:var(--studio-ac-line)}
+.hint{color:var(--dim);font-size:12px}
+.empty{padding:26px;text-align:center;color:var(--dim)}
+footer{display:flex;gap:8px;align-items:center;padding:8px 14px;border-top:1px solid var(--line);flex:none;flex-wrap:wrap}
+input[type=checkbox]{width:14px;height:14px}
+.btn.on{background:var(--acs);border-color:var(--studio-ac-line);color:var(--ac)}
+.inp{background:var(--well);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:5px 8px;font-size:12px;width:100%}
+.toast{position:fixed;left:50%;bottom:52px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--ac);color:var(--ac);padding:8px 16px;border-radius:8px;font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+.toast.on{opacity:1}
+.mask{position:fixed;inset:0;background:var(--studio-scrim);display:flex;align-items:center;justify-content:center;z-index:40}
+.dlg{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;width:min(460px,92vw)}
+.dlg h3{margin:0 0 12px;font-size:14px}
+.dlg .f{display:block;font-size:12px;color:var(--dim);margin:10px 0 4px}
+.dlg .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+@media (max-width:780px){
+  .pane-wrap{flex-direction:column}
+  .pane{min-height:200px;flex:1 1 0}
+  .mid{flex-direction:row;flex-wrap:wrap;justify-content:center}
+}
+</style>
+<link rel="stylesheet" href="core/studio-theme.css">
+<style>
+/* 项目管理选中态统一高亮为醒目红色，与置顶青绿边框清晰区分 */
+.card.sel,.row.sel{
+  border-color:var(--bad,#f46b78)!important;
+  box-shadow:inset 0 0 0 2px var(--bad,#f46b78),0 0 14px rgba(244,107,120,.22)!important;
+  background:rgba(244,107,120,.14)!important;
+}
+.card.sel input[type=checkbox],.row.sel input[type=checkbox]{accent-color:var(--bad,#f46b78)!important}
+.card.sel .t,.row.sel .t{color:#ff9aa4!important;font-weight:700}
+body.light .card.sel .t,body.light .row.sel .t{color:#b33c50!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>导演工作台</h1>
+  <div class="tabs">
+    <button class="tab" data-tab="projects">项目管理</button>
+    <button class="tab" data-tab="assets">公共资产库</button>
+  </div>
+  <span class="sp1"></span>
+  <span class="hint" id="hint"></span>
+  <button class="btn sm" id="selectMode">选择</button>
+  <button class="btn sm" id="mode">切换网格/列表</button>
+  <button class="btn sm" id="refresh">刷新</button>
+</header>
+<main id="main"></main>
+<footer id="footer"></footer>
+<div class="toast" id="toast"></div>
+<div id="dlgHost"></div>
+<script>
+(function(){
+  var api = window.dwDesktop || {};
+  var state = {
+    tab:'projects', mode:{projects:'grid', assets:'grid'},
+    projects:[], pub:[], own:[],
+    closed:{}, selPub:{}, selOwn:{}, selProj:{}, selectMode:false, managing:{L:false,R:false}
+  };
+
+  function el(t,c,x){ var e=document.createElement(t); if(c)e.className=c; if(x!=null)e.textContent=x; return e; }
+  function qs(k){ try{ return new URLSearchParams(location.search).get(k)||''; }catch(e){ return ''; } }
+  function toast(m){ var t=document.getElementById('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(t._t); t._t=setTimeout(function(){ t.classList.remove('on'); },1900); }
+  function sizeTxt(n){ if(!n) return ''; return n>1048576 ? (Math.round(n/1048576*10)/10+' MB') : Math.max(1,Math.round(n/1024))+' KB'; }
+  function isImg(n){ return /\.(jpe?g|png|webp|bmp|gif)$/i.test(String(n||'')); }
+  function isVid(n){ return /\.(mp4|mov|webm|m4v|mkv)$/i.test(String(n||'')); }
+  function isAud(n){ return /\.(mp3|wav|m4a|aac|flac)$/i.test(String(n||'')); }
+  function fileUrl(p){
+    try{ return 'file:///' + String(p||'').split(String.fromCharCode(92)).join('/')
+      .split('/').map(function(x,i){ return i===0?x:encodeURIComponent(x); }).join('/'); }catch(e){ return ''; }
+  }
+
+  function setTab(t){
+    state.tab=t;
+    api.watchLibrary?.(t==='assets');
+    document.querySelectorAll('.tab').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-tab')===t); });
+    var mb=document.getElementById('mode');
+    mb.textContent = state.mode[t]==='grid' ? '切换列表' : '切换网格';
+    render(); load();
+  }
+
+  function render(){
+    var main=document.getElementById('main'), foot=document.getElementById('footer');
+    const panes=main.querySelectorAll('.pane-b');
+    const offsets=Array.from(panes,pane=>pane.scrollTop);
+    const previousDir=main.dataset.projectDir;
+    main.innerHTML=''; foot.innerHTML='';
+    if(state.tab==='projects') renderProjects(main,foot); else renderAssets(main,foot);
+    main.dataset.projectDir=state.projectDir||'';
+    if(panes.length && state.tab==='assets'){
+      const current=main.querySelectorAll('.pane-b');
+      current[0].scrollTop=offsets[0];
+      if(previousDir===main.dataset.projectDir)current[1].scrollTop=offsets[1];
+    }
+  }
+
+  /* ================= 项目管理 ================= */
+  function catOf(p){
+    if(p.status==='已孵化' || p.hasCards) return { key:'proj', label:'项目', cls:'proj' };
+    if(p.status==='孵化中') return { key:'hatch', label:'孵化中', cls:'hatch' };
+    return { key:'seed', label:'种子', cls:'seed' };
+  }
+
+  function renderProjects(main, foot){
+    document.getElementById('selectMode').hidden=false;
+    var list=state.projects;
+    var selMode=state.selectMode;
+    var selCount=Object.keys(state.selProj).filter(function(k){ return state.selProj[k]; }).length;
+    document.getElementById('hint').textContent = '共 ' + list.length + ' 项' + (selMode ? ' · 已选 ' + selCount : '');
+    document.getElementById('selectMode').textContent = selMode ? '退出选择' : '选择';
+    document.getElementById('selectMode').classList.toggle('pr', selMode);
+
+    if(!list.length){
+      main.appendChild(el('div','empty','还没有项目。点底部「＋ 新建创意」创建。'));
+    } else {
+      var groups={ seed:[], hatch:[], proj:[] };
+      list.forEach(function(p){ groups[catOf(p).key].push(p); });
+      [['proj','项目'],['hatch','孵化中'],['seed','种子']].forEach(function(pair){
+        var arr=groups[pair[0]];
+        if(!arr.length) return;
+        var h=el('div','sec-h2');
+        h.appendChild(el('span',null,pair[1]));
+        h.appendChild(el('span','badge',String(arr.length)));
+        main.appendChild(h);
+        var box=el('div', state.mode.projects==='grid' ? 'grid' : 'list');
+        arr.forEach(function(p){
+          var cat=catOf(p);
+          var on=!!state.selProj[p.name];
+          var cb=null;
+          if(selMode){ cb=el('input'); cb.type='checkbox'; cb.checked=on; cb.onchange=function(ev){ ev.stopPropagation(); state.selProj[p.name]=cb.checked; render(); }; }
+
+          if(state.mode.projects==='grid'){
+            var card=el('div','card'+(on&&selMode?' sel':''));
+            var t=el('div','t');
+            if(cb) t.appendChild(cb);
+            t.appendChild(el('span',null,p.name));
+            card.appendChild(t);
+            var meta=el('div','m');
+            meta.appendChild(el('span','tag '+cat.cls, cat.label));
+            meta.appendChild(document.createTextNode('  创建 ' + (p.created||p.updated||'—')));
+            card.appendChild(meta);
+            card.appendChild(el('div','m',(p.hasCards?'已有卡片存档':'无卡片存档') + ' · 资产 ' + (p.assetCount||0) + ' 个 · 修改 ' + (p.updated||'—')));
+            var acts=el('div','acts');
+            var open=el('button','btn sm pr','打开');
+            open.onclick=function(ev){ ev.stopPropagation(); if(api.pmOpen) api.pmOpen({name:p.name}); };
+            var ren=el('button','btn sm','重命名');
+            ren.onclick=function(ev){ ev.stopPropagation(); askRename(p.name); };
+            var pin=el('button','btn sm' + (p.pinned ? ' on' : ''), p.pinned ? '取消置顶' : '置顶');
+            pin.title = p.pinned ? '从左侧栏顶部移除' : '钉到左侧栏顶部，方便常驻切换';
+            pin.onclick=function(ev){
+              ev.stopPropagation();
+              if(!api.pmPin) return;
+              api.pmPin({ name:p.name, pinned: !p.pinned }).then(function(r){
+                if(r && r.ok){ toast(p.pinned ? '已取消置顶' : '已置顶到左侧栏'); load(); }
+                else toast('操作失败');
+              });
+            };
+            if(p.pinned) card.style.boxShadow = 'inset 0 0 0 1px #3dd68c';
+            acts.appendChild(open); acts.appendChild(ren); acts.appendChild(pin);
+            card.appendChild(acts);
+            if(selMode) card.onclick=function(){ state.selProj[p.name]=!state.selProj[p.name]; render(); };
+            box.appendChild(card);
+          } else {
+            var row=el('div','row'+(on&&selMode?' sel':''));
+            if(cb) row.appendChild(cb);
+            row.appendChild(el('span','t',p.name));
+            row.appendChild(el('span','tag '+cat.cls, cat.label));
+            row.appendChild(el('span','badge','资产 ' + (p.assetCount||0)));
+            row.appendChild(el('span','badge','创建 ' + (p.created||'—')));
+            var open2=el('button','btn sm pr','打开'); open2.onclick=function(){ if(api.pmOpen) api.pmOpen({name:p.name}); };
+            var ren2=el('button','btn sm','重命名'); ren2.onclick=function(){ askRename(p.name); };
+            var pin2=el('button','btn sm', p.pinned ? '取消置顶' : '置顶');
+            pin2.onclick=function(){ if(api.pmPin) api.pmPin({ name:p.name, pinned:!p.pinned }).then(function(r){ if(r&&r.ok){ toast(p.pinned?'已取消置顶':'已置顶'); load(); } }); };
+            row.appendChild(open2); row.appendChild(ren2); row.appendChild(pin2);
+            if(selMode) row.onclick=function(){ state.selProj[p.name]=!state.selProj[p.name]; render(); };
+            box.appendChild(row);
+          }
+        });
+        main.appendChild(box);
+      });
+    }
+
+    if(selMode){
+      var all=el('button','btn sm','全选'); all.onclick=function(){ list.forEach(function(p){ state.selProj[p.name]=true; }); render(); };
+      var none=el('button','btn sm','全不选'); none.onclick=function(){ state.selProj={}; render(); };
+      var rm=el('button','btn sm','从列表移除');
+      rm.title='只从最近项目列表隐藏，磁盘文件保留';
+      rm.onclick=function(){
+        var names=Object.keys(state.selProj).filter(function(k){ return state.selProj[k]; });
+        if(!names.length){ toast('先勾选项目'); return; }
+        if(!api.pmHide) return;
+        api.pmHide({names:names}).then(function(r){ if(r&&r.ok){ state.selProj={}; toast('已从列表移除 '+names.length+' 个（磁盘保留）'); load(); } });
+      };
+      var del=el('button','btn sm bad','删除（含磁盘）');
+      del.onclick=function(){
+        var names=Object.keys(state.selProj).filter(function(k){ return state.selProj[k]; });
+        if(!names.length){ toast('先勾选项目'); return; }
+        confirmDelete(names);
+      };
+      foot.appendChild(el('span','hint','「从列表移除」只隐藏；「删除」会真正删掉磁盘文件夹。'));
+      foot.appendChild(all); foot.appendChild(none); foot.appendChild(rm); foot.appendChild(del);
+    } else {
+      foot.appendChild(el('span','hint','点右上「选择」进入多选，可批量移除或删除。'));
+    }
+    foot.appendChild(el('span','sp1'));
+    var neu=el('button','btn sm pr','＋ 新建创意');
+    neu.onclick=askCreate;
+    foot.appendChild(neu);
+  }
+
+  /* --- 删除确认 --- */
+  function confirmDelete(names){
+    var host=document.getElementById('dlgHost'); host.innerHTML='';
+    var mask=el('div','mask'); var dlg=el('div','dlg');
+    dlg.appendChild(el('h3',null,'删除项目（含磁盘文件）'));
+    dlg.appendChild(el('div','hint','以下项目的**整个文件夹**会被删除，不可恢复：'));
+    var ul=el('div'); ul.style.cssText='margin:10px 0;max-height:180px;overflow:auto;font-size:12px';
+    names.forEach(function(n){ ul.appendChild(el('div',null,'· '+n)); });
+    dlg.appendChild(ul);
+    var foot=el('div','foot');
+    var ok=el('button','btn bad','确认删除'); var cancel=el('button','btn','取消');
+    foot.appendChild(ok); foot.appendChild(cancel);
+    dlg.appendChild(foot);
+    mask.appendChild(dlg); host.appendChild(mask);
+    cancel.onclick=function(){ host.innerHTML=''; };
+    ok.onclick=function(){
+      if(!api.pmDelete){ toast('接口不可用'); return; }
+      ok.disabled=true;
+      api.pmDelete({names:names}).then(function(r){
+        host.innerHTML='';
+        if(r&&r.ok){
+          var n=(r.deleted||[]).length, f=(r.failed||[]).length;
+          toast('已删除 '+n+' 个' + (f?('，失败 '+f+' 个'):''));
+          state.selProj={};
+          load();
+        } else toast('删除失败：'+(r&&r.error||'未知'));
+      });
+    };
+  }
+
+  /* --- 重命名对话框 --- */
+  function askRename(name){
+    var host=document.getElementById('dlgHost');
+    host.innerHTML='';
+    var mask=el('div','mask');
+    var dlg=el('div','dlg');
+    dlg.appendChild(el('h3',null,'重命名项目'));
+    var f1=el('label','f','当前名称'); dlg.appendChild(f1);
+    dlg.appendChild(el('div','hint',name));
+    var f2=el('label','f','新名称'); dlg.appendChild(f2);
+    var inp=el('input','inp'); inp.value=name; dlg.appendChild(inp);
+    var foot=el('div','foot');
+    var ok=el('button','btn pr','确定'); var cancel=el('button','btn','取消');
+    foot.appendChild(ok); foot.appendChild(cancel);
+    dlg.appendChild(foot);
+    mask.appendChild(dlg); host.appendChild(mask);
+    inp.focus(); inp.select();
+    cancel.onclick=function(){ host.innerHTML=''; };
+    ok.onclick=function(){
+      var to=inp.value.trim();
+      if(!to || to===name){ host.innerHTML=''; return; }
+      if(!api.pmRename){ toast('接口不可用'); return; }
+      ok.disabled=true;
+      api.pmRename({from:name, to:to}).then(function(r){
+        if(r&&r.ok){ host.innerHTML=''; toast('已重命名为「'+r.to+'」'); load(); }
+        else { ok.disabled=false; toast('重命名失败：'+(r&&r.error||'未知')); }
+      });
+    };
+  }
+
+  /* --- 新建创意对话框 --- */
+  function askCreate(){
+    var host=document.getElementById('dlgHost'); host.innerHTML='';
+    var mask=el('div','mask'); var dlg=el('div','dlg');
+    dlg.appendChild(el('h3',null,'新建创意 / 项目'));
+    dlg.appendChild(el('label','f','名称'));
+    var inp=el('input','inp'); inp.value='新创意'; dlg.appendChild(inp);
+    dlg.appendChild(el('label','f','创建位置'));
+    var locRow=el('div'); locRow.style.cssText='display:flex;gap:6px';
+    var locInp=el('input','inp'); locInp.placeholder='留空 = 默认 projects 目录'; locInp.readOnly=true;
+    var browse=el('button','btn sm','浏览…');
+    locRow.appendChild(locInp); locRow.appendChild(browse);
+    dlg.appendChild(locRow);
+    dlg.appendChild(el('div','hint','默认创建在 <制作库>\\<名称>（即 projects 目录下），与你看到的「最终路径」一致。'));
+    var final=el('div','hint'); final.style.marginTop='6px'; dlg.appendChild(final);
+    var foot=el('div','foot');
+    var ok=el('button','btn pr','创建'); var cancel=el('button','btn','取消');
+    foot.appendChild(ok); foot.appendChild(cancel);
+    dlg.appendChild(foot);
+    mask.appendChild(dlg); host.appendChild(mask);
+    inp.focus(); inp.select();
+
+    function paint(){
+      final.textContent = '最终路径：' + (locInp.value ? (locInp.value + '\\' + (inp.value.trim()||'新创意')) : ('<制作库>\\' + (inp.value.trim()||'新创意')));
+    }
+    inp.oninput=paint; paint();
+    browse.onclick=function(){
+      if(api.pickFolder){
+        api.pickFolder().then(function(r){
+          if(r&&r.ok){ locInp.value=r.path; paint(); }
+          else toast('未选择目录');
+        });
+      }
+    };
+    cancel.onclick=function(){ host.innerHTML=''; };
+    ok.onclick=function(){
+      var name=inp.value.trim();
+      if(!name){ toast('请填写名称'); return; }
+      ok.disabled=true;
+      api.createIdeaDir({name:name, parent:locInp.value||''}).then(function(r){
+        if(r&&r.ok){
+          host.innerHTML='';
+          toast('已创建：'+r.root);
+          if(api.setCurrentProject) api.setCurrentProject({name:r.name});
+          if(api.pmOpen){ setTimeout(function(){ api.pmOpen({name:r.name}); }, 260); }
+          load();
+        } else { ok.disabled=false; toast('创建失败：'+(r&&r.error||'未知')); }
+      });
+    };
+  }
+
+  /* ================= 公共资产库（左右对比 + 网格预览） ================= */
+  function selMap(side){ return side==='L' ? state.selPub : state.selOwn; }
+  function selKey(side,a){ return side==='L' ? a.rel : a.cardId; }
+  function toggle(side,a,on){ var k=selKey(side,a); if(on) selMap(side)[k]=true; else delete selMap(side)[k]; }
+
+  function thumbCell(a){
+    var box=el('div','thumb');
+    if(a.path && isImg(a.name)){
+      var img=el('img'); img.src=fileUrl(a.path); img.loading='lazy'; img.alt='';
+      img.onerror=function(){ img.remove(); box.appendChild(el('div','ph','无法预览')); };
+      box.appendChild(img);
+    } else if(a.path && isVid(a.name)){
+      var v=el('video'); v.src=fileUrl(a.path); v.muted=true; v.preload='metadata'; v.playsInline=true;
+      v.onerror=function(){ v.remove(); box.appendChild(el('div','ph','视频')); };
+      box.appendChild(v); box.appendChild(el('span','kb','视频'));
+    } else {
+      box.appendChild(el('div','ph', isVid(a.name)?'视频':(isAud(a.name)?'音频':'文件')));
+      if(isAud(a.name)) box.appendChild(el('span','kb','音频'));
+    }
+    return box;
+  }
+
+  function bindAssetSelection(item, thumb, side, asset, refreshActions){
+    if(!state.managing[side])return;
+    const cb=el('input',thumb?'cb':'');
+    cb.type='checkbox';
+    cb.setAttribute('aria-label','选择 '+(asset.title||asset.name));
+    cb.checked=!!selMap(side)[selKey(side,asset)];
+    item.classList.toggle('sel',cb.checked);
+    if(thumb)thumb.appendChild(cb);else item.prepend(cb);
+    function select(checked){
+      toggle(side,asset,checked);
+      cb.checked=checked;
+      item.classList.toggle('sel',checked);
+      refreshActions();
+    }
+    cb.onclick=e=>e.stopPropagation();
+    cb.onchange=()=>select(cb.checked);
+    item.onclick=()=>select(!cb.checked);
+  }
+
+  function renderPane(host, list, side, refreshActions){
+    host.innerHTML='';
+    if(!list.length){
+      host.appendChild(el('div','empty', side==='L' ? '公共资产库还是空的。可在右侧项目资产里「存入公共库」。' : '当前项目 04 资产里还没有素材。'));
+      return;
+    }
+    var groups={};
+    list.forEach(function(a){ (groups[a.cat||'未分类']=groups[a.cat||'未分类']||[]).push(a); });
+    var isGrid = state.mode.assets==='grid';
+    Object.keys(groups).sort().forEach(function(cat){
+      var key=(side==='L'?'L:':'R:')+cat;
+      var cw=el('div','cat'+(state.closed[key]?' closed':''));
+      var ch=el('div','cat-h');
+      ch.appendChild(el('span','arw','▾'));
+      ch.appendChild(el('b',null,cat));
+      ch.appendChild(el('span','badge',String(groups[cat].length)));
+      ch.onclick=function(){ state.closed[key]=!state.closed[key]; render(); };
+      cw.appendChild(ch);
+      var body=el('div','cat-b');
+      if(isGrid){
+        var g=el('div','pgrid');
+        groups[cat].forEach(function(a){
+          var card=el('div','pcard');
+          const thumb=thumbCell(a);
+          card.appendChild(thumb);
+          card.appendChild(el('div','nm',a.title||a.name));card.title=a.path||'尚无本地素材';
+          if(side==='L' && a.dupOf) card.appendChild(el('div','dup2','项目内已有'));
+          if(side==='R' && a.inPub) card.appendChild(el('div','dup2','公共库已有'));
+          bindAssetSelection(card,thumb,side,a,refreshActions);
+          g.appendChild(card);
+        });
+        body.appendChild(g);
+      } else {
+        groups[cat].forEach(function(a){
+          var it=el('div','it');
+          it.appendChild(el('span','n',a.title||a.name));
+          if(side==='L' && a.dupOf) it.appendChild(el('span','dup','项目内已有'));
+          if(side==='R' && a.inPub) it.appendChild(el('span','dup','公共库已有'));
+          it.appendChild(el('span','badge',sizeTxt(a.size)));
+          bindAssetSelection(it,null,side,a,refreshActions);
+          body.appendChild(it);
+        });
+      }
+      cw.appendChild(body);
+      host.appendChild(cw);
+    });
+  }
+
+  function renderAssets(main, foot){
+    document.getElementById('selectMode').hidden=true; 
+    document.getElementById('hint').textContent = '公共库 ' + state.pub.length + ' 项 · 本项目 ' + state.own.length + ' 项';
+    var wrap=el('div','pane-wrap');
+    function manageButton(side){
+      const manage=el('button','btn sm',state.managing[side]?'完成':'管理');
+      manage.setAttribute('aria-pressed',String(state.managing[side]));
+      manage.onclick=()=>{
+        state.managing[side]=!state.managing[side];
+        if(side==='L')state.selPub={};else state.selOwn={};
+        render();
+      };
+      return manage;
+    }
+
+    var left=el('div','pane');
+    var lh=el('div','pane-h');
+    lh.appendChild(el('b',null,'公共资产库'));
+    lh.appendChild(el('span','badge',String(state.pub.length)));
+    lh.appendChild(el('span','sp1'));
+    var lAll=el('button','btn sm','全选'); lAll.onclick=function(){ state.pub.forEach(function(a){ state.selPub[a.rel]=true; }); render(); };
+    var lNone=el('button','btn sm','清空'); lNone.onclick=function(){ state.selPub={}; render(); };
+    const remove=el('button','btn sm','删除所选');
+    remove.onclick=async function(){
+      const items=Object.keys(state.selPub);
+      if(!items.length||!confirm('将公共库中选中的 '+items.length+' 个文件移到 Windows 回收站？'))return;
+      state.copying=true;refreshActions();
+      try{const r=await api.deletePublicAssets({items});toast(r.ok?'已移到回收站':r.error);if(r.ok)items.forEach(k=>delete state.selPub[k]);}
+      catch(e){toast(e.message);}finally{state.copying=false;render();load();}
+    };
+    const bin=el('button','btn sm');
+    bin.title='打开 Windows 回收站';bin.setAttribute('aria-label',bin.title);
+    bin.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 9v9m4-9v9"/></svg>';
+    bin.onclick=async()=>{const r=await api.openSystemTrash();if(!r.ok)toast(r.error);};
+    lh.appendChild(manageButton('L'));
+    if(state.managing.L)lh.append(lAll,lNone,remove);
+    lh.appendChild(bin);
+    left.appendChild(lh);
+    var lb=el('div','pane-b'); renderPane(lb, state.pub, 'L',refreshActions); left.appendChild(lb);
+
+    var mid=el('div','mid');
+    var take=el('button','btn pr','复制到项目 →');
+    take.onclick=function(){
+      var names=Object.keys(state.selPub).filter(function(k){ return state.selPub[k]; });
+      if(!names.length){ toast('先在左侧勾选素材'); return; }
+      if(!api.importPublicAssets) return;
+      return api.importPublicAssets({items:names,mode:'copy',projectDir:state.projectDir}).then(function(r){
+        if(r&&r.ok){ toast('已调取 '+(r.count||0)+' 项到 04 资产'); state.selPub={}; load(); }
+        else toast(r?.error||'复制失败');
+      });
+    };
+    var put=el('button','btn','← 复制到公共库');
+    const selectedOwn=()=>state.own.filter(a=>state.selOwn[a.cardId]);
+    put.onclick=function(){
+      var paths=selectedOwn().map(a=>a.path);
+      if(!paths.length){ toast('先在右侧勾选项目素材'); return; }
+      if(!api.exportToPublic) return;
+      return api.exportToPublic({items:paths,projectDir:state.projectDir}).then(function(r){
+        if(r&&r.ok){ toast('已存入公共库 '+(r.count||0)+' 项'); state.selOwn={}; load(); }
+        else toast(r?.error||'复制失败');
+      });
+    };
+    mid.appendChild(take); mid.appendChild(put);
+    for(const button of [take,put]){const action=button.onclick;button.onclick=async function(){if(state.copying)return;state.copying=true;refreshActions();try{await action();}catch(e){toast(e.message);}finally{state.copying=false;render();}};}
+
+    var right=el('div','pane');
+    var rh=el('div','pane-h');
+    rh.appendChild(el('b',null,'当前项目资产'));
+    rh.appendChild(el('span','badge',String(state.own.length)));
+    rh.appendChild(el('span','sp1'));
+    var rAll=el('button','btn sm','全选'); rAll.onclick=function(){ state.own.forEach(function(a){ state.selOwn[a.cardId]=true; }); render(); };
+    var rNone=el('button','btn sm','清空'); rNone.onclick=function(){ state.selOwn={}; render(); };
+    rh.appendChild(manageButton('R'));
+    const del=el('button','btn sm','删除所选');
+    if(state.managing.R){
+      del.onclick=async()=>{
+        const selected=selectedOwn();
+        if(!confirm('从当前项目移除 '+selected.length+' 张资产卡？磁盘原件和公共库副本会保留。'))return;
+        state.copying=true;refreshActions();
+        try{const r=await api.removeProjectAssetCards({ids:selected.map(a=>a.cardId),projectDir:state.projectDir});
+          toast(r.ok?'已移除 '+r.count+' 张项目资产卡':r.error);if(r.ok)state.selOwn={};
+        }catch(e){toast(e.message);}finally{state.copying=false;render();load();}
+      };
+      rh.append(rAll,rNone,del);
+    }
+    right.appendChild(rh);
+    var rb=el('div','pane-b'); renderPane(rb, state.own, 'R',refreshActions); right.appendChild(rb);
+
+    function refreshActions(){
+      const hasPublic=Object.keys(state.selPub).length>0;
+      const own=selectedOwn();
+      remove.disabled=state.copying||!hasPublic;
+      del.disabled=state.copying||!own.length;
+      take.disabled=remove.disabled||!state.projectDir;
+      put.disabled=del.disabled||own.some(a=>!a.path);
+    }
+    refreshActions();
+
+    wrap.appendChild(left); wrap.appendChild(mid); wrap.appendChild(right);
+    main.appendChild(wrap);
+    foot.appendChild(el('span','hint','点击对应栏的「管理」勾选素材，可复制到另一栏或删除所选项。'));
+  }
+
+  /* ================= 数据加载 ================= */
+  let loadId=0;
+  let loadingAssets=0;
+  function load(changes){
+    const id=++loadId;
+    if(state.tab==='projects'){
+      if(!api.pmList){ return; }
+      api.pmList().then(function(r){
+        if(id!==loadId)return;
+        var items=(r&&r.items)||[];
+        state.projects=items;
+        render();
+      });
+      return;
+    }
+    const partial = changes && !changes.type && state.assetSignature && !loadingAssets;
+    const readPublic = !partial || !!changes.public;
+    const readProject = !partial || !!changes.project;
+    loadingAssets=id;
+    Promise.all([
+      (readPublic && api.listPublicAssets ? api.listPublicAssets() : {items:state.pub}),
+      (readProject && api.assetsList ? api.assetsList() : {items:state.own,dir:state.projectDir}),
+      (readProject && api.getCurrentProject ? api.getCurrentProject() : {dir:state.projectDir,name:state.projectName})
+    ]).then(function(res){
+      if(loadingAssets===id)loadingAssets=0;
+      if(id!==loadId || (res[1].dir && res[2]?.dir!==res[1].dir))return;
+      var pub=(res[0]&&res[0].items)||[];
+      var own=(res[1]&&res[1].items)||[];
+      var cur=(res[2]||{});
+      state.projectName=cur.name;
+      if(state.projectDir!==cur.dir){state.selOwn={};state.managing.R=false;}state.projectDir=cur.dir;
+      for(const k of Object.keys(state.selOwn))if(!own.some(a=>a.cardId===k))delete state.selOwn[k];
+      for(const k of Object.keys(state.selPub))if(!pub.some(a=>a.rel===k))delete state.selPub[k];
+      var pubNames={}, ownNames={};
+      pub.forEach(function(a){ pubNames[String(a.name).toLowerCase()]=1; });
+      own.forEach(function(a){ ownNames[String(a.name).toLowerCase()]=1; });
+      pub.forEach(function(a){
+        var parts=String(a.rel||'').split(/[\\/]/);
+        a.cat = a.cat || (parts.length>1 ? parts[0] : '参考');
+        if(ownNames[String(a.name).toLowerCase()]) a.dupOf=1; else delete a.dupOf;
+      });
+      own.forEach(function(a){ if(pubNames[String(a.name).toLowerCase()]) a.inPub=1; else delete a.inPub; });
+      const signature=JSON.stringify([cur.dir,pub,own]);if(state.assetSignature===signature)return;state.assetSignature=signature;
+      state.pub=pub; state.own=own;
+      document.getElementById('hint').textContent = (cur.name?('当前项目：'+cur.name+' · '):'') + '公共库 ' + pub.length + ' 项 · 本项目 ' + own.length + ' 项';
+      render();
+    }).catch(err=>{if(loadingAssets===id)loadingAssets=0;if(id===loadId)toast(err.message);});
+  }
+
+  document.querySelectorAll('.tab').forEach(function(b){ b.onclick=function(){ setTab(b.getAttribute('data-tab')); }; });
+  document.getElementById('selectMode').onclick=function(){
+    state.selectMode=!state.selectMode;
+    if(!state.selectMode) state.selProj={};
+    render();
+  };
+  document.getElementById('mode').onclick=function(){
+    var t=state.tab; state.mode[t] = state.mode[t]==='grid'?'list':'grid';
+    document.getElementById('mode').textContent = state.mode[t]==='grid'?'切换列表':'切换网格';
+    render();
+  };
+  document.getElementById('refresh').onclick=load;
+
+  state.tab = qs('tab')==='assets' ? 'assets' : 'projects';
+  const unsubscribe=api.onLibraryChanged?.(changes=>{if(state.tab==='assets')load(changes);});
+  setTab(state.tab);
+
+  /* 主窗切换项目后通知刷新 */
+  window.addEventListener('message', function(){ load(); });
+  let reloadTimer;
+  if (!api.onLibraryChanged) api.onProjectCardsChanged?.(()=>{
+    if(state.tab==='assets'){clearTimeout(reloadTimer);reloadTimer=setTimeout(load,100);}
+  });
+  let lastFocus=0;
+  window.addEventListener('focus',()=>{
+    if(state.tab==='assets' && Date.now()-lastFocus>=1500){
+      lastFocus=Date.now();load();
+    }
+  });
+  window.addEventListener('pagehide',()=>{unsubscribe?.();clearTimeout(reloadTimer);});
+})();
+</script>
+<script src="core/dw-i18n.js"></script>
+</body>
+</html>

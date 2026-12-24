@@ -1,0 +1,148 @@
+﻿<!DOCTYPE html>
+<!--
+  导演工作台 · Director Workbench (DWB)
+  Copyright (c) 2026 二次元bug
+  Repository: https://github.com/Jackiepph/director-workbench
+  License: PolyForm-Noncommercial-1.0.0 (Non-Commercial Open Source)
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<title>AI 提示词 — 导演工作台</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:13px/1.5 system-ui,"Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;height:100vh;overflow:hidden}
+header{display:flex;align-items:center;gap:10px;padding:11px 16px;border-bottom:1px solid var(--line);flex:none}
+h1{font-size:14px;margin:0;font-weight:600}
+.sp1{flex:1}
+.btn{background:var(--studio-panel-grad);border:1px solid var(--line2);color:var(--text);border-radius:8px;padding:5px 12px;cursor:pointer;font-size:12px}
+.btn.pr{background:var(--ac2-grad);border-color:var(--studio-ac-line)}
+.btn.sm{padding:3px 9px;font-size:11px}
+.hint{color:var(--dim);font-size:12px}
+main{flex:1;min-height:0;overflow:auto;padding:14px 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:10px;background:var(--panel);display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.card-h{display:flex;align-items:center;gap:8px;padding:9px 11px;border-bottom:1px solid var(--line);font-size:12px;flex-wrap:wrap}
+.card-h b{font-weight:600}
+.card-h .badge{font-size:10px;border:1px solid var(--line2);color:var(--tx2);border-radius:999px;padding:1px 7px}
+.card-b{flex:1;padding:11px;font-size:12px;line-height:1.65;color:var(--tx);white-space:pre-wrap;word-break:break-word;max-height:230px;overflow:auto}
+.card-f{display:flex;gap:6px;padding:8px 11px;border-top:1px solid var(--line);flex-wrap:wrap}
+footer{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 16px;border-top:1px solid var(--line);flex:none}
+textarea{width:100%;min-height:110px;background:var(--well);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:10px;font:12px/1.6 inherit;resize:vertical}
+.toast{position:fixed;left:50%;bottom:56px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--ac);color:var(--ac);padding:8px 16px;border-radius:8px;font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.empty{padding:30px;text-align:center;color:var(--dim)}
+</style>
+<link rel="stylesheet" href="core/studio-theme.css">
+</head>
+<body>
+<header>
+  <h1>AI 提示词</h1>
+  <span class="badge hint" id="cnt"></span>
+  <span class="sp1"></span>
+  <span class="hint">把分镜/资产转成可直接投喂模型的提示词</span>
+  <button class="btn sm" id="add">＋ 新建一条</button>
+  <button class="btn sm" id="copyAll">复制全部</button>
+</header>
+<main id="main"></main>
+<footer>
+  <span class="hint" id="status">可直接编辑；「复制」单条，「复制全部」按顺序拼接</span>
+  <span class="sp1"></span>
+  <button class="btn" id="closeWin">关闭</button>
+</footer>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+  var TOK = '[[DW4050]]';
+  var state = { items: [] };
+
+  function el(t, c, x){ var e = document.createElement(t); if(c) e.className = c; if(x != null) e.textContent = x; return e; }
+  function qs(k){ try{ return new URLSearchParams(location.search).get(k) || ''; }catch(e){ return ''; } }
+  function toast(m){ var t = document.getElementById('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t.__t); t.__t = setTimeout(function(){ t.classList.remove('on'); }, 1600); }
+
+  function parse(raw){
+    var txt = String(raw || '').trim();
+    if(!txt){ return []; }
+    /* 支持 [[DW4050]] 分割的多条；否则整段作为一条 */
+    if(txt.indexOf(TOK) >= 0){
+      return txt.split(TOK).map(function(s){ return s.trim(); }).filter(Boolean);
+    }
+    return [txt];
+  }
+
+  function render(){
+    var main = document.getElementById('main');
+    main.innerHTML = '';
+    document.getElementById('cnt').textContent = state.items.length ? (state.items.length + ' 条') : '';
+    if(!state.items.length){
+      main.appendChild(el('div', 'empty', '还没有提示词。可以在 03 分镜表「比较」里点「AI提示词」，或点右上「＋ 新建一条」。'));
+      return;
+    }
+    var g = el('div', 'grid');
+    state.items.forEach(function(text, i){
+      var card = el('div', 'card');
+      var h = el('div', 'card-h');
+      h.appendChild(el('b', null, '提示词 ' + (i + 1)));
+      h.appendChild(el('span', 'badge', String(text.length) + ' 字'));
+      card.appendChild(h);
+
+      var b = el('div', 'card-b');
+      b.textContent = text;
+      b.contentEditable = 'true';
+      b.oninput = function(){ state.items[i] = b.textContent || ''; };
+      card.appendChild(b);
+
+      var f = el('div', 'card-f');
+      var cp = el('button', 'btn sm pr', '复制');
+      cp.onclick = function(){
+        var v = state.items[i] || '';
+        try{ navigator.clipboard.writeText(v).then(function(){ toast('已复制'); }).catch(function(){ legacy(v); }); }
+        catch(e){ legacy(v); }
+      };
+      var rm = el('button', 'btn sm', '删除');
+      rm.onclick = function(){ state.items.splice(i, 1); render(); };
+      f.appendChild(cp); f.appendChild(rm);
+      card.appendChild(f);
+
+      g.appendChild(card);
+    });
+    main.appendChild(g);
+  }
+
+  function legacy(v){
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = v; ta.style.cssText = 'position:fixed;left:-9999px';
+      document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); ta.remove();
+      toast('已复制');
+    }catch(e){}
+  }
+
+  window.__dw4050_set = function(raw){
+    state.items = parse(raw);
+    render();
+  };
+
+  document.getElementById('add').onclick = function(){ state.items.push(''); render(); };
+  document.getElementById('copyAll').onclick = function(){
+    var all = state.items.filter(Boolean).join(String.fromCharCode(10, 10));
+    if(!all){ toast('没有内容'); return; }
+    try{ navigator.clipboard.writeText(all).then(function(){ toast('已复制全部'); }).catch(function(){ legacy(all); }); }
+    catch(e){ legacy(all); }
+  };
+  document.getElementById('closeWin').onclick = function(){ try{ window.close(); }catch(e){} };
+
+  /* 启动时从 query 读入 */
+  window.__dw4050_set(qs('text'));
+  window.dwDesktop?.onWindowPayload?.(payload=>{if(payload?.kind==='prompt')window.__dw4050_set(payload.text);});
+
+  /* 支持从主窗再次推送（postMessage） */
+  window.addEventListener('message', function(ev){
+    try{ if(ev && ev.data && ev.data.type === 'dw4050') window.__dw4050_set(ev.data.text); }catch(e){}
+  });
+})();
+</script>
+<script src="core/dw-i18n.js"></script>
+</body>
+</html>

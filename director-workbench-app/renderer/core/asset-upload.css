@@ -1,0 +1,29 @@
+/*
+ * 导演工作台 · Director Workbench (DWB)
+ * Copyright (c) 2026 二次元bug
+ * Repository: https://github.com/Jackiepph/director-workbench
+ * License: PolyForm-Noncommercial-1.0.0 (Non-Commercial Open Source)
+ */
+.dlg.asset-upload {width:920px}
+.asset-upload [hidden] {display:none!important}
+.asset-upload .au-layout {display:grid;grid-template-columns:minmax(0,1fr) minmax(205px,30%);gap:20px}
+.asset-upload .au-settings {border-left:1px solid var(--line);padding-left:18px;min-width:0}
+.asset-upload .au-settings label {display:block;margin:0 0 12px}
+.asset-upload .au-settings :is(select,input,textarea) {display:block;width:100%;margin-top:5px}
+.asset-upload .au-settings details {margin-top:14px}
+.asset-upload summary {cursor:pointer;color:var(--tx2);margin-bottom:8px}
+.asset-upload .au-drop {width:100%;padding:18px 10px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px dashed var(--line2);border-radius:6px;background:var(--panel2);color:var(--tx);cursor:pointer}
+.asset-upload .au-drop:hover,.asset-upload .au-drop:focus-visible {border-color:var(--accent)}
+.asset-upload .au-queue {display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.asset-upload .au-row {display:grid;grid-template-columns:112px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px;background:var(--panel2);border:1px solid var(--line);border-radius:6px}
+.asset-upload .au-preview {position:relative;display:grid;place-items:center;aspect-ratio:16/10;background:#141518;border-radius:4px;overflow:hidden;color:var(--tx3);font-size:11px}
+.asset-upload .au-preview :is(img,video,canvas) {width:100%;height:100%;object-fit:contain;position:absolute;inset:0}
+.asset-upload .au-preview small {position:absolute;right:4px;bottom:4px;background:#18191ce0;color:#fff;padding:0 4px;border-radius:3px}
+.asset-upload .au-meta {font-size:11px;color:var(--tx3);overflow-wrap:anywhere}
+.asset-upload .au-title {display:block;font-size:11px;color:var(--tx2);margin-top:4px}
+.asset-upload .au-title input {display:block;width:100%;margin-top:2px}
+.asset-upload .au-status {max-width:65%;overflow-wrap:anywhere}
+.asset-upload .au-status.error {color:var(--red,#ed7979)}
+.asset-upload .au-paste {margin-top:14px}
+.asset-upload .au-paste textarea {width:100%;display:block;margin-bottom:6px}
+@media(max-width:720px){.asset-upload .au-layout{grid-template-columns:1fr}.asset-upload .au-settings{border-left:none;padding:10px 0 0;border-top:1px solid var(--line)}.asset-upload .au-row{grid-template-columns:80px minmax(0,1fr) auto}}

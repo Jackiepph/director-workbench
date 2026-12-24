@@ -1,0 +1,73 @@
+/*
+ * 导演工作台 · Director Workbench (DWB)
+ * Copyright (c) 2026 二次元bug
+ * Repository: https://github.com/Jackiepph/director-workbench
+ * License: PolyForm-Noncommercial-1.0.0 (Non-Commercial Open Source)
+ */
+/* Keep the drawing and its controls in the same theme as the project inspector. */
+.hub .mm-panel[data-dw-neuro-panel]{container:map / inline-size;min-width:0}
+.hub .mm-panel[data-dw-neuro-panel] h3{display:flex;align-items:center;gap:9px;flex-wrap:wrap;row-gap:6px}
+.hub .mm-panel[data-dw-neuro-panel] h3 .a{margin-left:auto;display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+.hub .mm-panel[data-dw-neuro-panel] h3 .hint{margin-left:2px;font-weight:400}
+
+.hub .mm-panel h3 .a .hub-map-fit{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;font-size:11px;color:var(--tx2);border-radius:999px;background:transparent}
+.hub .mm-panel h3 .a .hub-map-fit:hover{color:var(--ac);border-color:var(--ac)}
+.hub .mm-panel h3 .a label{cursor:pointer}
+.hub .mm-panel h3 .a label:has(:checked){color:var(--ac);border-color:color-mix(in srgb,var(--ac) 28%,transparent);background:color-mix(in srgb,var(--ac) 6%,transparent)}
+#dw-neuro-wrap{
+ --neuron-stream:#74c8ff;--neuron-on:#42ffe2;--neuron-spark:#f0ffff;--neuron-music:#bb9dff;--neuron-red:#ff697f;--neuron-gold:#ffb14e;
+ --neuron-bg:#050912;--neuron-tip:rgba(7,17,30,.91);--neuron-text:#c2d5ec;--neuron-line:#829fc830;
+ background:radial-gradient(ellipse at 49% 43%,#17355574,transparent 61%),radial-gradient(ellipse at 12% 85%,#0a4a5233,transparent 55%),radial-gradient(ellipse at 97% 26%,#30295941,transparent 44%),var(--neuron-bg)!important;
+ border:1px solid var(--neuron-line)!important;box-shadow:inset 0 0 66px #02060a66!important;isolation:isolate
+}
+body.theme-slate #dw-neuro-wrap{--neuron-bg:#10131b;--neuron-tip:#151921eb;--neuron-text:#dce6f4}
+body.light #dw-neuro-wrap{
+ --neuron-stream:#3076ce;--neuron-on:#008d84;--neuron-music:#7641d1;--neuron-red:#cd304d;--neuron-gold:#bf7309;
+ --neuron-tip:#ffffffee;--neuron-text:#365374;--neuron-line:#25465b27;
+ background:radial-gradient(ellipse at 53% 43%,#fbfdff,transparent 74%),linear-gradient(138deg,#deeff2,#edf1fb 68%,#e9eafa)!important;
+ box-shadow:inset 0 0 55px #48789417!important
+}
+#dw-neuro-wrap .flow-layer[data-idle="1"]{opacity:.76}
+#dw-neuro-wrap[data-still] .dhs-dof-layer,#dw-neuro-wrap[data-still] .flow-layer{transition:none!important}
+#dw-neuro-wrap .neuro-caption,#dw-neuro-wrap #dw-neuro-tip,#dw-neuro-wrap #dw-neuro-hint{
+ background:var(--neuron-tip);border-color:var(--neuron-line);color:var(--neuron-text)!important;
+ max-width:58%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;line-height:1.4;pointer-events:none
+}
+#dw-neuro-wrap #dw-neuro-hint{max-width:39%;opacity:.86}
+#dw-neuro-wrap .neuro-caption{
+ position:absolute;z-index:6;max-width:182px;padding:4px 9px;border-radius:6px;
+ border:1px solid color-mix(in srgb,var(--neuron-on) 44%,transparent);
+ font-weight:600;font-size:12px;opacity:0;box-shadow:0 3px 12px #02060a24;
+ transform:translate(-50%,-100%);transition:opacity .12s ease
+}
+#dw-neuro-wrap .neuro-caption.show{opacity:1}
+#dw-neuro-wrap .neuro-caption[data-dir="down"]{transform:translateX(-50%)}
+#dw-neuro-wrap #dw-neuro-cfg{max-height:calc(100% - 20px);max-width:calc(100% - 20px);overflow:auto;overscroll-behavior:contain;box-sizing:border-box;background:var(--panel)!important;border-color:var(--line2)!important;color:var(--tx)!important;box-shadow:0 10px 38px #03081c54!important}
+#dw-neuro-wrap #dw-neuro-cfg b{color:var(--tx)!important;font-size:13px}
+#dw-neuro-wrap #dw-neuro-cfg label{color:var(--tx2);font-size:12px}
+#dw-neuro-wrap #dw-neuro-cfg input{color:var(--tx)!important;background:var(--well)!important;border-color:var(--line2)!important;font-variant-numeric:tabular-nums;accent-color:var(--ac)}
+#dw-neuro-cfg output{font-variant-numeric:tabular-nums;color:var(--ac);min-width:29px;text-align:right}
+#dw-neuro-cfg [data-cfg=close]{color:var(--tx2);cursor:pointer;background:none;border:none}
+#dw-neuro-cfg [data-cfg=close]:hover{color:var(--ac)}
+#dw-neuro-cfg>div:last-child{color:var(--tx2)!important}
+.hub .tile[data-act=hubStage][data-a="09"] .n{color:var(--ac)}
+@container map (max-width:810px){
+ .hub .mm-panel[data-dw-neuro-panel] h3 .hint{display:none}
+ .hub .mm-panel[data-dw-neuro-panel] h3 .a{gap:4px}
+ .hub .mm-panel[data-dw-neuro-panel] h3 .a label{padding-inline:6px}
+}
+@container map (max-width:675px){
+ #dw-neuro-wrap #dw-neuro-hint,.hub-map-fit span{display:none}
+ #dw-neuro-wrap #dw-neuro-tip{max-width:calc(100% - 20px)}
+}
+@container map (max-width:515px){
+ .hub .mm-panel[data-dw-neuro-panel] h3 .a{margin-left:0}
+}
+body.light .hub .mm-panel h3 .a label{background:var(--panel2);border-color:var(--line2);color:var(--tx2)}
+body.light .hub .tile.on[data-act=hubStage]{background:var(--sel)!important;color:var(--tx)!important;border-color:var(--ac)!important}
+@container center (min-width:1110px){
+ .hub.hub-compact259b .panel:has(>.tiles)>.tiles:has([data-a="09"]){grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}
+ .hub.hub-compact259b .panel:has(>.tiles)>.tiles:has([data-a="09"]) .tile{min-width:0;padding-inline:8px}
+}
+
+.stage-sum .ss-cols{grid-template-columns:repeat(2,minmax(0,1fr))}.stage-sum .ss-cols>div{min-width:0}.stage-sum .ss-h{overflow-wrap:anywhere}

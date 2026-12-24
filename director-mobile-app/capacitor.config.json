@@ -1,0 +1,9 @@
+{
+  "appId": "xyz.directorworkbench.mobile",
+  "appName": "导演工作台 · DWB",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "allowNavigation": ["*"]
+  }
+}

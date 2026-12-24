@@ -1,0 +1,55 @@
+Director Workbench Non-Commercial Open Source License
+Copyright (c) 2026 二次元bug (https://github.com/Jackiepph/director-workbench)
+
+========================================================================
+中文简明授权条款（以中文与英文条款共同生效）
+========================================================================
+
+本软件及相关源码、文档与界面资源（下称“本作品”）由作者「二次元bug」免费开源发布，
+采用非商用开源授权，核心规则如下：
+
+1. 允许的范围（免费、非商业用途）
+   只要遵守本协议第 3 条署名与共享要求，任何人均可免费：
+   - 下载、安装、运行本作品，用于个人学习、教学研究、技术交流以及个人/非商业动画创作；
+   - 阅读、修改、编译本作品源码，或在非商业前提下基于本作品制作衍生开源版本。
+   注：使用本工具创作的个人动画短片、分镜、剧本等作品版权完全归创作者本人所有，
+   创作者可自由发布或变现自己的动画作品，本条款仅约束“本软件及源码本身”的商业化利用。
+
+2. 禁止的范围（未经作者书面许可）
+   严禁将本软件、打包安装包或其修改/换皮版本用于任何商业牟利行为，包括但不限于：
+   - 在淘宝、闲鱼、拼多多、网盘会员群、知识星球等任何渠道收费售卖本软件或所谓“一键整合包”；
+   - 抹除或替换原作者署名后闭源二次分发、作为商业 SaaS/桌面产品对外提供付费服务；
+   - 将本软件作为付费培训课程、付费社群或商业硬件的捆绑交付物进行营销变现。
+   如需企业内部定制部署或商业授权合作，请通过项目主页提前联系作者获取书面授权。
+
+3. 署名与同协议共享
+   再分发本作品或其修改版本时，必须完整保留本 LICENSE 文件、原始版权声明
+   （Copyright (c) 2026 二次元bug）以及官方开源仓库链接
+   （https://github.com/Jackiepph/director-workbench），并以同等非商用条款公开源码。
+
+4. 免责声明
+   本作品按“现状（AS IS）”提供，不附带任何明示或暗示的担保（包括适用性、稳定性或特定用途担保）。
+   作者不对使用本作品所导致的任何数据损失、第三方 API 费用或直接/间接损失承担赔偿责任。
+
+========================================================================
+English Summary
+========================================================================
+
+Permission is hereby granted, free of charge, to any individual or non-commercial
+organization to use, copy, modify, compile, and redistribute this software and its
+source code strictly for personal, educational, research, or non-commercial purposes,
+subject to the following conditions:
+
+1. Attribution & Share-Alike: All copies and derivative works must retain this license
+   notice, original copyright attribution to "二次元bug", and a visible link to
+   https://github.com/Jackiepph/director-workbench, and must be distributed under
+   equivalent non-commercial open-source terms.
+2. No Commercial Redistribution of the Software: You may NOT sell, rent, sublicense,
+   rebrand for commercial sale, bundle with paid courses/memberships, or offer this
+   software (or modified derivatives) as a paid product or commercial service without
+   prior written consent from the copyright holder.
+3. User Creative Output: Artwork, scripts, storyboards, and films created by users with
+   this tool belong solely to their respective creators.
+4. No Warranty: This software is provided "AS IS", without warranty of any kind.
+   In no event shall the author be liable for any claim, damages, API costs, or other
+   liability arising from use of the software.

@@ -1,0 +1,9 @@
+services:
+  director-cloud:
+    build: .
+    ports:
+      - "${PORT:-8787}:8787"
+    volumes:
+      - ./data:/data
+      - ./public/mobile:/app/public/mobile:ro
+    restart: unless-stopped

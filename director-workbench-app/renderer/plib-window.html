@@ -1,0 +1,788 @@
+﻿<!DOCTYPE html>
+<!--
+  导演工作台 · Director Workbench (DWB)
+  Copyright (c) 2026 二次元bug
+  Repository: https://github.com/Jackiepph/director-workbench
+  License: PolyForm-Noncommercial-1.0.0 (Non-Commercial Open Source)
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<title>提示词库 · 常用模板 — 导演工作台 · DWB</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font:13px/1.45 system-ui,"Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);padding:10px 14px;display:flex;flex-direction:column;height:100vh;overflow:hidden;gap:7px}
+h1{font-size:15px;margin:0;font-weight:600;display:flex;align-items:center;gap:8px}
+.dim{color:var(--dim);font-size:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sp1{flex:1}
+.btn{background:var(--studio-panel-grad);border:1px solid var(--line2);color:var(--text);border-radius:8px;padding:5px 10px;cursor:pointer;font-size:12px;transition:border-color .15s,background .15s,color .15s}
+.btn:hover{border-color:var(--studio-ac-line, rgba(46,230,200,.45))}
+.btn.pr{background:var(--ac2-grad);border-color:var(--studio-ac-line)}
+.btn.sm{padding:3px 8px;font-size:11px}
+.btn.xs{padding:2px 7px;font-size:11px;border-radius:6px}
+.btn.active{color:var(--ac, #2ee6c8);background:var(--acs, rgba(46,230,200,.14));border-color:var(--studio-ac-line, rgba(46,230,200,.5))}
+.badge-v2{font-size:11px;font-weight:500;padding:2px 8px;border-radius:999px;background:rgba(46,230,200,.13);border:1px solid rgba(46,230,200,.38);color:var(--ac, #2ee6c8)}
+.inp,select,textarea,input[type=text],input[type=search]{background:var(--well);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:5px 8px;font:inherit}
+#list{flex:0 1 154px;min-height:88px;max-height:172px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:var(--well)}
+.item{display:flex;gap:8px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line);border-radius:6px}
+.item:last-child{border-bottom:none}
+.item.selected{background:rgba(46,230,200,.09);outline:1px solid rgba(46,230,200,.28)}
+.mods{display:flex;gap:5px;align-items:center;flex-wrap:wrap;min-width:0}
+.mods label{display:inline-flex;gap:4px;align-items:center;font-size:11.5px;background:var(--studio-panel-grad);border:1px solid var(--line2);border-radius:6px;padding:3px 7px;cursor:pointer}
+#cat,#library-search,#name{min-width:0;flex:1 1 140px}
+.template-editor{display:flex;flex-direction:column;gap:6px;flex:1 1 260px;min-height:220px;margin-top:0!important;overflow:auto}
+.template-editor > .row{flex:none}
+.sp-toolbar{display:flex;flex-direction:column;gap:5px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.sp-tabs{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.sp-chips{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.sp-chip{background:var(--well);border:1px solid var(--line2);color:var(--text);border-radius:6px;padding:3px 8px;font-size:11.5px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.sp-chip:hover{border-color:var(--studio-ac-line, rgba(46,230,200,.5));color:var(--ac, #2ee6c8)}
+.sp-chip.present{border-color:rgba(16,185,129,.45);background:rgba(16,185,129,.12);color:#6ee7b7}
+.sp-chip.rule{border-color:rgba(245,158,11,.35);background:rgba(245,158,11,.08)}
+.sp-chip.rule:hover{border-color:rgba(245,158,11,.7);color:#fbbf24}
+#body{width:100%;flex:1 1 160px;min-height:140px;resize:none;font:12.5px/1.62 ui-monospace,"Cascadia Code","Microsoft YaHei",sans-serif;padding:8px 10px}
+.sp-audit-wrap{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:5px 9px;display:flex;flex-direction:column;gap:5px;flex:none}
+.sp-audit-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sp-pill{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px;cursor:pointer;border:1px solid var(--line2);background:var(--well);color:var(--text)}
+.sp-pill.ok{background:rgba(16,185,129,.14);border-color:rgba(16,185,129,.45);color:#34d399}
+.sp-pill.warn{background:rgba(245,158,11,.14);border-color:rgba(245,158,11,.45);color:#fbbf24}
+.sp-pill.fail{background:rgba(244,63,94,.16);border-color:rgba(244,63,94,.55);color:#fb7185}
+.sp-music-alert{font-size:11.5px;color:#fb7185;font-weight:600}
+.sp-audit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;max-height:138px;overflow:auto;padding-top:4px;border-top:1px solid var(--line)}
+.sp-audit-item{font-size:11px;line-height:1.4;padding:4px 7px;border-radius:6px;border:1px solid var(--line);background:var(--well)}
+.sp-audit-item.ok{border-left:3px solid #10b981}
+.sp-audit-item.warn{border-left:3px solid #f59e0b}
+.sp-audit-item.fail{border-left:3px solid #f43f5e;background:rgba(244,63,94,.07)}
+.sp-audit-item b{display:block;margin-bottom:1px;font-size:11.5px}
+.sp-switch{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--dim);cursor:pointer;user-select:none}
+.sp-switch input{accent-color:var(--ac, #2ee6c8)}
+#plib_rewrite_rules831{align-items:center;flex:none}
+#plib_rewrite_rule_inp831{min-width:0;flex:1 1 280px;font-size:11.5px;line-height:1.4;resize:vertical;height:36px;min-height:34px;max-height:110px}
+@media (max-height:580px){
+  body{height:auto;min-height:100vh;overflow-y:auto}
+  #list{flex:0 0 136px}
+  .template-editor{flex:1 0 auto;overflow:visible}
+}
+.modal-bg{position:fixed;inset:0;background:var(--studio-scrim);display:none;align-items:center;justify-content:center;z-index:20}
+.modal-bg.on{display:flex}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;width:min(700px,94vw);max-height:86vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.guide-table{width:100%;border-collapse:collapse;font-size:12px}
+.guide-table th,.guide-table td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.guide-table th{background:var(--well);color:var(--ac, #2ee6c8);font-weight:600}
+.guide-list{margin:0;padding-left:18px;display:grid;gap:5px;font-size:12px;line-height:1.55}
+</style>
+<link rel="stylesheet" href="core/studio-theme.css">
+</head>
+<body>
+<div class="row">
+  <h1>提示词库 <span class="badge-v2">电影级七段式 v2.0</span></h1>
+  <span class="sp1"></span>
+  <button class="btn sm" id="sp-guide-btn" type="button" title="查看通用七段式导演规范、八大铁律与节拍调度速查">📖 七段式导演规范速查</button>
+</div>
+<div class="row">
+  <label class="dim">分类</label>
+  <select id="cat" style="max-width:230px" aria-label="模板分类">
+    <option value="video" selected>视频（含七段式）</option>
+    <option value="image">图片</option>
+    <option value="lang">语言 / AI 指令</option>
+    <option value="audio">音频 / 声场</option>
+    <option value="other">通用</option>
+  </select>
+  <input type="search" id="library-search" placeholder="搜索本分类的名称或正文" aria-label="搜索模板"/>
+  <button class="btn sm" id="refresh">刷新</button>
+  <button class="btn sm pr" id="add">＋ 新建</button>
+</div>
+<div id="list"></div>
+<div class="template-editor">
+  <div class="row">
+    <label class="dim">模板名称</label>
+    <input type="text" id="name" class="inp" placeholder="模板名称"/>
+    <select id="sp-syntax-sel" class="inp" style="flex:0 0 auto;max-width:186px;font-size:11.5px;padding:4px 6px" title="按所用平台习惯，一键切换正文里的参考素材引用格式">
+      <option value="">🔁 切换素材引用格式…</option>
+      <option value="bracket">通用方括号：『【[素材]】』</option>
+      <option value="node">节点格式：『{{node:素材}}』</option>
+      <option value="at">@提及格式：『@素材』</option>
+    </select>
+    <button class="btn sm" id="manage" title="编辑基础模块默认文案">基础模块管理</button>
+  </div>
+
+  <div class="sp-toolbar">
+    <div class="sp-tabs">
+      <button type="button" class="btn xs active" data-sp-tab="seven">🎬 七段式模块 (1+7)</button>
+      <button type="button" class="btn xs" data-sp-tab="rules">⚡ 八大导演铁律</button>
+      <button type="button" class="btn xs" data-sp-tab="basic">🧩 基础模块</button>
+      <span class="sp1"></span>
+      <button type="button" class="btn xs" id="sp-fill-missing" title="把当前编辑区缺失的七段式模块一次性补齐">＋ 补齐缺失模块</button>
+    </div>
+    <div class="sp-chips" id="sp-seven-chips"></div>
+    <div class="sp-chips" id="sp-rule-chips" hidden></div>
+    <div class="mods" id="mods" hidden></div>
+  </div>
+
+  <div class="row" id="card-slots"><span class="dim">插入卡片字段</span></div>
+  <textarea id="body" placeholder="提示词内容…（可直接选中上方七段式模板，或点击模块按钮逐段拼装）"></textarea>
+
+  <div class="sp-audit-wrap" id="sp-audit-wrap">
+    <div class="sp-audit-bar">
+      <button type="button" class="sp-pill" id="sp-audit-toggle">✅ 七段式 8 项导演自检 ▾</button>
+      <label class="sp-switch" title="后期走独立配乐工作流时开启：全文实时扫描，严禁出现任何音乐/配乐/BGM/乐器触发词（连否定词也不要写）">
+        <input type="checkbox" id="sp-nomusic" checked/>
+        <span>🔇 外置配乐纯净模式（0 音乐触发词）</span>
+      </label>
+      <span class="sp-music-alert" id="sp-music-alert" hidden></span>
+    </div>
+    <div class="sp-audit-grid" id="sp-audit-drawer" hidden></div>
+  </div>
+
+  <div class="row" style="align-items:center;flex-wrap:wrap">
+    <button class="btn pr" id="save">保存模板</button>
+    <button class="btn" id="ai" type="button" title="按下方系统规则调用语言大模型改写当前提示词">AI 改写</button>
+    <button class="btn" id="copy_bottom843" type="button" title="复制当前编辑区提示词">复制</button>
+    <button class="btn sm" id="delcur" style="display:none">删除当前</button>
+    <span class="sp1"></span>
+    <span class="dim" id="sp-char-count">0 字</span>
+  </div>
+
+  <div class="row" id="plib_rewrite_rules831" style="margin-top:2px">
+    <div style="display:flex;flex-direction:column;gap:4px;min-width:128px">
+      <label class="dim" style="white-space:nowrap">AI 改写系统规则</label>
+      <div class="row" style="gap:4px">
+        <button type="button" class="btn xs" id="sp-load-meta-rule" title="载入完整七段式 v2.0 导演改稿/扩写系统指令">🎬 七段式规则</button>
+        <button type="button" class="btn xs" id="sp-load-gen-rule" title="切换回精简通用影视提示词润色规则">✨ 通用润色</button>
+      </div>
+    </div>
+    <textarea id="plib_rewrite_rule_inp831" class="inp" rows="2" placeholder="AI 改写时使用的系统规则（支持一键载入七段式导演规则）"></textarea>
+    <button type="button" class="btn sm" id="plib_rewrite_rule_save831">保存规则</button>
+  </div>
+</div>
+
+<div class="modal-bg" id="mgbg"><div class="modal">
+  <h1>基础模块提示词管理</h1>
+  <p class="dim">编辑基础 6 模块默认文案，保存后在「基础模块」标签下勾选即插入。</p>
+  <div id="mglist"></div>
+  <div class="row" style="margin-top:6px"><button class="btn pr" id="mgsave">保存模块</button><button class="btn" id="mgclose">关闭</button></div>
+</div></div>
+
+<div class="modal-bg" id="sp-guide-bg"><div class="modal">
+  <div class="row">
+    <h1>🎬 电影级「七段式」通用导演规范速查（v2.0）</h1>
+    <span class="sp1"></span>
+    <button class="btn sm pr" id="sp-copy-meta-btn" type="button">复制通用 AI 改稿指令</button>
+    <button class="btn sm" id="sp-guide-close" type="button">关闭</button>
+  </div>
+  <div class="dim">不绑定特定模型厂商，适用于所有支持多模态参考的 AI 视频工具。以「1 个抬头 + 7 大固定模块」输出零穿帮、强空间几何、严时序因果、无缝接镜的工业级视频提示词。</div>
+  <table class="guide-table">
+    <thead><tr><th>镜头调度场景</th><th>建议时长</th><th>常用引用格式</th><th>第三部分节拍粒度与调度建议</th></tr></thead>
+    <tbody id="sp-guide-models"></tbody>
+  </table>
+  <div class="dim">提示：编辑器顶部「🔁 切换素材引用格式」可在 <code>【[素材名]】</code>、<code>{{node:素材名}}</code>、<code>@素材名</code> 之间一键无损互转，自由适配任意视频平台。</div>
+  <div>
+    <b style="font-size:12.5px;display:block;margin-bottom:6px">⚡ 八大跨项目导演铁律</b>
+    <ol class="guide-list">
+      <li><b>素材「正向锁责 + 反向禁带」双锁</b>：写清只取什么、绝不带入什么；无图特效/UI 显式标明「按文字生成」。</li>
+      <li><b>空间量化 + 反居中 + 出画守恒</b>：远景/偏侧物体写清距离 + 方位 + 画幅占比 + 严禁居中；大角度转向写清原物移出画幅哪一侧。</li>
+      <li><b>因果时序防提前触发</b>：使用「先声后画锁」与「延迟状态截止锁」，杜绝未听见先转头、未说完先闭眼。</li>
+      <li><b>复杂特效三步拆解</b>：统一写透「起势 → 过程形态与物理交互 → 收束落地与环境反馈」。</li>
+      <li><b>运镜手感写实化</b>：停顿拍显式声明真实轻手持呼吸感，或反向写死固定机位绝不推拉，拒绝死板静止 JPG。</li>
+      <li><b>器官级表演 + 语速容量</b>：写可见眉眼/瞳孔/口型动作；中文口语按 3.5–5.5 字/秒核对并留 0.4–0.8s 缓冲。</li>
+      <li><b>声音空间感 + 外置配乐纯净纪律</b>：标清画内口型同步 / 画外方位与遮挡闷感；独立后期配乐时全文 0 音乐/乐器触发词（连否定词也不写）。</li>
+      <li><b>版本迭代继承 + 穿帮双重锁死</b>：迭代时明确保留上版优点，并将高危穿帮同时写入「模块三」与「模块七」双重加固。</li>
+    </ol>
+  </div>
+</div></div>
+
+<script src="core/prompt-library.js"></script>
+<script>
+const CAT_ZH={video:'视频',image:'图片',lang:'语言',audio:'音频',other:'通用'};
+const previzGroup=document.createElement('optgroup');previzGroup.label='预演转 AI 渲染';
+for(const m of cardPromptLibrary.previzModules){
+  previzGroup.append(new Option(m.title,m.id));CAT_ZH[m.id]=m.title;
+}
+document.getElementById('cat').append(previzGroup);
+const MOD_KEYS=[
+  {k:'subject', n:'主体', d:'主体清晰可辨，五官/外形特征明确，保持角色一致性'},
+  {k:'action', n:'动作', d:'动作自然流畅，姿态有叙事感，关键动态瞬间'},
+  {k:'scene', n:'场景', d:'场景空间关系清楚，环境细节服务于情绪'},
+  {k:'camera', n:'运镜', d:'镜头语言明确：景别/机位/运动（推拉摇移）'},
+  {k:'mood', n:'氛围', d:'光影与色调匹配情绪，氛围统一'},
+  {k:'style', n:'风格', d:'画风统一，电影级质感，高细节，无水印文字'}
+];
+const PLIB_KEYS=['dw_prompt_lib_v60','dw_prompt_lib_v59','dw_prompt_lib_v58'];
+const MOD_KEY='dw_plib_modules_v77';
+const NOMUSIC_KEY='dw_plib_nomusic_v2';
+const RULE_KEY='dw_plib_rewrite_rules_v831';
+let edit={cat:'video', idx:-1, id:null};
+let initialPicked=false;
+let activeModTab='seven';
+
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
+function getNoMusicMode(){
+  const cb=document.getElementById('sp-nomusic');
+  return cb ? !!cb.checked : true;
+}
+
+async function loadLib(){
+  return cardPromptLibrary.load();
+}
+async function saveLib(lib){
+  const s=JSON.stringify(lib);
+  if(window.dwDesktop?.plibSet){
+    const result=await dwDesktop.plibSet(lib);
+    if(!result?.ok){alert(result?.error||'模板保存失败');throw Error('模板保存失败');}
+  }
+  PLIB_KEYS.forEach(k=>{try{localStorage.setItem(k,s);}catch(e){}});
+}
+function loadMods(){
+  try{const raw=localStorage.getItem(MOD_KEY); if(raw){const o=JSON.parse(raw); if(o) return Object.assign({}, defaultMods(), o);}}catch(e){}
+  return defaultMods();
+}
+function defaultMods(){const o={}; MOD_KEYS.forEach(m=>o[m.k]=m.d); return o;}
+function saveMods(o){ try{localStorage.setItem(MOD_KEY, JSON.stringify(o));}catch(e){} }
+
+function insertAtCursor(snippet){
+  const ta=document.getElementById('body');
+  if(!ta || !snippet) return;
+  const start=typeof ta.selectionStart==='number'?ta.selectionStart:ta.value.length;
+  const end=typeof ta.selectionEnd==='number'?ta.selectionEnd:ta.value.length;
+  const before=ta.value.slice(0,start), after=ta.value.slice(end);
+  const pre=before && !before.endsWith('\n') ? '\n\n' : (before && !before.endsWith('\n\n') ? '\n' : '');
+  const post=after && !after.startsWith('\n') ? '\n\n' : '';
+  const text=pre+snippet+post;
+  ta.setRangeText(text,start,end,'end');
+  ta.focus();
+  refreshEditorLiveState();
+}
+
+function paintMods(){
+  const host=document.getElementById('mods');
+  host.innerHTML=MOD_KEYS.map(m=>`<label><input type="checkbox" data-mod="${m.k}"/> ${m.n}</label>`).join('');
+  host.querySelectorAll('input[type=checkbox]').forEach(cb=>{
+    cb.onchange=()=>{
+      const mods=loadMods();
+      const ta=document.getElementById('body');
+      const piece=mods[cb.dataset.mod]||'';
+      if(!piece) return;
+      if(cb.checked){
+        ta.value=(ta.value?ta.value.replace(/\s+$/,'')+'\n\n':'')+piece;
+      } else {
+        ta.value=ta.value.split(/\n\n+/).filter(b=>b.trim()!==piece.trim()).join('\n\n');
+      }
+      refreshEditorLiveState();
+    };
+  });
+}
+
+function paintSevenPartBars(){
+  const sevenHost=document.getElementById('sp-seven-chips');
+  sevenHost.replaceChildren();
+  for(const mod of cardPromptLibrary.sevenPartModules){
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.className='sp-chip';
+    btn.dataset.spKey=mod.k;
+    btn.title=mod.title+'（点击插入；若正文已包含则跳转定位）';
+    btn.textContent=mod.short;
+    btn.onclick=()=>{
+      const ta=document.getElementById('body');
+      const m=ta.value.match(mod.heading);
+      if(m && typeof m.index==='number'){
+        ta.focus();
+        ta.setSelectionRange(m.index, m.index+m[0].length);
+        return;
+      }
+      ta.value=(ta.value.trim()?ta.value.replace(/\s+$/,'')+'\n\n':'')+mod.snippet;
+      ta.focus();
+      ta.setSelectionRange(ta.value.length, ta.value.length);
+      refreshEditorLiveState();
+    };
+    sevenHost.append(btn);
+  }
+
+  const ruleHost=document.getElementById('sp-rule-chips');
+  ruleHost.replaceChildren();
+  for(const rule of cardPromptLibrary.sevenPartIronRules){
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.className='sp-chip rule';
+    btn.title=rule.title+'（点击在光标处插入铁律文案）';
+    btn.textContent=rule.short;
+    btn.onclick=()=>insertAtCursor(rule.snippet);
+    ruleHost.append(btn);
+  }
+}
+
+function switchModTab(tab){
+  activeModTab=tab;
+  document.querySelectorAll('[data-sp-tab]').forEach(b=>b.classList.toggle('active', b.dataset.spTab===tab));
+  document.getElementById('sp-seven-chips').hidden=tab!=='seven';
+  document.getElementById('sp-rule-chips').hidden=tab!=='rules';
+  document.getElementById('mods').hidden=tab!=='basic';
+  document.getElementById('sp-fill-missing').hidden=tab!=='seven';
+}
+
+function refreshEditorLiveState(){
+  const ta=document.getElementById('body');
+  const text=ta?ta.value:'';
+  const charEl=document.getElementById('sp-char-count');
+  if(charEl) charEl.textContent=text.trim().length+' 字';
+
+  // Highlight present Seven-Part modules
+  let missingCount=0;
+  for(const mod of cardPromptLibrary.sevenPartModules){
+    const chip=document.querySelector(`#sp-seven-chips [data-sp-key="${mod.k}"]`);
+    const has=mod.heading.test(text);
+    if(!has) missingCount++;
+    if(chip){
+      chip.classList.toggle('present', has);
+      chip.textContent=(has?'✓ ':'')+mod.short;
+    }
+  }
+  const fillBtn=document.getElementById('sp-fill-missing');
+  if(fillBtn){
+    fillBtn.disabled=missingCount===0;
+    fillBtn.textContent=missingCount===0?'✓ 七段结构齐全':`＋ 补齐缺失模块 (${missingCount})`;
+  }
+
+  // Run 8-item director audit
+  const noMusic=getNoMusicMode();
+  const audit=cardPromptLibrary.auditSevenPart(text, {noMusicMode:noMusic});
+  const toggle=document.getElementById('sp-audit-toggle');
+  const drawer=document.getElementById('sp-audit-drawer');
+  const mAlert=document.getElementById('sp-music-alert');
+  const arrow=drawer.hidden?'▾':'▴';
+  if(!text.trim()){
+    toggle.className='sp-pill';
+    toggle.textContent='✅ 七段式 8 项导演自检（待输入） '+arrow;
+  }else if(audit.failCount>0){
+    toggle.className='sp-pill fail';
+    toggle.textContent=`🚨 七段式自检 ${audit.passCount}/${audit.total} · ${audit.failCount} 项必改 ${arrow}`;
+  }else if(audit.warnCount>0){
+    toggle.className='sp-pill warn';
+    toggle.textContent=`⚠️ 七段式自检 ${audit.passCount}/${audit.total} · ${audit.warnCount} 项提醒 ${arrow}`;
+  }else{
+    toggle.className='sp-pill ok';
+    toggle.textContent=`✅ 七段式自检 ${audit.passCount}/${audit.total} 全项通过 ${arrow}`;
+  }
+
+  if(noMusic && audit.musicHits.length>0){
+    mAlert.hidden=false;
+    mAlert.textContent='⚠️ 违禁音乐词：「'+audit.musicHits.join('、')+'」';
+  }else{
+    mAlert.hidden=true;
+    mAlert.textContent='';
+  }
+
+  drawer.innerHTML=audit.checks.map(c=>{
+    const cls=c.status==='pass'?'ok':(c.status==='fail'?'fail':'warn');
+    const icon=c.status==='pass'?'✅':(c.status==='fail'?'🚨':'⚠️');
+    return `<div class="sp-audit-item ${cls}"><b>${icon} ${esc(c.title)}</b><div class="dim">${esc(c.msg)}</div></div>`;
+  }).join('');
+}
+
+async function paint(){
+  const cat=document.getElementById('cat').value;
+  for(const button of document.querySelectorAll('[data-asset-slot]'))button.hidden=!cat.startsWith('pv-')&&cat!=='video';
+  const list=document.getElementById('list');
+  let lib;
+  try{lib=await loadLib();}catch(error){list.textContent='读取失败 · '+error.message;return;}
+  if(cat!==document.getElementById('cat').value)return;
+  const query=document.getElementById('library-search').value.trim().toLocaleLowerCase();
+  let arr=lib[cat]; if(!Array.isArray(arr)) arr=[];
+  if(!arr.length){ list.innerHTML='<div class="dim">此分类暂无模板。点「新建」添加。</div>'; return; }
+  list.innerHTML=arr.map((it,i)=>{
+    const name=typeof it==='string'?('模板 '+(i+1)):(it?.name||it?.title||'模板');
+    const text=typeof it==='string'?it:(it?.text||it?.body||it?.prompt||'');
+    if(query && !(name+' '+text).toLocaleLowerCase().includes(query))return '';
+    const builtin=!!(it&&it.builtin);
+    const selected=(edit.cat===cat && edit.idx===i)?' selected':'';
+    return `<div class="item${selected}" data-i="${i}"><div style="flex:1;cursor:pointer;min-width:0" data-a="pick"><b>${esc(name)}</b>${builtin?' <span class="dim">内置</span>':''}<div class="dim" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(String(text).replace(/\s+/g,' ').slice(0,110))}</div></div>
+      <button class="btn sm" data-a="copyrow" title="复制该模板提示词">复制</button>
+      <button class="btn sm" data-a="edit">编辑</button>
+      ${builtin?'<button class="btn sm" data-a="fork">副本</button>':'<button class="btn sm" data-a="del">删除</button>'}</div>`;
+  }).join('') || '<div class="dim">没有匹配的模板</div>';
+
+  const loadIdx=i=>{
+    const it=arr[i];
+    if(!it) return;
+    edit={cat, idx:i, id:it&&it.id, builtin:!!(it&&it.builtin)};
+    document.getElementById('name').value=typeof it==='string'?('模板 '+(i+1)):(it?.name||it?.title||'');
+    document.getElementById('body').value=typeof it==='string'?it:(it?.text||it?.body||it?.prompt||'');
+    document.getElementById('delcur').style.display=edit.builtin?'none':'inline-block';
+    list.querySelectorAll('.item').forEach(el=>el.classList.toggle('selected', +el.dataset.i===i));
+    hostUncheck();
+    refreshEditorLiveState();
+  };
+
+  list.querySelectorAll('.item').forEach(row=>{
+    const i=+row.dataset.i;
+    const load=()=>loadIdx(i);
+    row.querySelector('[data-a="pick"]').onclick=load;
+    row.querySelector('[data-a="edit"]').onclick=load;
+    const cprow=row.querySelector('[data-a="copyrow"]');
+    if(cprow) cprow.onclick=async(ev)=>{ try{ ev&&ev.stopPropagation&&ev.stopPropagation(); const it=arr[i]; const text=typeof it==='string'?it:(it&&(it.text||it.body))||''; if(!text){alert('内容为空');return;} if(navigator.clipboard&&navigator.clipboard.writeText) await navigator.clipboard.writeText(text); else { const ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); } }catch(e){} };
+    const del=row.querySelector('[data-a="del"]');
+    if(del) del.onclick=async()=>{ const lib2=await loadLib(); if(!Array.isArray(lib2[cat]))return; lib2[cat].splice(i,1); await saveLib(lib2); if(edit.cat===cat && edit.idx===i)document.getElementById('add').click();else if(edit.cat===cat && edit.idx>i)edit.idx--; paint(); };
+    const fork=row.querySelector('[data-a="fork"]');
+    if(fork) fork.onclick=async()=>{
+      const it=arr[i]; const lib2=await loadLib(); if(!Array.isArray(lib2[cat])) lib2[cat]=[];
+      lib2[cat].push({id:'user_'+Date.now(), name:((it&&it.name)||'模板')+' · 副本', text:(it&&(it.text||it.body))||'', builtin:false});
+      await saveLib(lib2); paint();
+    };
+  });
+
+  if(!initialPicked && arr.length && edit.idx<0 && !document.getElementById('body').value.trim()){
+    initialPicked=true;
+    loadIdx(0);
+  }
+}
+function hostUncheck(){ document.querySelectorAll('#mods input').forEach(c=>c.checked=false); }
+
+document.getElementById('cat').onchange=()=>{
+  const cat=document.getElementById('cat').value;
+  if(cat==='image'||cat==='other') switchModTab('basic');
+  else switchModTab('seven');
+  document.getElementById('add').click();
+  paint();
+};
+document.getElementById('library-search').oninput=paint;
+for(const [key,label] of Object.entries({...cardPromptLibrary.slots,...cardPromptLibrary.assetSlots})){
+  const button=document.createElement('button');button.className='btn sm';button.textContent=label;
+  if(Object.hasOwn(cardPromptLibrary.assetSlots,key))button.dataset.assetSlot=key;
+  button.onclick=()=>{const body=document.getElementById('body');body.setRangeText('{{'+key+'}}',body.selectionStart,body.selectionEnd,'end');body.focus();refreshEditorLiveState();};
+  document.getElementById('card-slots').append(button);
+}
+document.querySelectorAll('[data-sp-tab]').forEach(btn=>{
+  btn.onclick=()=>switchModTab(btn.dataset.spTab);
+});
+document.getElementById('sp-fill-missing').onclick=()=>{
+  const ta=document.getElementById('body');
+  const pieces=[];
+  for(const mod of cardPromptLibrary.sevenPartModules){
+    if(!mod.heading.test(ta.value)) pieces.push(mod.snippet);
+  }
+  if(!pieces.length) return;
+  ta.value=(ta.value.trim()?ta.value.replace(/\s+$/,'')+'\n\n':'')+pieces.join('\n\n');
+  ta.focus();
+  refreshEditorLiveState();
+};
+document.getElementById('sp-syntax-sel').onchange=function(){
+  const style=this.value;
+  this.value='';
+  if(!style) return;
+  const ta=document.getElementById('body');
+  if(!ta.value.trim()) return;
+  const converted=cardPromptLibrary.convertRefSyntax(ta.value, style);
+  if(converted===ta.value){ alert('正文中未检测到可转换的素材引用（如【[素材]】、{{node:素材}} 或 @素材）'); return; }
+  ta.value=converted;
+  refreshEditorLiveState();
+};
+document.getElementById('sp-audit-toggle').onclick=()=>{
+  const drawer=document.getElementById('sp-audit-drawer');
+  drawer.hidden=!drawer.hidden;
+  refreshEditorLiveState();
+};
+document.getElementById('sp-nomusic').onchange=function(){
+  try{ localStorage.setItem(NOMUSIC_KEY, this.checked?'1':'0'); }catch(e){}
+  refreshEditorLiveState();
+};
+try{
+  const savedNM=localStorage.getItem(NOMUSIC_KEY);
+  if(savedNM==='0') document.getElementById('sp-nomusic').checked=false;
+}catch(e){}
+document.getElementById('body').addEventListener('input', refreshEditorLiveState);
+
+// Guide modal
+const guideModelsBody=document.getElementById('sp-guide-models');
+guideModelsBody.innerHTML=cardPromptLibrary.sevenPartModels.map(m=>
+  `<tr><td><b>${esc(m.name)}</b></td><td>${esc(m.duration)}</td><td><code>${esc(m.refSyntax)}</code></td><td>${esc(m.granularity)}<br><span class="dim">${esc(m.shots)}</span></td></tr>`
+).join('');
+document.getElementById('sp-guide-btn').onclick=()=>document.getElementById('sp-guide-bg').classList.add('on');
+document.getElementById('sp-guide-close').onclick=()=>document.getElementById('sp-guide-bg').classList.remove('on');
+document.getElementById('sp-guide-bg').onclick=e=>{ if(e.target===e.currentTarget) e.currentTarget.classList.remove('on'); };
+document.getElementById('sp-copy-meta-btn').onclick=async()=>{
+  const meta=cardPromptLibrary.sevenPartMetaPrompt(getNoMusicMode())+'\n\n【我的项目素材与需求】\n（在此粘贴：项目素材清单 / 粗略分镜 / 或上一版提示词 + 试片修改意见）';
+  try{ await navigator.clipboard.writeText(meta); }catch(e){
+    const ta=document.createElement('textarea');ta.value=meta;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();
+  }
+  const btn=document.getElementById('sp-copy-meta-btn');
+  const prev=btn.textContent; btn.textContent='✓ 已复制指令'; setTimeout(()=>btn.textContent=prev,1200);
+};
+
+document.getElementById('refresh').onclick=async()=>{ await paint(); };
+document.getElementById('add').onclick=()=>{
+  edit={cat:document.getElementById('cat').value,idx:-1,id:null};
+  document.getElementById('name').value='新模板';
+  document.getElementById('body').value='';
+  document.querySelectorAll('#list .item.selected').forEach(el=>el.classList.remove('selected'));
+  hostUncheck();
+  document.getElementById('delcur').style.display='none';
+  refreshEditorLiveState();
+};
+document.getElementById('ai').onclick=async()=>{
+  const ta=document.getElementById('body');
+  const text=(ta&&ta.value||'').trim();
+  if(!text){ alert('编辑区为空'); return; }
+  const inp=document.getElementById('plib_rewrite_rule_inp831');
+  let rule=(inp&&inp.value||'').trim();
+  if(!rule){
+    rule=cardPromptLibrary.isSevenPartPrompt(text)||document.getElementById('cat').value==='video'
+      ? cardPromptLibrary.sevenPartMetaPrompt(getNoMusicMode())
+      : cardPromptLibrary.defaultGeneralRewriteRule;
+  }
+  const btn=document.getElementById('ai');
+  if(btn){ btn.disabled=true; btn.textContent='改写中…'; }
+  try{
+    const owner=edit;
+    const result=await dwDesktop.plibRewrite(text,rule);
+    if(!result?.ok)throw Error(result?.error||'改写失败');
+    const cleaned=String(result.content||'').trim();
+    if(!cleaned)throw Error('模型返回为空');
+    if(ta.value.trim()!==text || edit!==owner){alert('模板已切换或正文已修改，已保留当前编辑内容');return;}
+    ta.setRangeText(cleaned,0,ta.value.length,'end');
+    refreshEditorLiveState();
+  }catch(e){ alert('AI改写失败：'+String(e&&e.message||e)); }
+  finally{ if(btn){ btn.disabled=false; btn.textContent='AI 改写'; } }
+};
+document.getElementById('save').onclick=async()=>{
+  const cat=document.getElementById('cat').value;
+  const name=document.getElementById('name').value.trim();
+  const text=document.getElementById('body').value.trim();
+  if(!name||!text){ alert('名称与内容不能为空'); return; }
+  const lib=await loadLib(); if(!Array.isArray(lib[cat])) lib[cat]=[];
+  if(edit.idx>=0 && edit.cat===cat && lib[cat][edit.idx]){
+    const prev=lib[cat][edit.idx];
+    lib[cat][edit.idx]={...(typeof prev==='object'?prev:{}),id:prev.id||('user_'+Date.now()), name, text, builtin:!!prev.builtin};
+  } else {lib[cat].push({id:crypto.randomUUID(),name,text,builtin:false});edit={cat,idx:lib[cat].length-1,id:lib[cat].at(-1).id};}
+  await saveLib(lib); paint();
+};
+document.getElementById('delcur').onclick=async()=>{
+  if(edit.idx<0||edit.builtin) return;
+  const cat=edit.cat; const lib=await loadLib();
+  if(Array.isArray(lib[cat])){ lib[cat].splice(edit.idx,1); await saveLib(lib); edit={cat,idx:-1}; document.getElementById('name').value=''; document.getElementById('body').value=''; refreshEditorLiveState(); paint(); }
+};
+document.getElementById('manage').onclick=()=>{
+  const mods=loadMods();
+  const box=document.getElementById('mglist');
+  box.innerHTML=MOD_KEYS.map(m=>`<div style="margin:8px 0"><label class="dim">${m.n}</label><textarea data-mk="${m.k}" rows="2" style="width:100%">${esc(mods[m.k]||m.d)}</textarea></div>`).join('');
+  document.getElementById('mgbg').classList.add('on');
+};
+document.getElementById('mgclose').onclick=()=>document.getElementById('mgbg').classList.remove('on');
+document.getElementById('mgsave').onclick=()=>{
+  const o=defaultMods();
+  document.querySelectorAll('#mglist textarea').forEach(ta=>{ o[ta.dataset.mk]=ta.value; });
+  saveMods(o); document.getElementById('mgbg').classList.remove('on');
+};
+
+paintMods();
+paintSevenPartBars();
+switchModTab('seven');
+paint();
+</script>
+
+<script>
+/* plib 0.84.90+ — rewrite rules persist + Seven-Part Meta-Prompt preset + version lock */
+(function(){
+  const KEY='dw_plib_rewrite_rules_v832';
+  const LEGACY_KEY='dw_plib_rewrite_rules_v831';
+  const OLD_DEF='你是影视提示词改写助手。在保持原意与关键约束的前提下，润色并强化提示词，只输出改写后的提示词正文，不要解释。';
+  function defaultSeven(){
+    const nm=document.getElementById('sp-nomusic');
+    return cardPromptLibrary.sevenPartMetaPrompt(nm ? !!nm.checked : true);
+  }
+  function load(){
+    try{
+      const r=localStorage.getItem(KEY);
+      if(r && r.trim()) return r;
+      const old=localStorage.getItem(LEGACY_KEY);
+      if(old && old.trim() && old.trim()!==OLD_DEF && !old.includes('电影级七段式 AI 视频导演提示词规范 v2.0')) return old;
+    }catch(e){}
+    return defaultSeven();
+  }
+  function save(t){ try{ localStorage.setItem(KEY, String(t||defaultSeven())); }catch(e){} }
+  window.__DW_PLIB_REWRITE_RULES__=load;
+  function boot(){
+    const version=new URLSearchParams(location.search).get('v');
+    if(version)document.title='提示词库 · 常用模板 — 导演工作台 · DWB V'+version;
+    const inp=document.getElementById('plib_rewrite_rule_inp831');
+    if(inp && !inp.value) inp.value=load();
+    const btn=document.getElementById('plib_rewrite_rule_save831');
+    if(btn && !btn.__bound831){
+      btn.__bound831=1;
+      btn.onclick=function(){
+        save(inp?inp.value:defaultSeven());
+        const prev=btn.textContent; btn.textContent='✓ 已保存'; setTimeout(()=>btn.textContent=prev,1000);
+      };
+    }
+    const metaBtn=document.getElementById('sp-load-meta-rule');
+    if(metaBtn && !metaBtn.__bound){
+      metaBtn.__bound=1;
+      metaBtn.onclick=function(){
+        const v=defaultSeven();
+        if(inp) inp.value=v;
+        save(v);
+        const prev=metaBtn.textContent; metaBtn.textContent='✓ 已载入七段式'; setTimeout(()=>metaBtn.textContent=prev,1000);
+      };
+    }
+    const genBtn=document.getElementById('sp-load-gen-rule');
+    if(genBtn && !genBtn.__bound){
+      genBtn.__bound=1;
+      genBtn.onclick=function(){
+        if(inp) inp.value=OLD_DEF;
+        save(OLD_DEF);
+        const prev=genBtn.textContent; genBtn.textContent='✓ 已切通用'; setTimeout(()=>genBtn.textContent=prev,1000);
+      };
+    }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+  setTimeout(boot, 200);
+  const _f=window.fetch;
+  window.fetch=function(input, init){
+    try{
+      const url=(typeof input==='string')?input:(input&&input.url)||'';
+      if(/\/chat\/completions\b/i.test(url) && init && init.body){
+        const body=typeof init.body==='string'?JSON.parse(init.body):Object.assign({}, init.body);
+        if(body && Array.isArray(body.messages)){
+          const rule=load();
+          const sys=body.messages.find(function(m){ return m&&m.role==='system'; });
+          if(sys) sys.content=rule;
+          else body.messages.unshift({role:'system', content:rule});
+          init=Object.assign({}, init, {body:JSON.stringify(body)});
+        }
+      }
+    }catch(e){}
+    return _f.call(window, input, init);
+  };
+})();
+</script>
+
+<script src="core/dw-i18n.js"></script>
+</body>
+
+<!-- DCTW_WIN_GATE_833_BEGIN -->
+<script>
+/* DCTW v0.84.90 shared LLM gate for secondary BrowserWindows (plib / api) */
+(function(){
+'use strict';
+if(window.__DCTW_WIN_GATE833__) return;
+window.__DCTW_WIN_GATE833__=true;
+const KS_KEY='dw_llm_lang_enabled_v833';
+function enabled(){
+  try{
+    if(typeof window.__DW_LLM_LANG_ENABLED__==='boolean') return window.__DW_LLM_LANG_ENABLED__;
+    const v=localStorage.getItem(KS_KEY);
+    if(v===null||v===undefined||v==='') return false;
+    return v==='1'||v==='true'||v==='on';
+  }catch(e){ return false; }
+}
+function isChat(u){ try{ return /\/chat\/completions\b/i.test(String(u||'')); }catch(e){ return false; } }
+function msg(){ return '语言大模型已关闭：请到主窗口「首选项 → API与模型」开启「允许语言大模型调用」。'; }
+window.__DW_LLM_ALLOW=window.__DW_LLM_ALLOW||null;
+window.__DW_allowLLM=function(reason, ms){
+  if(!enabled()) return null;
+  window.__DW_LLM_ALLOW={reason:String(reason||'user'), until:Date.now()+Math.max(1000,ms||120000), ts:Date.now()};
+  try{ if(window.dwDesktop&&dwDesktop.llmGesture) dwDesktop.llmGesture(String(reason||'user'), ms||120000); }catch(e){}
+  return window.__DW_LLM_ALLOW;
+};
+function allowed(){
+  if(!enabled()) return false;
+  const a=window.__DW_LLM_ALLOW;
+  if(!a) return false;
+  if(a.until && Date.now()>a.until){ window.__DW_LLM_ALLOW=null; return false; }
+  return true;
+}
+if(!window.__DW_FETCH_WIN_GATE833__){
+  window.__DW_FETCH_WIN_GATE833__=1;
+  const _f=window.fetch.bind(window);
+  window.fetch=function(input, init){
+    let url='';
+    try{ url=(typeof input==='string')?input:(input&&input.url)||''; }catch(e){}
+    if(isChat(url)){
+      if(!enabled()){
+        console.info('[DW-LLM833-WIN] BLOCKED-killswitch', String(url).slice(-80));
+        return Promise.reject(new Error(msg()));
+      }
+      if(!allowed()){
+        console.info('[DW-LLM833-WIN] BLOCKED-idle', String(url).slice(-80));
+        return Promise.reject(new Error('LLM 已拦截：须先点击 AI改写/发送（v0.84.90）'));
+      }
+    }
+    return _f(input, init);
+  };
+}
+try{
+  if(window.dwDesktop && dwDesktop.llmGetEnabled){
+    dwDesktop.llmGetEnabled().then(function(r){
+      if(r && typeof r.enabled==='boolean') window.__DW_LLM_LANG_ENABLED__=r.enabled;
+    }).catch(function(){});
+  }
+}catch(e){}
+console.info('[DCTW v0.84.90] secondary-window LLM gate ON · default kill-switch OFF');
+})();
+
+
+/* __PLIB_COPY843__ t151u: bottom copy after AI改写; row copy before 编辑 */
+(function(){
+  function copyText(t){
+    t=String(t||'');
+    if(!t){ try{ alert('内容为空'); }catch(e){} return; }
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(t).then(function(){
+          try{ const b=document.getElementById('copy_bottom843'); if(b){ const o=b.textContent; b.textContent='已复制'; setTimeout(function(){ b.textContent=o; },800); } }catch(e){}
+        }).catch(function(){ fallback(t); });
+        return;
+      }
+    }catch(e){}
+    fallback(t);
+  }
+  function fallback(t){
+    try{
+      const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta);
+      ta.select(); document.execCommand('copy'); ta.remove();
+    }catch(e){ try{ alert('复制失败'); }catch(_e){} }
+  }
+  function bindBottom(){
+    const b=document.getElementById('copy_bottom843')||document.getElementById('copy');
+    if(!b || b.__c843) return;
+    b.__c843=1;
+    b.onclick=function(){ copyText((document.getElementById('body')||{}).value||''); };
+  }
+  const _paint=typeof paint==='function'?paint:null;
+  if(_paint && !_paint.__c843){
+    window.paint=async function(){
+      const r=await _paint.apply(this, arguments);
+      try{
+        document.querySelectorAll('.item [data-a="copyrow"]').forEach(function(btn){
+          if(btn.__c843) return;
+          btn.__c843=1;
+          btn.onclick=async function(ev){
+            try{
+              ev&&ev.stopPropagation&&ev.stopPropagation();
+              const row=btn.closest('.item');
+              const i=row?+row.dataset.i:-1;
+              const cat=(document.getElementById('cat')||{}).value||'video';
+              const lib=await loadLib();
+              const arr=lib[cat]||[];
+              const it=arr[i];
+              const text=typeof it==='string'?it:(it&&(it.text||it.body))||'';
+              copyText(text);
+            }catch(e){}
+          };
+        });
+      }catch(e){}
+      bindBottom();
+      return r;
+    };
+    window.paint.__c843=1;
+  }
+  bindBottom();
+  setTimeout(bindBottom, 200);
+  setTimeout(function(){ try{ if(typeof paint==='function') paint(); }catch(e){} }, 300);
+})();
+
+</script>
+<!-- DCTW_WIN_GATE_833_END -->
+</html>

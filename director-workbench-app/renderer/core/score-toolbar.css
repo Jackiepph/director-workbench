@@ -1,0 +1,124 @@
+/*
+ * 导演工作台 · Director Workbench (DWB)
+ * Copyright (c) 2026 二次元bug
+ * Repository: https://github.com/Jackiepph/director-workbench
+ * License: PolyForm-Noncommercial-1.0.0 (Non-Commercial Open Source)
+ */
+/* The single visible toolbar belongs to the editor. Keep project controls usable
+   during loading, recovery and when the editor is detached. */
+.score-nine:has(>.sn-slot[data-place=dock][data-bar-ready])>:is(.sn-header,.sn-status){display:none}
+.score-nine .sn-header{flex-wrap:nowrap;overflow-x:auto;min-height:46px;height:46px;gap:6px}
+.score-nine .sn-header .sn-open::after{display:none}
+#scoreBar,.sn-header{--sb-size:31px;--sb-icon:17px}
+#scoreBar{
+  display:flex;align-items:center;flex-wrap:nowrap;gap:9px;width:100%;min-width:0;
+  padding:0 14px;height:46px;min-height:46px;flex:none;box-sizing:border-box;
+  border-bottom:1px solid var(--line);background:var(--studio-chrome-grad);
+}
+#scoreBar [hidden],#scoreBar .sb-label,.sn-header .sb-label{display:none!important}
+#scoreBar .sb-brand,#scoreBar .sb-set,#scoreBar .sb-name{display:flex;align-items:center}
+#scoreBar .sb-brand{gap:8px;flex:none;white-space:nowrap;font-size:14px;margin-right:2px}
+#scoreBar .logo{width:27px;height:27px;display:flex;flex:none;align-items:center;gap:2px}
+#scoreBar .logo i{scale:1 .8}
+#scoreBar .sb-name,#scoreBar #sbVersions{
+  height:30px;border-radius:var(--r,6px);border:1px solid var(--line2);background:var(--panel2);
+  color:var(--tx);box-shadow:var(--sheen);min-width:0;overflow:hidden;
+}
+#scoreBar .sb-name{flex:1 1 284px;max-width:335px;gap:0}
+#scoreBar .sb-name:focus-within,#scoreBar .sb-name:hover,#scoreBar #sbVersions:hover{border-color:var(--studio-ac-line)}
+#scoreBar .sb-name:focus-within{outline:1px solid var(--ac);outline-offset:1px}
+#scoreBar #projectName{
+  flex:1;min-width:0;width:0;background:transparent;color:var(--tx);font:inherit;
+  font-size:13px;font-weight:550;line-height:1.4;padding:4px 9px;border:0;box-shadow:none;
+  border-radius:0;text-overflow:ellipsis;outline:none;
+}
+#scoreBar .sb-picker{
+  position:relative;height:100%;width:28px;flex:none;display:grid;place-items:center;
+  border-left:1px solid var(--line);color:var(--tx2);cursor:pointer;
+}
+#scoreBar .sb-picker::before{
+  content:"";width:5px;height:5px;border:solid currentColor;border-width:0 1.5px 1.5px 0;
+  transform:translateY(-2px) rotate(45deg);pointer-events:none;
+}
+#scoreBar .sb-picker:hover{background:var(--hover);color:var(--ac)}
+#scoreBar #sbTasks{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#scoreBar #sbVersions{width:138px;flex:0 1 138px;min-width:78px;font-size:12px;padding:3px 21px 3px 8px;text-overflow:ellipsis;appearance:none}
+#scoreBar .sb-set:has(>#sbVersions){position:relative}
+#scoreBar .sb-set:has(>#sbVersions)::after{
+  content:"";position:absolute;right:calc(var(--sb-size) + 14px);width:5px;height:5px;
+  border:solid var(--tx2);border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);pointer-events:none;
+}
+#scoreBar :is(select,option){color:var(--tx);background:var(--panel2)}
+#scoreBar .sb-set{gap:4px;flex:none}
+#scoreBar .sb-set:has(#sbVersions){flex:0 1 170px;min-width:112px}
+#scoreBar .sb-space{flex:1 1 16px}
+#scoreBar .sb-cut{padding-left:9px;border-left:1px solid var(--line2)}
+#scoreBar #sbDuration{font-size:12px;color:var(--tx2);white-space:nowrap;line-height:1;font-variant-numeric:tabular-nums}
+#scoreBar button[data-icon],.score-nine .sn-header button.btn[data-icon]{
+  appearance:none;display:inline-grid;place-items:center;flex:none;gap:0;
+  padding:0;width:var(--sb-size);min-width:var(--sb-size);height:var(--sb-size);
+  border-radius:var(--r,6px);color:var(--tx2);background:var(--studio-panel-grad);
+  border:1px solid var(--line);box-shadow:var(--sheen);cursor:pointer;line-height:1;
+}
+#scoreBar button[data-icon] svg,.sn-header button[data-icon] svg{
+  display:block;width:var(--sb-icon);height:var(--sb-icon);pointer-events:none;
+  fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;
+}
+#scoreBar [data-icon=overflow] svg{stroke-width:3.5}
+#scoreBar button[data-icon]:disabled{opacity:.36;cursor:default}
+#scoreBar button[data-icon].sb-accent,.score-nine .sn-header button.btn.sn-open{
+  color:var(--ok,var(--ac));background:var(--acs,var(--sel));border-color:var(--studio-ac-line)
+}
+#scoreBar #dwApply{background:var(--ac2-grad);color:white;border-color:var(--studio-ac-line)}
+#scoreBar button[data-icon]:hover:not(:disabled),.score-nine .sn-header button.btn[data-icon]:hover:not(:disabled){
+  color:var(--ok,var(--ac));border-color:var(--studio-ac-line);background:var(--sel,var(--acs))
+}
+#scoreBar #dwApply:hover:not(:disabled){filter:brightness(1.1)}
+#scoreBar button:focus-visible,.sn-header button:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+#scoreBar #sbInfo{position:relative;border-color:transparent;background:transparent;box-shadow:none}
+#scoreBar #sbInfo::after{
+  content:"";position:absolute;top:3px;right:2px;width:6px;height:6px;border-radius:50%;
+  box-shadow:0 0 0 2px var(--bg2);background:var(--ok);
+}
+#scoreBar #sbInfo:is(.sb-pending,.sb-warn)::after{background:var(--warn)}
+#scoreBar .sb-warn,#scoreBar button[data-icon].sb-warn{color:var(--warn)}
+#scoreBar .sb-pop{
+  position:fixed;inset:auto;margin:0;padding:9px 10px;border:1px solid var(--line2);border-radius:9px;
+  max-width:calc(100vw - 16px);box-sizing:border-box;color:var(--tx);background:var(--panel);
+  box-shadow:0 10px 32px #0004;
+}
+#scoreBar #sbDetails:popover-open{display:grid;gap:6px;max-width:min(420px,95vw);padding:12px 14px;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+#scoreBar #sbDetails span{color:var(--tx2)}
+#scoreBar #sbDetails :is([data-error=true],.sb-warn){color:var(--warn)}
+#scoreBar #sbDetails #saveState{color:var(--ok);border-top:1px solid var(--line);padding-top:6px}
+#scoreBar #sbExtras:popover-open{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+#scoreBar #sbExtras .sb-set:first-child{padding:0;border:0}
+#scoreBar #sbDetails #saveState:is([data-status=error],[data-status=pending]){color:var(--warn)}
+@media(min-width:1031px){
+  body:has(#scoreBar) #clipBadge{display:none}
+}
+@media(max-width:1160px){
+  #scoreBar{gap:6px;padding-inline:9px;--sb-size:29px;--sb-icon:16px}
+  #scoreBar .sb-cut{padding-left:6px}
+  #scoreBar .sb-set{gap:3px}
+  #scoreBar .sb-set:has(#sbVersions){flex-basis:146px}
+  #scoreBar #sbVersions{width:113px}
+  #scoreBar .sb-name{flex-basis:236px}
+}
+@media(max-width:1030px){
+  #scoreBar #sbDuration,#scoreBar .sb-space{display:none}
+  #scoreBar .sb-name{max-width:none}
+}
+@media(max-width:760px){
+  #scoreBar{--sb-size:27px;gap:5px;padding-inline:6px;height:42px;min-height:42px}
+  #scoreBar .sb-brand b,#scoreBar .sb-brand b.sb-studio{display:none}
+  #scoreBar .sb-set:has(#sbVersions){flex-basis:108px;min-width:92px}
+  #scoreBar #sbVersions{min-width:60px;width:76px;padding-inline:5px 18px}
+  #scoreBar .sb-set{gap:2px}
+  #scoreBar .sb-cut{padding-left:4px}
+}
+@media(max-width:520px){
+  #scoreBar .sb-brand{display:none}
+  #scoreBar{overflow-x:auto;scrollbar-width:thin}
+  #scoreBar .sb-name{min-width:98px}
+}

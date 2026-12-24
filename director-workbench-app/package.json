@@ -1,0 +1,81 @@
+{
+  "name": "director-workbench",
+  "productName": "导演工作台",
+  "version": "1.36.0",
+  "description": "导演工作台 · Director Workbench (DWB)",
+  "main": "main/main.js",
+  "author": "二次元bug",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "homepage": "https://github.com/Jackiepph/director-workbench",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Jackiepph/director-workbench.git"
+  },
+  "private": true,
+  "allowScripts": {
+    "electron@33.4.11": true
+  },
+  "build": {
+    "appId": "com.directorworkbench.app",
+    "productName": "导演工作台",
+    "copyright": "Copyright © 2026",
+    "directories": {
+      "output": "dist",
+      "buildResources": "resources"
+    },
+    "files": [
+      "main/**/*",
+      "preload/**/*",
+      "renderer/*.html",
+      "renderer/core/*.js",
+      "renderer/core/*.css",
+      "renderer/assets/**/*",
+      "resources/icon.*",
+      "bin/ffmpeg.exe",
+      "package.json",
+      "!**/*.bak*",
+      "!**/*.bak",
+      "!**/v*_chunks/**",
+      "!**/*_chunks/**",
+      "!renderer/**/*.bak*",
+      "!main/**/*.bak*",
+      "!preload/**/*.bak*",
+      "!renderer/api846.js",
+      "!renderer/api847.js",
+      "!renderer/recheck_probe848f.js",
+      "!**/backup_*/**",
+      "!**/out_*.json",
+      "!**/regress*.js",
+      "!**/secrets/**",
+      "!**/*.env",
+      "!**/*api*key*",
+      "!**/*API*KEY*"
+    ],
+    "win": {
+      "icon": "resources/icon.ico",
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "导演工作台-${version}-win-x64-portable.${ext}",
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "导演工作台-${version}-win-x64-portable.${ext}"
+    },
+    "asar": true,
+    "forceCodeSigning": false,
+    "asarUnpack": ["bin/ffmpeg.exe"]
+  },
+  "scripts": {
+    "start": "node scripts/start-source.cjs",
+    "dist": "node scripts/package-release.cjs"
+  },
+  "devDependencies": {
+    "electron": "33.4.11"
+  }
+}

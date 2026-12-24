@@ -1,0 +1,126 @@
+/*
+ * 导演工作台 · Director Workbench (DWB)
+ * Copyright (c) 2026 二次元bug
+ * Repository: https://github.com/Jackiepph/director-workbench
+ * License: PolyForm-Noncommercial-1.0.0 (Non-Commercial Open Source)
+ */
+/* Splitters live in the gutters. The editor keeps its native playback surface. */
+/* Keep navigation aligned with the fixed mixer and the visible time range. */
+#scoreNav{display:grid;grid-template-columns:var(--mix) minmax(0,1fr);align-items:center;padding:4px 1px 0;user-select:none}
+.scoreZoomTools{display:flex;align-items:center;gap:3px;min-width:0;padding-right:10px}
+#scoreNav button{width:24px;height:24px;display:grid;place-items:center;padding:0;border-radius:5px}
+#scoreNav svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7}
+#scoreNav input{touch-action:none}
+#scoreZoom{flex:1;width:54px;min-width:28px;margin:0 2px}
+#scoreScale{min-width:5ch;text-align:center;color:var(--tx2);font-size:.75rem}
+#scorePan{width:100%;height:20px;min-width:0;opacity:1}
+#scorePan::-webkit-slider-runnable-track{height:8px;background:var(--well);border-radius:5px}
+#scorePan::-webkit-slider-thumb{width:max(22px,var(--thumb,100%));height:8px;margin:0;border-radius:5px;background:var(--tx3)}
+#scorePan:disabled::-webkit-slider-thumb{background:var(--rail-track)}
+#scorePan:enabled:hover::-webkit-slider-thumb,#scorePan:focus-visible::-webkit-slider-thumb{background:var(--ac)}
+#scorePan:enabled{cursor:grab}#scorePan:enabled:active,#grid.panning{cursor:grabbing}
+@media(max-width:720px){#scoreZoom{display:none}.scoreZoomTools{gap:1px;padding-right:4px}}
+
+.score-grip,.rail .rail-symbol{display:none}
+.score-grip{
+  position:absolute;z-index:5;place-items:center;touch-action:none;user-select:none;
+  cursor:col-resize;outline:none;--grip-color:var(--line2);
+}
+.score-grip::after{
+  content:"";width:3px;height:38px;border-radius:3px;background:var(--grip-color);
+  transition:background-color .12s;
+}
+.score-grip[aria-orientation=horizontal]{cursor:row-resize}
+.score-grip[aria-orientation=horizontal]::after{height:3px;width:42px}
+.score-grip:is(:hover,:focus-visible,[data-moving]){--grip-color:var(--ok)}
+body[data-score-drag],body[data-score-drag] *{cursor:var(--score-cursor)!important;user-select:none!important}
+.wrap main,.upper{position:relative}
+.wrap{--score-gap:13px;--mix-gap:13px}
+@media(max-width:1190px),(max-height:820px){
+  .wrap{--score-gap:10px;--mix-gap:10px}
+}
+@media(min-width:901px){
+  html body .wrap{
+    display:grid;grid-template-columns:var(--user-rail,var(--rail)) minmax(0,1fr);
+    grid-template-rows:minmax(0,1fr);gap:var(--score-gap);
+    height:calc(100dvh - 46px);min-height:510px;
+  }
+  .rail{min-height:0;overflow:auto;scrollbar-gutter:auto}
+  .rail>*{flex-shrink:0}
+  #railGrip{display:grid;inset:0 100% 0 auto;width:var(--score-gap)}
+  .wrap[data-icons] .rail{padding:7px 3px;align-items:center;gap:7px;scrollbar-width:none}
+  .wrap[data-icons] :is(.sectionHead h2,.preset>span:not(.glyph),.rail-copy,.onlineDot){display:none}
+  .wrap[data-icons] .rail :is(.credit,.sectionHead,.railTools){padding-inline:0;justify-content:center;gap:4px;font-size:0}
+  .wrap[data-icons] .railTools{padding-top:8px}
+  .wrap[data-icons] .rail .rail-symbol{display:block;width:18px;height:18px;pointer-events:none}
+  .wrap[data-icons] .rail :is(.railTools,.sectionHead,.credit) button{
+    display:grid;place-items:center;width:36px;height:34px;padding:0;margin:0;color:var(--tx2)
+  }
+  .wrap[data-icons] .rail button:hover{color:var(--ok)}
+  .wrap[data-icons] #presets .preset{justify-content:center;padding:3px;min-height:44px;width:44px}
+  .wrap[data-icons] .preset .glyph{width:34px;height:34px}
+  .wrap[data-icons] .preset .glyph canvas{width:25px}
+  .wrap:not([data-icons]) .preset>span:not(.glyph){min-width:0}
+  .wrap:not([data-icons]) .preset :is(small,strong){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+@media(min-width:550px) and (max-width:900px){
+  html[data-score-docked] body .wrap{
+    display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);
+    height:calc(100dvh - var(--score-head,46px));min-height:610px
+  }
+  html[data-score-docked] .wrap .rail{margin-bottom:0}
+}
+@media(max-width:760px){.wrap{--score-head:42px}}
+@media(min-width:550px){
+  .wrap main{
+    min-height:0;--inspector:var(--user-inspector,clamp(305px,26vw,364px));
+    --preview-min:clamp(228px,30vh,320px);
+  }
+  html body .wrap main{gap:var(--mix-gap)}
+  html body .wrap main>.upper{
+    flex:1 0 var(--preview-min);min-height:var(--preview-min);height:auto;
+    grid-template-columns:minmax(0,1fr) var(--inspector);gap:var(--mix-gap)
+  }
+  .upper>.panel{min-width:0;min-height:0}
+  .wrap main>.notice{flex:none}
+  .wrap main>.tracks{min-height:187px;display:flex;flex-direction:column;flex:0 1 auto}
+  .tracks>:not(#score){flex-shrink:0}
+  .tracks #score{flex:1 1 auto;min-height:0;overflow:auto;grid-template-rows:minmax(max-content,1fr)}
+  #names,#grid,#lanes{display:flex;flex-direction:column}
+  .mixHeading,#cueStrip,#ruler{flex-shrink:0}
+  #lanes{flex:1 0 auto}
+  #lanes .lane,#names .channel{min-height:0;flex:1 0 var(--row)}
+  #lanes .lane{min-width:0}
+  html body .wrap main[data-height]>.upper{flex:0 0 var(--user-height)}
+  .wrap main[data-height]>.tracks{flex:1 1 auto}
+  #heightGrip{display:grid;inset:100% 0 auto;height:var(--mix-gap)}
+  #inspectorGrip{display:grid;inset:0 var(--inspector) 0 auto;width:var(--mix-gap)}
+}
+@media(min-width:550px) and (max-width:900px){
+  .wrap main{--inspector:var(--user-inspector,clamp(246px,38vw,287px));--mix-gap:9px}
+}
+@media(max-width:900px){
+  html:not([data-score-docked]) .wrap main>.upper{flex:none;height:clamp(320px,44vh,525px)}
+  html:not([data-score-docked]) #heightGrip{display:none}
+}
+@media(max-width:720px){
+  html:not([data-score-docked]) .wrap main>.upper{height:auto}
+  html:not([data-score-docked]) #inspectorGrip{display:none}
+}
+#previewPanes{position:relative}
+#previewPanes:has(#melodyPanel:not([hidden])) #waveGrip{
+  display:grid;position:relative;flex:0 0 10px;margin-inline:-5px;align-self:stretch;
+}
+#waveGrip::after{box-shadow:0 0 0 1px var(--well);background:var(--tx3)}
+#waveGrip:is(:hover,:focus-visible,[data-moving])::after{background:var(--ok)}
+
+.score-grip[data-moving]::before{
+  content:attr(data-readout);position:absolute;top:50%;left:calc(100% + 5px);
+  transform:translateY(-50%);padding:4px 8px;border-radius:5px;white-space:nowrap;
+  font:12px/1.4 var(--mono);background:var(--panel);color:var(--ok);border:1px solid var(--studio-ac-line);
+  pointer-events:none;box-shadow:0 3px 10px #0003;z-index:6;
+}
+.score-grip[data-moving][aria-orientation=horizontal]::before{
+  left:50%;top:auto;bottom:calc(100% + 5px);transform:translateX(-50%);
+}
+#waveGrip[data-moving][aria-orientation=vertical]::before{transform:translate(-50%,-50%);left:50%}

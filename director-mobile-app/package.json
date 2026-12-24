@@ -1,0 +1,17 @@
+{
+  "name": "director-mobile-app",
+  "version": "2.0.0",
+  "description": "导演工作台手机配套端（PWA + Capacitor Android APK 工程）",
+  "scripts": {
+    "cap:init": "npx cap add android",
+    "cap:sync": "npx cap sync android",
+    "apk:debug": "cd android && gradlew.bat assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.1.0",
+    "@capacitor/android": "^6.1.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.0"
+  }
+}

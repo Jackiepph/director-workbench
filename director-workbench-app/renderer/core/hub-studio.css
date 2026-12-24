@@ -1,0 +1,797 @@
+/*
+ * 导演工作台 · Director Workbench (DWB)
+ * Copyright (c) 2026 二次元bug
+ * Repository: https://github.com/Jackiepph/director-workbench
+ * License: PolyForm-Noncommercial-1.0.0 (Non-Commercial Open Source)
+ */
+/* ============================================================================
+ * Director Hub Studio Skin (V1.33 · 方案 A++ 定稿落地)
+ * 严格作用域隔离：仅作用于主工作区左侧栏增强与导演中枢 (.hub)，绝不影响首页 .dw-hall
+ * ============================================================================ */
+
+:root, body.light, body.expert {
+  --dhs-bg: var(--bg, #0d0f14);
+  --dhs-chrome: var(--studio-chrome-grad, linear-gradient(180deg, var(--menu, #131720), var(--bg2, #10131a)));
+  --dhs-panel: var(--studio-panel-grad, linear-gradient(180deg, var(--panel2, #1b202b), var(--panel, #141821)));
+  --dhs-panel-hover: var(--studio-panel-hover, linear-gradient(180deg, var(--hover, #222938), var(--panel2, #181e2a)));
+  --dhs-line: var(--line, rgba(255, 255, 255, 0.08));
+  --dhs-line-hi: var(--line2, rgba(255, 255, 255, 0.14));
+  --dhs-sheen: var(--sheen, inset 0 1px 0 rgba(255, 255, 255, 0.055));
+  --dhs-shadow: var(--shadow, 0 10px 26px rgba(0, 0, 0, 0.36));
+  --dhs-ac: var(--ac, #2ee6c8);
+  --dhs-ac-soft: var(--acs, rgba(46, 230, 200, 0.14));
+  --dhs-red: var(--bad, #f46b78);
+  --dhs-warn: var(--warn, #f5b95b);
+}
+
+/* ---------- 1. 导演中枢整体暗黑玻璃背景与顶栏质感 ---------- */
+body.dw-hub-studio .center {
+  background: radial-gradient(circle at 60% 0%, rgba(46, 230, 200, 0.04) 0%, transparent 48%), var(--dhs-bg);
+}
+
+body.dw-hub-studio .center > .tb,
+body.dw-hub-studio .center > .stage-toolbar {
+  background: var(--dhs-chrome);
+  border-bottom: 1px solid var(--dhs-line);
+  gap: 6px;
+}
+
+body.dw-hub-studio .center > .tb .btn,
+body.dw-hub-studio .center > .tb .review-tool {
+  flex-shrink: 0;
+}
+
+/* 修复窄屏(1024px)顶部待审/重审计数按钮宽度固定导致数字碰撞重叠 */
+body.dw-hub-studio .center > .tb .review-tool {
+  width: auto !important;
+  min-width: 30px;
+  padding: 0 7px !important;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 4px;
+}
+
+body.dw-hub-studio .right {
+  background: var(--dhs-chrome);
+  border-left: 1px solid var(--dhs-line);
+}
+
+body.dw-hub-studio .right .ins-tabs {
+  background: rgba(255, 255, 255, 0.018);
+  border-bottom: 1px solid var(--dhs-line);
+}
+
+/* ---------- 2. 左侧栏：3×3 纯图标宫格 + 宽大立体「库与设置」卡 ---------- */
+.left.dhs-left-enhanced {
+  background: var(--dhs-chrome) !important;
+  border-right: 1px solid var(--dhs-line) !important;
+  overflow-anchor: none;
+  display: flex;
+  flex-direction: column;
+}
+
+#app .main > .left.dhs-left-enhanced .sec-h,
+#app .main > .left.dhs-left-enhanced .sec-h:first-child,
+#app .main > .left.dhs-left-enhanced > .sec-h:first-of-type {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.7px;
+  background: linear-gradient(90deg, rgba(46,230,200,.085) 0%, rgba(255,255,255,.02) 55%, transparent 100%) !important;
+  border-top: 1px solid var(--line, rgba(255,255,255,.08)) !important;
+  border-left: 2px solid rgba(46,230,200,.45) !important;
+  border-radius: 6px !important;
+  color: var(--tx2, #9cb2ce) !important;
+  padding: 5px 8px !important;
+  margin: 10px 4px 6px;
+}
+
+body.light #app .main > .left.dhs-left-enhanced .sec-h {
+  background: linear-gradient(90deg, rgba(13,148,136,.08), rgba(255,255,255,.16) 55%, transparent) !important;
+  border-left-color: rgba(13,148,136,.5) !important;
+  color: var(--tx2) !important;
+}
+
+#app .main > .left .dw-cur-proj {
+  background: var(--project-surface) !important;
+  border: 1px solid var(--project-border) !important;
+  border-left: 3px solid var(--project-edge) !important;
+  box-shadow: var(--project-shadow) !important;
+}
+#app .main > .left .dw-cur-proj .t2,
+#app .main > .left .dw-cur-proj .t2 > span:first-child {
+  color: var(--project-name) !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+}
+#app .main > .left .dw-cur-proj .t3 {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  margin-top: 5px !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  color: var(--project-stage) !important;
+}
+#app .main > .left .dw-cur-proj .t3:empty { display: none !important; }
+#app .main > .left .dw-cur-proj .t3::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--project-dot);
+  box-shadow: 0 0 8px var(--project-glow);
+}
+
+/* 顶栏按钮也可能被原生溢出菜单暂时移到 body 下。 */
+#app .center > .tb:has(.dhs-tb-btn) {
+  overflow: visible !important;
+  position: relative;
+  z-index: 3;
+}
+.dhs-tb-btn {
+  --tool-border: rgba(255,255,255,.085);
+  --tool-sheen: inset 0 1px 0 rgba(255,255,255,.09), 0 2px 5px rgba(0,0,0,.25);
+  --tool-hover: #8ed9f8;
+  --tool-active: #5cf5dc;
+}
+body.light .dhs-tb-btn {
+  --tool-border: rgba(31,75,90,.2);
+  --tool-sheen: inset 0 1px 0 white, 0 2px 5px rgba(30,65,78,.12);
+  --tool-hover: #267fa3;
+  --tool-active: #0f766e;
+}
+:is(#app .center > .tb, body > .v37-tb-more-menu) .dhs-tb-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none;
+  overflow: visible !important;
+}
+:is(#app .center > .tb, body > .v37-tb-more-menu) button.dhs-tb-btn {
+  --tool-size: 32px;
+  box-sizing: border-box;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center !important;
+  width: var(--tool-size) !important;
+  height: var(--tool-size) !important;
+  min-width: var(--tool-size) !important;
+  flex: none !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  border: 1px solid var(--tool-border) !important;
+  border-radius: 8px !important;
+  background: var(--dhs-panel) !important;
+  color: var(--tx2, #9cb2ce) !important;
+  box-shadow: var(--tool-sheen) !important;
+  transition: transform .14s ease, border-color .14s ease, color .14s ease;
+}
+:is(#app .center > .tb, body > .v37-tb-more-menu) .dhs-tb-seg > button.dhs-tb-btn {
+  --tool-size: 30px;
+}
+.dhs-tb-btn > svg.dhs-tb-ico {
+  width: 17px !important;
+  height: 17px !important;
+  margin: 0 !important;
+  pointer-events: none;
+}
+:is(#app .center > .tb, body > .v37-tb-more-menu) button.dhs-tb-btn:is(.on, [aria-pressed="true"]) {
+  background: radial-gradient(circle at 50% 20%, var(--dhs-ac-soft), transparent 76%), var(--dhs-panel) !important;
+  border-color: rgba(46,230,200,.68) !important;
+  color: var(--tool-active) !important;
+  box-shadow: var(--tool-sheen), 0 0 8px rgba(46,230,200,.18) !important;
+}
+.dhs-tb-btn:is(.on, [aria-pressed="true"]) > svg { filter: drop-shadow(0 0 4px rgba(46,230,200,.4)); }
+:is(#app .center > .tb, body > .v37-tb-more-menu) button.dhs-tb-btn:is(:hover, :focus-visible):not(:disabled, .dis) {
+  transform: translateY(-1px);
+  border-color: var(--tool-hover) !important;
+  color: var(--tool-hover) !important;
+  z-index: 1;
+}
+.dhs-tb-btn::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 8px;
+  border: 1px solid rgba(155,213,240,.24);
+  border-radius: 6px;
+  background: rgba(17,25,37,.95);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 3px 10px rgba(0,0,0,.25);
+  color: #edf6ff;
+  font: 500 12px/1.4 system-ui, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+  visibility: hidden;
+  z-index: 2;
+}
+.dhs-tb-btn:is(:hover, :focus-visible)::after { visibility: visible; }
+
+.left.dhs-left-enhanced .navi.act:is([data-act="openIdea"], [data-dw-open]),
+.hub .hub-hatch {
+  background: linear-gradient(110deg, var(--dhs-ac-soft), transparent), var(--dhs-panel) !important;
+  border-color: var(--studio-ac-line, rgba(46, 230, 200, 0.45)) !important;
+  box-shadow: var(--dhs-sheen);
+}
+
+.hub .hub-hatch .btn.pr {
+  background: var(--ac2-grad, linear-gradient(180deg, #1ea896, #147c70));
+  border-color: var(--studio-ac-line, rgba(46, 230, 200, 0.45));
+  color: white;
+  box-shadow: var(--dhs-sheen);
+}
+
+/* 3×3 精工纯图标宫格（去文字、无杂乱数字、悬停浮显环节名气泡） */
+.left.dhs-left-enhanced .dhs-stage-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 2px 2px 6px;
+}
+
+.left.dhs-left-enhanced .dhs-stage-grid > .navi[data-act="stage"] {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  min-height: 48px;
+  max-height: 60px;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px !important;
+  background: var(--dhs-panel) !important;
+  border: 1px solid rgba(255, 255, 255, 0.085) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.34), 0 4px 10px rgba(0, 0, 0, 0.26);
+  overflow: visible !important;
+  cursor: pointer;
+  transition: border-color 0.16s ease, transform 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.left.dhs-left-enhanced .dhs-stage-grid > .navi[data-act="stage"]::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  transform: translate(-50%, 4px);
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #eef4fc;
+  white-space: nowrap;
+  background: rgba(10, 14, 22, 0.94);
+  border: 1px solid rgba(46, 230, 200, 0.35);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.14s ease, transform 0.14s ease;
+  z-index: 30;
+}
+
+.left.dhs-left-enhanced .dhs-stage-grid > .navi[data-act="stage"]:hover::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.left.dhs-left-enhanced .dhs-stage-grid > .navi[data-act="stage"]:hover {
+  border-color: rgba(116, 192, 252, 0.45) !important;
+  background: var(--dhs-panel-hover) !important;
+  transform: translateY(-1.5px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.13), 0 7px 16px rgba(0, 0, 0, 0.36);
+  z-index: 4;
+}
+
+.left.dhs-left-enhanced .dhs-stage-grid > .navi[data-act="stage"].act,
+.left.dhs-left-enhanced .dhs-stage-grid > .navi[data-act="stage"].dhs-hub-sel {
+  border-color: rgba(46, 230, 200, 0.68) !important;
+  background: radial-gradient(circle at 50% 20%, var(--dhs-ac-soft), transparent 76%), var(--dhs-panel) !important;
+  box-shadow: inset 0 1px 0 rgba(150, 255, 244, 0.28), 0 0 0 1px rgba(46, 230, 200, 0.2), 0 8px 20px rgba(46, 230, 200, 0.14);
+}
+
+/* 隐藏原有文字与杂乱数字徽标（保留 DOM 兼容旧逻辑，视觉上只显图标+角落微编号+状态点） */
+.left.dhs-left-enhanced .dhs-stage-grid > .navi[data-act="stage"] > .nm,
+.left.dhs-left-enhanced .dhs-stage-grid > .navi[data-act="stage"] > .bd {
+  display: none !important;
+}
+
+.left.dhs-left-enhanced .dhs-stage-grid > .navi[data-act="stage"] > .num {
+  position: absolute;
+  top: 5px;
+  left: 6px;
+  width: auto !important;
+  margin: 0 !important;
+  font: 600 9px/1 "Cascadia Mono", Consolas, monospace !important;
+  color: var(--tx3, #6f7d94) !important;
+  letter-spacing: 0.2px;
+}
+
+.left.dhs-left-enhanced .dhs-stage-grid > .navi[data-act="stage"].act > .num,
+.left.dhs-left-enhanced .dhs-stage-grid > .navi[data-act="stage"].dhs-hub-sel > .num {
+  color: var(--dhs-ac) !important;
+}
+
+.left.dhs-left-enhanced .dhs-stage-grid .dhs-st-ico {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--tx2, #9cb2ce);
+  transition: color 0.16s ease, transform 0.16s ease, filter 0.16s ease;
+}
+
+.left.dhs-left-enhanced .dhs-stage-grid .dhs-st-ico svg {
+  width: 21px;
+  height: 21px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.left.dhs-left-enhanced .dhs-stage-grid > .navi:hover .dhs-st-ico {
+  color: var(--tx, #eef2f8);
+  transform: scale(1.06);
+}
+
+.left.dhs-left-enhanced .dhs-stage-grid > .navi.act .dhs-st-ico,
+.left.dhs-left-enhanced .dhs-stage-grid > .navi.dhs-hub-sel .dhs-st-ico {
+  color: var(--dhs-ac);
+  filter: drop-shadow(0 0 8px rgba(46, 230, 200, 0.45));
+}
+
+.left.dhs-left-enhanced .dhs-stage-grid > .navi.dhs-empty .dhs-st-ico {
+  color: #667286;
+  opacity: 0.72;
+}
+
+.left.dhs-left-enhanced .dhs-stage-grid .dhs-st-dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.left.dhs-left-enhanced .dhs-stage-grid .dhs-st-dot.ok {
+  background: var(--dhs-ac);
+  box-shadow: 0 0 6px rgba(46, 230, 200, 0.75);
+}
+
+.left.dhs-left-enhanced .dhs-stage-grid .dhs-st-dot.warn {
+  background: var(--dhs-warn);
+  box-shadow: 0 0 7px rgba(245, 185, 91, 0.9);
+}
+
+.left.dhs-left-enhanced .dhs-stage-grid .dhs-st-dot.bad {
+  background: var(--dhs-red);
+  box-shadow: 0 0 7px rgba(244, 107, 120, 0.9);
+}
+
+/* 左侧「库与设置」大号立体工具卡片 */
+.left.dhs-left-enhanced .dhs-tool-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 2px 2px 10px;
+}
+
+.left.dhs-left-enhanced .dhs-tool-list > .navi {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  margin: 0 !important;
+  padding: 8px 10px !important;
+  border-radius: 9px !important;
+  background: var(--dhs-panel) !important;
+  border: 1px solid rgba(255, 255, 255, 0.075) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 3px 10px rgba(0, 0, 0, 0.22);
+  color: var(--tx, #eef2f8) !important;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+}
+
+.left.dhs-left-enhanced .dhs-tool-list > .navi:hover {
+  border-color: rgba(46, 230, 200, 0.45) !important;
+  background: var(--dhs-panel-hover) !important;
+  transform: translateX(2px);
+}
+
+.left.dhs-left-enhanced .dhs-tool-list > .navi.act {
+  border-color: rgba(46, 230, 200, 0.62) !important;
+  background: radial-gradient(circle at 0% 50%, var(--dhs-ac-soft), transparent 72%), var(--dhs-panel) !important;
+}
+
+.left.dhs-left-enhanced .dhs-tool-ico {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--dhs-chrome);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--tx2, #9cb2ce);
+}
+
+.left.dhs-left-enhanced .dhs-tool-list > .navi:hover .dhs-tool-ico,
+.left.dhs-left-enhanced .dhs-tool-list > .navi.act .dhs-tool-ico {
+  color: var(--dhs-ac);
+  border-color: rgba(46, 230, 200, 0.4);
+  background: rgba(46, 230, 200, 0.12);
+}
+
+.left.dhs-left-enhanced .dhs-tool-ico svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.left.dhs-left-enhanced .dhs-tool-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.left.dhs-left-enhanced .dhs-tool-meta b {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--tx, #eef2f8);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.left.dhs-left-enhanced .dhs-tool-meta small {
+  font-size: 10.5px;
+  color: var(--tx3, #6f7d94);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.left.dhs-left-enhanced .dhs-tool-meta small::before {
+  content: attr(data-sub);
+}
+
+.left.dhs-left-enhanced .dhs-tool-chev {
+  color: rgba(140, 156, 184, 0.45);
+  font-size: 13px;
+  flex: none;
+}
+.left.dhs-left-enhanced .dhs-tool-chev::before {
+  content: "›";
+}
+
+.left.dhs-left-enhanced .dhs-tool-list > .navi:hover .dhs-tool-chev {
+  color: var(--dhs-ac);
+}
+
+/* 左侧栏窄宽度时自动回退紧凑比例 */
+@container (max-width: 185px) {
+  .left.dhs-left-enhanced .dhs-stage-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .left.dhs-left-enhanced .dhs-tool-meta small {
+    display: none;
+  }
+}
+
+/* ---------- 3. 导演中枢中央卡片：暗黑玻璃质感 ---------- */
+.hub.hub-compact259b > .panel,
+.hub.hub-compact259b > .hub-peer-tiles261 > .tile.hub-mini {
+  background: var(--dhs-panel) !important;
+  border: 1px solid var(--dhs-line) !important;
+  border-radius: 10px !important;
+  box-shadow: var(--dhs-sheen), var(--dhs-shadow) !important;
+}
+
+.hub.hub-compact259b > .panel > h3 {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: var(--tx, #eef2f8);
+}
+
+/* 导演意图卡：恢复单张 16:9 电影感大图（保留所有 .hub-preview DOM 供自动化检测） */
+.hub.hub-compact259b .hub-intent {
+  padding: 12px 13px !important;
+  gap: 8px !important;
+}
+
+.hub.hub-compact259b .hub-intent > .n {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: var(--tx, #eef2f8);
+}
+
+.hub.hub-compact259b .hub-intent .hub-previews {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  min-height: 120px !important;
+  flex: 0 0 auto !important;
+  margin: 2px 0 0 !important;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #080b10;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 18px rgba(0, 0, 0, 0.36);
+}
+
+/* 首张作为 16:9 主视觉铺满，其余保留在 DOM 中但不破坏主图构图 */
+.hub.hub-compact259b .hub-intent .hub-previews > .hub-preview:first-child {
+  flex: 1 1 100%;
+  border-radius: 0;
+}
+
+.hub.hub-compact259b .hub-intent .hub-previews > .hub-preview:not(:first-child) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hub.hub-compact259b .hub-intent .hub-preview :is(img, video) {
+  object-fit: cover !important;
+}
+
+.hub.hub-compact259b .hub-intent .dhs-intent-ov {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 8px 9px;
+  background: linear-gradient(180deg, rgba(6, 10, 16, 0.12) 0%, rgba(6, 10, 16, 0) 38%, rgba(6, 10, 16, 0.88) 100%);
+}
+
+.hub.hub-compact259b .hub-intent .dhs-intent-kws {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.hub.hub-compact259b .hub-intent .dhs-gkw {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  color: rgba(235, 244, 255, 0.92);
+  background: rgba(12, 18, 28, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.hub.hub-compact259b .hub-intent .dhs-redline-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, rgba(244, 107, 120, 0.14) 0%, rgba(244, 107, 120, 0.04) 100%);
+  border: 1px solid rgba(244, 107, 120, 0.24);
+  border-left: 2.5px solid var(--dhs-red);
+  font-size: 11px;
+  color: color-mix(in srgb, var(--dhs-red) 45%, var(--tx, #eef2f8));
+  overflow: hidden;
+}
+
+.hub.hub-compact259b .hub-intent .dhs-redline-bar b {
+  color: var(--dhs-red);
+  flex: none;
+}
+
+.hub.hub-compact259b .hub-intent .dhs-redline-bar span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 待办概览卡 */
+.hub.hub-compact259b .hub-todo {
+  padding: 12px 13px !important;
+  display: flex;
+  flex-direction: column;
+}
+
+.hub.hub-compact259b .hub-todo .hub-note {
+  background: var(--well, var(--bg2, #0a0d13)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+  border-left: 2.5px solid var(--dhs-red) !important;
+  border-radius: 6px !important;
+  padding: 6px 8px !important;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.hub.hub-compact259b .hub-todo .hub-note.stale {
+  border-left-color: var(--dhs-warn) !important;
+}
+
+.hub.hub-compact259b .hub-todo .hub-note:hover {
+  background: var(--dhs-panel-hover) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+/* ---------- 4. 思维导图深暗宇宙画布 + 景深散景层 + 参数浮窗 ---------- */
+#dw-neuro-wrap {
+  background: radial-gradient(ellipse at 50% 44%, #070c14 0%, #03050a 62%, #010205 100%) !important;
+  border: 1px solid rgba(155, 195, 240, 0.14) !important;
+  border-radius: 9px !important;
+  box-shadow: inset 0 0 64px rgba(0, 0, 0, 0.85) !important;
+}
+
+#dw-neuro-wrap .dhs-dof-layer {
+  position: absolute;
+  inset: -90px;
+  pointer-events: none;
+  will-change: transform;
+  transition: transform 0.08s linear;
+}
+
+#dw-neuro-wrap .dhs-dof-far { z-index: 0; }
+#dw-neuro-wrap .dhs-dof-mid { z-index: 1; }
+#dw-neuro-wrap #dw-neuro-canvas { position: relative; z-index: 2; }
+#dw-neuro-wrap .flow-layer { z-index: 3; }
+#dw-neuro-wrap .dhs-dof-near { z-index: 4; }
+#dw-neuro-wrap #dw-neuro-tip,
+#dw-neuro-wrap #dw-neuro-hint { z-index: 5; }
+#dw-neuro-wrap #dw-neuro-cfg { z-index: 30; }
+
+#dw-neuro-wrap #dw-neuro-tip,
+#dw-neuro-wrap #dw-neuro-hint {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(8, 12, 20, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: rgba(178, 198, 224, 0.86) !important;
+  font-size: 11px;
+}
+
+#dw-neuro-wrap .flow-layer[data-idle="1"] {
+  opacity: 0.06;
+  transition: opacity 0.25s ease;
+}
+
+#dw-neuro-wrap .flow-layer:not([data-idle="1"]) {
+  opacity: 1;
+  transition: opacity 0.25s ease;
+}
+
+/* 标题栏控件（只看待处理 / 流光 / ⚙ 参数）精致暗黑胶囊 */
+.hub .mm-panel h3 .a label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--dhs-line);
+  color: var(--tx2, #9cb2ce);
+  transition: border-color 0.14s ease, color 0.14s ease;
+}
+
+.hub .mm-panel h3 .a label:hover {
+  border-color: var(--dhs-line-hi);
+  color: var(--tx, #eef2f8);
+}
+
+.hub .mm-panel h3 .a input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--well, var(--bg2, #0a0d13));
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  margin: 0;
+  cursor: pointer;
+  position: relative;
+}
+
+.hub .mm-panel h3 .a input[type="checkbox"]:checked {
+  background: var(--ac2-grad, linear-gradient(180deg, #1ea896, #147c70));
+  border-color: rgba(130, 255, 240, 0.6);
+}
+
+.hub .mm-panel h3 .a input[type="checkbox"]:checked::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 0.5px;
+  width: 3.5px;
+  height: 6.5px;
+  border: solid white;
+  border-width: 0 1.7px 1.7px 0;
+  transform: rotate(42deg);
+}
+
+#dw-neuro-cfg-btn {
+  height: 24px !important;
+  padding: 0 10px !important;
+  border-radius: 999px !important;
+  background: rgba(46, 230, 200, 0.09) !important;
+  border: 1px solid rgba(46, 230, 200, 0.34) !important;
+  color: var(--dhs-ac) !important;
+  font-size: 11.5px !important;
+}
+
+#dw-neuro-cfg-btn:hover {
+  background: rgba(46, 230, 200, 0.2) !important;
+  border-color: rgba(46, 230, 200, 0.72) !important;
+  color: var(--tx, #eef2f8) !important;
+}
+
+/* 参数设置磨砂玻璃浮窗 */
+#dw-neuro-cfg {
+  background: rgba(13, 17, 25, 0.92) !important;
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(98, 210, 200, 0.28) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+
+#dw-neuro-cfg input[type="number"] {
+  background: rgba(6, 9, 14, 0.78) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 5px;
+  color: var(--dhs-ac) !important;
+  padding: 2px 6px;
+}
+
+/* ---------- 5. 中下部卡片：9 环节概览 / 耗时 / 最近历史 ---------- */
+.hub.hub-compact259b .tile[data-act="hubStage"] {
+  background: var(--dhs-panel) !important;
+  border: 1px solid var(--dhs-line) !important;
+  border-radius: 8px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease;
+}
+
+.hub.hub-compact259b .tile[data-act="hubStage"]:hover {
+  border-color: rgba(110, 195, 245, 0.38) !important;
+  background: var(--dhs-panel-hover) !important;
+  transform: translateY(-1px);
+}
+
+.hub.hub-compact259b .tile[data-act="hubStage"].on {
+  border-color: rgba(46, 230, 200, 0.65) !important;
+  background: radial-gradient(circle at 0% 0%, var(--dhs-ac-soft), transparent 72%), var(--dhs-panel) !important;
+  box-shadow: inset 0 1px 0 rgba(120, 255, 240, 0.24), 0 6px 16px rgba(0, 0, 0, 0.32) !important;
+}
+
+.hub.hub-compact259b .hubtime {
+  background: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 36px);
+}
+
+.hub.hub-compact259b .hub-duration-stack {
+  border-radius: 4px 4px 0 0;
+}
+
+.hub.hub-compact259b .panel:has(> .tl) .rowi {
+  background: linear-gradient(90deg, rgba(245, 185, 91, 0.13) 0%, rgba(245, 185, 91, 0.03) 100%);
+  border: 1px solid rgba(245, 185, 91, 0.26);
+  border-left: 2.5px solid var(--dhs-warn);
+  border-radius: 7px;
+  padding: 6px 9px;
+}

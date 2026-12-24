@@ -1,0 +1,986 @@
+﻿<!DOCTYPE html>
+<!--
+  导演工作台 · Director Workbench (DWB)
+  Copyright (c) 2026 二次元bug
+  Repository: https://github.com/Jackiepph/director-workbench
+  License: PolyForm-Noncommercial-1.0.0 (Non-Commercial Open Source)
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<title>历史生成 — 导演工作台</title>
+<style>
+  *{box-sizing:border-box} html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:13px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+  body{display:flex;flex-direction:column}
+  .top,.main,.history-side,.prev,.stage,.bar,.sendbox{min-width:0;min-height:0}
+  .top{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--studio-chrome-grad);flex-wrap:wrap}
+  .top h1{margin:0;font-size:14px;font-weight:650}
+  .top .sp{flex:1}
+  .btn{border:1px solid var(--line2);background:var(--studio-panel-grad);color:var(--tx);border-radius:6px;padding:5px 10px;cursor:pointer;font-size:12px}
+  .btn:hover{border-color:var(--acc);color:var(--tx)}
+  .btn.pri{background:var(--ac2-grad);border-color:var(--studio-ac-line);color:var(--tx)}
+  .btn.danger{background:var(--panel);border-color:var(--bad);color:var(--bad)}
+  .btn:disabled{opacity:.45;cursor:default}
+  .chip{font-size:11px;color:var(--mut)}
+  /* __DW_T295_LAYOUT__ · 红框窄列表 / 黄框大预览 / 白框底栏 */
+  .main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(148px,200px) 1fr;grid-template-rows:1fr}
+  .list{overflow:auto;border-right:1px solid var(--line);padding:6px;background:var(--well)}
+  .item{display:grid;grid-template-columns:16px 48px 1fr;gap:6px;align-items:center;padding:6px;border:1px solid transparent;border-radius:8px;cursor:pointer;margin-bottom:4px}
+  .item:hover{background:var(--hover)}.item.on{border-color:var(--studio-ac-line);background:var(--acs);color:var(--ac)}
+  .item .ck{width:13px;height:13px}
+  .item img,.item .ph,.item video.thumb-vid{width:48px;height:48px;object-fit:cover;border-radius:6px;background:var(--well);display:block}
+  .item .ph{display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:10px}
+  .item .ph.vid{color:var(--blue);border:1px solid color-mix(in srgb, var(--blue) 45%, transparent);font-size:10px;font-weight:650} /* __DW_T297_THUMB_VID__ */
+  .item .vt298 img{width:48px;height:48px;object-fit:cover;border-radius:6px;display:block} /* __DW_T298_THUMB_FRAME__ css */
+  .item .ph.aud{color:var(--ok);border:1px solid var(--studio-ac-line);font-size:10px}
+  .item .meta{min-width:0}.item .t{font-weight:600;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+  .stage video,.stage audio{max-width:100%;max-height:100%;outline:none} /* __DW_T297_PREVIEW_VIDEO__ */
+  .sendbox .send-acts{display:inline-flex;align-items:center;gap:8px;margin-left:auto} /* __DW_T297_SEND_IN_SENDBOX__ */
+  .item .s{display:none} /* t295: 列表只留缩略图+名称 */
+  .prev{display:flex;flex-direction:column;min-width:0;min-height:0}
+  .stage{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;background:var(--well);position:relative;overflow:hidden} /* __DW_T295_PREVIEW__ */
+  .stage img{max-width:100%;max-height:100%;object-fit:contain;transform-origin:center center;transition:transform .05s linear}
+  .stage .empty{color:var(--mut)}
+  .stage .nav{position:absolute;top:50%;transform:translateY(-50%);background:var(--studio-panel-grad);border:1px solid var(--line2);color:var(--tx);border-radius:20px;width:36px;height:36px;cursor:pointer;font-size:18px;line-height:1}
+  .stage .nav.prevb{left:10px}.stage .nav.nextb{right:10px}
+  .stage .zoomhint{position:absolute;left:10px;bottom:10px;font-size:11px;color:var(--mut);background:var(--studio-scrim);padding:2px 6px;border-radius:4px}
+  /* __DW_T296_TOP_ACTIONS__ · 顶栏蓝区：打开文件夹 / 发送到 / 发送·取消 */
+  .top .top-acts{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .top .top-send-acts{display:none;align-items:center;gap:8px}
+  .top .top-send-acts.on{display:inline-flex}
+  /* __DW_T295_WHITEBAR__ · 底栏：信息 + 发送到 */
+  .bar{padding:8px 12px;border-top:1px solid var(--line);background:var(--studio-chrome-grad);display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:0 0 auto}
+  .bar .name{font-weight:650;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bar .path{font-size:11px;color:var(--mut);flex:1 1 160px;min-width:0;max-width:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sendbox{display:none;width:100%;padding:8px 12px;border-top:1px solid var(--line);background:var(--studio-panel-grad);gap:8px;flex-wrap:wrap;align-items:center;flex:0 0 auto}
+  .sendbox.on{display:flex}
+  .sendbox label{font-size:11px;color:var(--mut)}
+  .sendbox select,.sendbox input{min-width:0;max-width:100%;flex:1 1 100px;background:var(--well);border:1px solid var(--line2);color:var(--tx);border-radius:6px;padding:4px 8px;font-size:12px}
+  .mgr{display:none;padding:6px 12px;border-top:1px solid var(--line);background:var(--studio-chrome-grad);align-items:center;gap:8px;flex-wrap:wrap}
+  .mgr.on{display:flex}
+  .delbox{display:none;position:fixed;inset:0;background:var(--studio-scrim);z-index:50;align-items:center;justify-content:center}
+  .delbox.on{display:flex}
+  .delbox .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:320px;max-width:90vw}
+  .delbox .card h3{margin:0 0 8px;font-size:14px}
+  .delbox .card p{margin:0 0 12px;color:var(--mut);font-size:12px}
+  .delbox .row{display:flex;gap:8px;align-items:center;margin:10px 0}
+  .delbox .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+  .empty-list{padding:24px;color:var(--mut);text-align:center}
+  /* __DW_T295_STATUSBAR__ · 底栏通知（发送成功/失败不弹窗） */
+  .statusbar{flex:0 0 auto;min-height:28px;padding:6px 12px;border-top:1px solid var(--line);background:var(--studio-chrome-grad);color:var(--mut);font-size:12px;display:flex;align-items:center;gap:8px;overflow:hidden}
+  .statusbar .sb-msg{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .statusbar.ok .sb-msg{color:var(--acc)}
+  .statusbar.err .sb-msg{color:var(--bad)}
+  .statusbar.warn .sb-msg{color:var(--warn)}
+  .main{grid-template-columns:clamp(185px,23vw,270px) minmax(0,1fr)}
+  .history-side{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line);background:var(--well)}
+  .history-filters{display:grid;gap:6px;padding:8px;border-bottom:1px solid var(--line)}
+  .history-filters input,.history-filters select{min-width:0;background:var(--well);border:1px solid var(--line2);color:var(--tx);border-radius:5px;padding:5px 8px;font:inherit}
+  #list{flex:1;min-height:0;border:0}
+  #list .item{grid-template-columns:48px minmax(0,1fr)}
+  #list .item:has(.ck){grid-template-columns:16px 48px minmax(0,1fr)}
+  #list .s{display:block;color:var(--mut);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #cardSel,#renameInp{flex-basis:140px}
+  #stage .nav{z-index:2}
+  @media (max-width:780px){
+    .main{grid-template-columns:clamp(150px,28vw,200px) minmax(0,1fr)}
+  }
+  @media (max-width:600px){
+    .main{grid-template-columns:1fr;grid-template-rows:minmax(150px,34vh) minmax(0,1fr)}
+    .history-side{border-right:0;border-bottom:1px solid var(--line)}
+    .prev{overflow-y:auto}
+  }
+</style>
+<link rel="stylesheet" href="core/studio-theme.css">
+</head>
+<body>
+  <div class="top">
+    <h1>历史生成</h1>
+    <span class="chip" id="count">0</span>
+
+    <div class="sp"></div>
+    <div class="top-acts" data-mark="__DW_T296_TOP_ACTIONS__">
+      <button class="btn" id="btnOpen" type="button" disabled>打开所在文件夹</button>
+      <button class="btn pri" id="btnSend" type="button" disabled>发送到</button>
+    </div>
+    <button class="btn" id="btnRefresh" type="button">刷新</button>
+    <button class="btn" id="btnReview" type="button">审图模式</button>
+    <button class="btn" id="btnManage" type="button">管理</button>
+    <button class="btn" id="btnClose" type="button">关闭</button>
+  </div>
+  <div class="main" data-mark="__DW_T295_LAYOUT__">
+    <aside class="history-side"><div class="history-filters">
+      <select id="historySource" aria-label="按生成来源筛选"><option value="">全部来源</option><option value="list">软件内列表</option><option value="canvas">API 画布</option><option value="external">外部平台</option><option value="unknown">来源未记录</option></select>
+      <select id="historySite" aria-label="按外部网站筛选" hidden></select>
+      <input type="search" id="historySearch" aria-label="搜索历史素材" placeholder="搜索名称、平台或模型">
+    </div><div class="list" id="list" data-mark="__DW_T295_LIST_COMPACT__"><div class="empty-list">暂无记录</div></div></aside>
+    <div class="prev">
+      <div class="stage" id="stage"><div class="empty">选择左侧条目预览</div></div>
+      <div class="bar" data-mark="__DW_T296_NO_PATH_HINT__">
+        <span class="name" id="name">—</span>
+        <span class="path" id="path"></span>
+      </div>
+      <div class="sendbox" id="sendbox">
+        <label>环节</label>
+        <select id="stageSel" data-mark="__DW_T295_STAGE_OPTS__">
+          <option value="00">00 创意</option>
+          <option value="01">01 导演意图</option>
+          <option value="04" selected>04 资产</option>
+          <option value="05">05 分镜板</option>
+          <option value="06">06 镜头卡</option>
+          <option value="pub" data-mark="__DW_T296_STAGE_PUB__">资产库</option>
+        </select>
+        <label>方式</label>
+        <select id="modeSel" data-mark="__DW_T295_MODE_DEFAULT_ALT__">
+          <option value="alt" selected>加入备选</option>
+          <option value="new">新建卡片</option>
+        </select>
+        <label id="cardSelLab" style="display:none">目标卡片</label>
+        <select id="cardSel" style="display:none" data-mark="__DW_T292_CARD_SEL__">
+          <option value="">（加载中…）</option>
+        </select>
+        <label>类型</label>
+        <select id="tabSel" data-mark="__DW_T297_TAB_BY_STAGE__">
+          <option value="scene">场景</option>
+          <option value="chr">角色</option>
+          <option value="prop">道具</option>
+          <option value="audio">音频</option>
+          <option value="mood">氛围</option>
+          <option value="color">色彩</option>
+          <option value="ref">参考</option>
+        </select>
+        <input id="renameInp" placeholder="重命名（可选）"/>
+        <span class="send-acts" id="sendActs297" data-mark="__DW_T297_SEND_IN_SENDBOX__">
+          <button class="btn pri" id="btnConfirmSend" type="button" data-mark="__DW_T295_SEND_LABEL__">发送</button>
+          <button class="btn" id="btnCancelSend" type="button">取消</button>
+        </span>
+      </div>
+      <div class="mgr" id="mgr">
+        <button class="btn" id="btnSelAll" type="button">全选</button>
+        <button class="btn" id="btnSelNone" type="button">取消全选</button>
+        <button class="btn danger" id="btnDelete" type="button">删除所选</button>
+        <span class="chip" id="selCount">已选 0</span>
+      </div>
+    </div>
+  </div>
+  <div class="statusbar" id="statusbar" data-mark="__DW_T295_STATUSBAR__" role="status" aria-live="polite"><span class="sb-msg" id="sbMsg">就绪</span></div>
+  <div class="delbox" id="delbox">
+    <div class="card">
+      <h3>删除历史素材</h3>
+      <p id="delMsg">确认删除选中的记录？（默认仅删账本）</p>
+      <div class="row"><label><input type="checkbox" id="delDisk"/> 同时删除本地文件</label></div>
+      <div class="acts">
+        <button class="btn" id="delCancel" type="button">取消</button>
+        <button class="btn danger" id="delOk" type="button">确定</button>
+      </div>
+    </div>
+  </div>
+<script>
+(function(){
+  window.__DW_T262_HIST_NORM__='normalizeHistItem262';
+  var KEY='dw_gen_history_v1';
+  var items=[];
+  var cur=-1;
+  var manage=false;
+  var review=false;
+  var zoom=1;
+  var checked={};
+  var histDir292='';
+  var histIsTemp292=false;
+  window.__DW_T292_CARD_SEL__='cardSel';
+  window.__DW_T295_HIST_UI__='histUi295';
+  window.__DW_T295_INFER_TAB__='inferTab295';
+  window.__DW_T295_STATUSBAR__='statusNotify295';
+  window.__DW_T296_HIST_UI__='histUi296';
+  window.__DW_T296_STAGE_PUB__='pub';
+  window.__DW_T296_NO_PATH_HINT__=1;
+  window.__DW_T297_HIST_UI__='histUi297';
+  window.__DW_T297_THUMB_VID__=1;
+  window.__DW_T297_PREVIEW_VIDEO__=1;
+  window.__DW_T297_TAB_BY_STAGE__=1;
+  window.__DW_T297_SEND_IN_SENDBOX__=1;
+  window.__DW_T299_HIST_DEDUPE__='dedupeHistItems299';
+
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]);}); }
+  var __sbTimer295=null;
+  /* __DW_T295_STATUSBAR__ · 非模态底栏通知（替代发送成功/失败 alert） */
+  function statusNotify295(msg, kind){
+    try{
+      var bar=$('statusbar'); var el=$('sbMsg');
+      if(!el){ try{ console.info('[hist]', msg); }catch(e){} return; }
+      el.textContent=String(msg==null?'':msg);
+      if(bar){
+        bar.classList.remove('ok','err','warn');
+        if(kind==='ok'||kind==='err'||kind==='warn') bar.classList.add(kind);
+      }
+      if(__sbTimer295) clearTimeout(__sbTimer295);
+      __sbTimer295=setTimeout(function(){
+        try{
+          if(el) el.textContent='就绪';
+          if(bar) bar.classList.remove('ok','err','warn');
+        }catch(e){}
+      }, 6000);
+    }catch(e){}
+  }
+  /* t262: normalize 8414 ledger (prompt/urls/thumbs/paths/ts) → hist-window schema */
+  function normalizeHistItem262(it){
+    if(!it || typeof it!=='object') return it;
+    var o = Object.assign({}, it);
+    if(!o.title && !o.name){
+      var pr = String(o.prompt||'').trim();
+      o.title = pr ? pr.slice(0, 80) : (o.title||o.name||'未命名');
+    } else if(!o.title && o.name){ o.title = o.name; }
+    if(!o.createdAt && o.ts) o.createdAt = o.ts;
+    var paths = [].concat(o.paths||[]);
+    if(!o.localAbsPath && !o.localPath && !o.path){
+      if(paths[0]) o.localAbsPath = paths[0];
+    }
+    if(!o.localPath && o.localAbsPath) o.localPath = o.localAbsPath;
+    var urls = [].concat(o.urls||[]);
+    var thumbs = [].concat(o.thumbs||[]);
+    if(!o.previewUrl && !o.url && !o.mediaUrl){
+      o.previewUrl = thumbs[0] || urls[0] || '';
+      if(!o.url && urls[0]) o.url = urls[0];
+    }
+    if(!o.kind && o.modality) o.kind = o.modality;
+    if(!o.kind){
+      var probe=(o.localAbsPath||o.localPath||o.path||o.previewUrl||o.url||o.name||o.title||'');
+      if(/\.(mp4|webm|mov|m4v|mkv)(\?|#|$)/i.test(probe)) o.kind='video';
+      else if(/\.(mp3|wav|m4a|ogg|flac|aac)(\?|#|$)/i.test(probe)) o.kind='audio';
+    }
+    if(!o.provider && o.source) {/* keep */}
+    /* t263: diskStatus for UI — schema mapped vs no disk */
+    if(!o.localAbsPath && !o.localPath && !o.path){
+      var hasUrl = !!(o.previewUrl || o.url || o.mediaUrl || (o.urls && o.urls[0]));
+      o._diskStatus = hasUrl ? 'url-only' : 'no-disk';
+    } else {
+      o._diskStatus = 'on-disk';
+    }
+    return o;
+  }
+  window.__DW_T263_HIST_HYDRATE__ = 'hydrateEmptyHist263';
+  async function hydrateEmptyHist263(list){
+    list = list || [];
+    if(!(window.dwDesktop && typeof window.dwDesktop.hydrateHistPath==='function')) return list;
+    for(var i=0;i<list.length;i++){
+      var it=list[i];
+      if(!it) continue;
+      if(absOf(it) || (it.previewUrl||it.url||it.mediaUrl)) continue;
+      /* empty paths+urls — try mid/id/title against project folders */
+      try{
+        var r = await window.dwDesktop.hydrateHistPath({
+          id: it.id || it.mid || '',
+          mid: it.mid || it.taskId || it.jobId || '',
+          title: it.title || it.name || '',
+          prompt: it.prompt || '',
+          createdAt: it.createdAt || it.ts || 0,
+          kind: it.kind || it.modality || ''
+        });
+        if(r && r.ok && r.localAbsPath){
+          it.localAbsPath = r.localAbsPath;
+          it.localPath = r.localPath || r.localAbsPath;
+          if(!it.paths || !it.paths.length) it.paths = [r.localAbsPath];
+          if(r.previewUrl){ it.previewUrl = r.previewUrl; if(!it.url) it.url = r.previewUrl; }
+          it._diskStatus = 'hydrated';
+          it._hydrated263 = 1;
+        } else {
+          it._diskStatus = it._diskStatus || 'no-disk';
+          it._hydrateMiss263 = 1;
+        }
+      }catch(e){ it._diskStatus = it._diskStatus || 'no-disk'; }
+    }
+    return list;
+  }
+  function loadLocal(){
+    try{
+      var raw=localStorage.getItem(KEY);
+      var a=raw?JSON.parse(raw):[];
+      if(!Array.isArray(a)) return [];
+      return a.filter(it=>it && typeof it==='object').map(normalizeHistItem262);
+    }catch(e){ return []; }
+  }
+  function saveLocal(a){
+    try{ localStorage.setItem(KEY, JSON.stringify(a.slice(0,800))); }catch(e){}
+  }
+  function absOf(it){
+    if(!it) return '';
+    return String(it.localAbsPath||it.localPath||it.path||'').trim();
+  }
+  function urlOf(it){
+    if(!it) return '';
+    var u=it.previewUrl||it.url||it.mediaUrl||'';
+    var p=absOf(it);
+    if(p && (/^[A-Za-z]:[\\/]/.test(p) || p.startsWith('/') || p.startsWith('\\\\'))){
+      const media=new URL('file:///');
+      const normalized=p.replace(/\\/g,'/').replace(/%/g,'%25');
+      const share=/^\/\/([^/]+)(\/.*)$/.exec(normalized);
+      if(share)media.hostname=share[1];
+      media.pathname=share?share[2]:normalized;
+      return media.href;
+    }
+    return u||'';
+  }
+  /* __DW_T297_THUMB_VID__ / __DW_T297_PREVIEW_VIDEO__ · 视频勿用碎 img；预览用 video controls */
+  function isVideoMedia297(it){
+    var abs=absOf(it)||'';
+    var u=(it&&(it.previewUrl||it.url||it.mediaUrl))||'';
+    if(!u) u=urlOf(it)||'';
+    var k=String((it&&(it.kind||it.modality||it.cat))||'').toLowerCase();
+    if(k==='video'||k==='vid'||k==='movie') return true;
+    return /\.(mp4|webm|mov|m4v|mkv)(\?|#|$)/i.test(abs+' '+u);
+  }
+  function isAudioMedia297(it){
+    var abs=absOf(it)||'';
+    var u=(it&&(it.previewUrl||it.url||it.mediaUrl))||'';
+    if(!u) u=urlOf(it)||'';
+    var k=String((it&&(it.kind||it.modality||it.cat))||'').toLowerCase();
+    if(k==='audio'||k==='sound') return true;
+    return /\.(mp3|wav|m4a|ogg|flac|aac)(\?|#|$)/i.test(abs+' '+u);
+  }
+  function mediaKind297(it){
+    if(isVideoMedia297(it)) return 'video';
+    if(isAudioMedia297(it)) return 'audio';
+    return (it&&it.kind)||'image';
+  }
+  /* __DW_T298_THUMB_FRAME__ · 视频列表抓帧缩略；失败回退「视频」占位（保留 t297 标记） */
+  function thumbHtml297(it,index){
+    var u=urlOf(it);
+    if(isVideoMedia297(it)){
+      var id='vt298_'+index;
+      try{
+        var meta304={mtime:it&&(it.mtime||it.mtimeMs||it.createdAt),bytes:it&&(it.bytes||it.size),path:it&&(it.localAbsPath||it.path)};
+        setTimeout(function(){ captureVideoThumb298(u, id, meta304); }, 0);
+      }catch(e){}
+      return '<div class="ph vid vt298" id="'+id+'" data-mark="__DW_T297_THUMB_VID__" data-t298="__DW_T298_THUMB_FRAME__" data-t304="__DW_T304_HIST_THUMB_CACHE__" data-src="'+esc(u)+'" title="视频">视频</div>';
+    }
+    if(isAudioMedia297(it)){
+      return '<div class="ph aud" title="音频">音频</div>';
+    }
+    if(u) return '<img loading="lazy" src="'+esc(u)+'" alt=""/>';
+    return '<div class="ph">—</div>';
+  }
+  /* __DW_T304_HIST_THUMB_CACHE__ · disk/memory cache keyed by path+mtime+size */
+  var __DW_THUMB_IDB304__ = null;
+  function thumbCacheKey304(url, meta){
+    try{
+      var u = String(url||'');
+      var mt = (meta && (meta.mtime||meta.mtimeMs)) || '';
+      var sz = (meta && (meta.bytes||meta.size)) || '';
+      return u + '|' + mt + '|' + sz;
+    }catch(e){ return String(url||''); }
+  }
+  function openThumbIdb304(){
+    return new Promise(function(resolve){
+      try{
+        if (__DW_THUMB_IDB304__) { resolve(__DW_THUMB_IDB304__); return; }
+        var req = indexedDB.open('dw_hist_thumbs_t304', 1);
+        req.onupgradeneeded = function(){
+          try{
+            var db = req.result;
+            if (!db.objectStoreNames.contains('thumbs')) db.createObjectStore('thumbs');
+          }catch(e){}
+        };
+        req.onsuccess = function(){ __DW_THUMB_IDB304__ = req.result; resolve(req.result); };
+        req.onerror = function(){ resolve(null); };
+      }catch(e){ resolve(null); }
+    });
+  }
+  async function idbGetThumb304(key){
+    try{
+      var db = await openThumbIdb304();
+      if (!db) return null;
+      return await new Promise(function(resolve){
+        try{
+          var tx = db.transaction('thumbs','readonly');
+          var q = tx.objectStore('thumbs').get(key);
+          q.onsuccess = function(){ resolve(q.result || null); };
+          q.onerror = function(){ resolve(null); };
+        }catch(e){ resolve(null); }
+      });
+    }catch(e){ return null; }
+  }
+  async function idbPutThumb304(key, dataUrl){
+    try{
+      var db = await openThumbIdb304();
+      if (!db || !dataUrl) return;
+      await new Promise(function(resolve){
+        try{
+          var tx = db.transaction('thumbs','readwrite');
+          tx.objectStore('thumbs').put(dataUrl, key);
+          tx.oncomplete = function(){ resolve(); };
+          tx.onerror = function(){ resolve(); };
+        }catch(e){ resolve(); }
+      });
+    }catch(e){}
+  }
+  function applyThumbToEl304(el, data){
+    try{
+      if (!el || !data) return;
+      el.classList.remove('ph','vid');
+      el.innerHTML = '<img src="'+data+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:6px;display:block"/>';
+    }catch(e){}
+  }
+  function captureVideoThumb298(url, elId, meta){
+    /* __DW_T298_THUMB_FRAME__ + __DW_T304_HIST_THUMB_CACHE__ */
+    try{
+      if(!url) return;
+      window.__DW_VID_THUMB_CACHE298__ = window.__DW_VID_THUMB_CACHE298__ || {};
+      var el = document.getElementById(elId);
+      if(!el || el.dataset.src!==url)return;
+      var key = thumbCacheKey304(url, meta || el.__dwThumbMeta304 || null);
+      var cached = window.__DW_VID_THUMB_CACHE298__[key] || window.__DW_VID_THUMB_CACHE298__[url];
+      if(cached){
+        applyThumbToEl304(el, cached);
+        return;
+      }
+      /* async disk(IndexedDB) hydrate — then generate only if miss/stale */
+      idbGetThumb304(key).then(function(disk){
+        try{
+          var node = document.getElementById(elId);
+          if(!node || node.dataset.src!==url)return;
+          if(disk){
+            window.__DW_VID_THUMB_CACHE298__[key] = disk;
+            window.__DW_VID_THUMB_CACHE298__[url] = disk;
+            applyThumbToEl304(node, disk);
+            return;
+          }
+          generateVideoThumb304(url, elId, key);
+        }catch(e){}
+      });
+    }catch(e){}
+  }
+  function generateVideoThumb304(url, elId, key){
+    try{
+      var el = document.getElementById(elId);
+      if(!el) return;
+      if(el.getAttribute('data-t304-gen')==='1') return;
+      el.setAttribute('data-t304-gen','1');
+      var v = document.createElement('video');
+      v.muted = true; v.preload = 'auto'; v.playsInline = true;
+      v.setAttribute('playsinline','');
+      v.src = url;
+      var done = false;
+      function fail(){ try{ v.removeAttribute('src'); v.load(); }catch(e){} try{ el.removeAttribute('data-t304-gen'); }catch(e){} }
+      function grab(){
+        if(done) return; done = true;
+        try{
+          var w = v.videoWidth || 0, h = v.videoHeight || 0;
+          if(w < 2 || h < 2){ fail(); return; }
+          var c = document.createElement('canvas');
+          c.width = Math.min(160, w); c.height = Math.max(1, Math.round(c.width * h / w));
+          c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+          var data = c.toDataURL('image/jpeg', 0.72);
+          window.__DW_VID_THUMB_CACHE298__[key] = data;
+          window.__DW_VID_THUMB_CACHE298__[url] = data;
+          idbPutThumb304(key, data);
+          var node = document.getElementById(elId);
+          if(node?.dataset.src===url) applyThumbToEl304(node, data);
+        }catch(e){ fail(); }
+        try{ v.removeAttribute('src'); v.load(); }catch(e){}
+      }
+      v.addEventListener('loadeddata', function(){
+        try{
+          var t = 0.15;
+          if(isFinite(v.duration) && v.duration > 0) t = Math.min(0.35, v.duration * 0.12);
+          v.currentTime = t;
+        }catch(e){ grab(); }
+      });
+      v.addEventListener('seeked', grab);
+      v.addEventListener('error', fail);
+      setTimeout(function(){ if(!done) fail(); }, 5000);
+    }catch(e){}
+  }
+
+  /* __DW_T304_HIST_THUMB_CACHE__ · pass path+mtime+size into capture */
+  function scheduleThumbs304(items){
+    try{
+      window.__DW_HIST_ITEMS304__ = items || window.__DW_HIST_ITEMS304__ || [];
+      var map = {};
+      (window.__DW_HIST_ITEMS304__||[]).forEach(function(it){
+        try{
+          var u = '';
+          try{ u = (typeof urlOf==='function') ? urlOf(it) : ''; }catch(e){}
+          if(!u) u = (it && (it.previewUrl||it.url||it.fileUrl)) || '';
+          if(!u && typeof absOf==='function'){ try{ u = absOf(it); }catch(e){} }
+          if(!u) return;
+          map[u] = it;
+          try{ if(it.localAbsPath||it.path) map[String(it.localAbsPath||it.path)] = it; }catch(e){}
+        }catch(e){}
+      });
+      document.querySelectorAll('.vt298[data-src]').forEach(function(el){
+        try{
+          var u = el.getAttribute('data-src');
+          var it = map[u];
+          el.__dwThumbMeta304 = it ? { mtime: it.mtime||it.mtimeMs, bytes: it.bytes||it.size, path: it.localAbsPath||it.path } : null;
+          if(el.id) captureVideoThumb298(u, el.id, el.__dwThumbMeta304);
+        }catch(e){}
+      });
+    }catch(e){}
+  }
+  /* __DW_T297_TAB_BY_STAGE__ · 类型选项随环节 */
+  function tabOptsForStage297(stage){
+    stage=String(stage||'04');
+    if(stage==='05') return [['sb','分镜'],['panel','面板'],['ref','参考']];
+    if(stage==='06') return [['shot','镜头'],['video','视频'],['ref','参考']];
+    if(stage==='00'||stage==='01') return [['ref','参考'],['attach','附件']];
+    /* __DW_T298_PUB_SPARE_OPT__ · 资产库含「备用素材」；其它类型仍可正确入库 */
+    if(stage==='pub') return [['spare','备用素材'],['scene','场景'],['chr','角色'],['prop','道具'],['audio','音频'],['mood','氛围'],['color','色彩'],['ref','参考']];
+    return [['scene','场景'],['chr','角色'],['prop','道具'],['audio','音频'],['mood','氛围'],['color','色彩'],['ref','参考']];
+  }
+  function tabLabel298(tab){
+    var map={spare:'备用素材',scene:'场景',chr:'角色',prop:'道具',audio:'音频',mood:'氛围',color:'色彩',ref:'参考',sb:'分镜',panel:'面板',shot:'镜头',video:'视频',attach:'附件'};
+    return map[String(tab||'')] || String(tab||'');
+  }
+  function fillTabSel297(prefer){
+    var ts=$('tabSel'); if(!ts) return;
+    var stage=($('stageSel')&&$('stageSel').value)||'04';
+    var opts=tabOptsForStage297(stage);
+    var cur=prefer!=null && prefer!==''?String(prefer):(ts.value||'');
+    var allowed=opts.map(function(o){return o[0];});
+    if(allowed.indexOf(cur)<0) cur=opts[0][0];
+    ts.innerHTML=opts.map(function(o){
+      return '<option value="'+esc(o[0])+'">'+esc(o[1])+'</option>';
+    }).join('');
+    try{ ts.value=cur; }catch(e){}
+  }
+  /* __DW_T299_HIST_DEDUPE__ · 只合并同一路径的记录 */
+  function normKey299(p){
+    var s=String(p||'').trim();
+    if(!s) return '';
+    if(/^file:/i.test(s)){
+      s=s.replace(/^file:\/+/i,'');
+      try{s=decodeURIComponent(s);}catch{}
+    }
+    return s.replace(/\\/g,'/').toLowerCase().replace(/\/+/g,'/');
+  }
+  function histScore299(it){
+    var score=0;
+    if(!it) return -1;
+    if(absOf(it)) score+=50;
+    if(it._diskStatus==='on-disk'||it._diskStatus==='hydrated') score+=20;
+    if(it.from==='disk') score+=8;
+    if(it.previewUrl||it.url||it.mediaUrl) score+=6;
+    if(Number(it.bytes||it.size||0)>0) score+=6;
+    if(it.kind==='video'|| (typeof isVideoMedia297==='function' && isVideoMedia297(it))) score+=2;
+    if(it.id && String(it.id).indexOf('disk_')!==0) score+=3;
+    return score;
+  }
+  function identity(it){return normKey299(absOf(it))||String(it.url||it.previewUrl||it.id||'');}
+  function dedupeHistItems299(list){
+    const seen=new Map();
+    for(const it of list){
+      const key=identity(it)||it,old=seen.get(key);
+      if(!old){seen.set(key,it);continue;}
+      const primary=sourceOf(old)!=='unknown'?old:sourceOf(it)!=='unknown'?it:histScore299(old)>=histScore299(it)?old:it;
+      const other=primary===it?old:it;
+      seen.set(key,{...other,...primary,localAbsPath:absOf(primary)||absOf(other),platform:primary.platform||other.platform,
+        generationRecipe:primary.generationRecipe||other.generationRecipe,model:primary.model||other.model,bytes:primary.bytes||other.bytes});
+    }
+    return [...seen.values()];
+  }
+  function mergeDisk(list,disk){
+    return list.concat(disk.map(d=>({...d,id:'disk_'+d.localAbsPath,title:d.name,from:'disk',createdAt:d.mtime,externalFile:d.source==='external'})));
+  }
+  function updatePathHint292(info){
+    try{
+      /* __DW_T296_NO_PATH_HINT__ · 仅记 histDir，不再画红框路径提示行 */
+      info = info || {};
+      histDir292 = info.histDir || info.path || histDir292 || '';
+      histIsTemp292 = !!info.isTemp;
+    }catch(e){}
+  }
+  const sourceNames={list:'软件内列表',canvas:'API 画布',external:'外部平台',unknown:'来源未记录'};
+  function sourceOf(it){
+    const tag=String(it.source||it.from||'').toLowerCase();
+    if(/canvas|画布/.test(tag))return 'canvas';
+    if(/^(list|form)|软件内列表/.test(tag))return 'list';
+    if(/external|platform|外部平台/.test(tag)||it.platform||/[\\/]08_external_refs[\\/]/i.test(absOf(it)))return 'external';
+    return 'unknown';
+  }
+  let visible=[],refreshId=0,configuredSites=[];
+  const siteKey=it=>it.platformId||it.platform||'unknown';
+  function updateSiteOptions(){
+    const select=$('historySite'),old=select.value;
+    const sites=new Map(configuredSites.map(site=>[site.id,site.name]));
+    for(const it of items)if(sourceOf(it)==='external' && !sites.has(siteKey(it)))sites.set(siteKey(it),it.platform||'网站未记录');
+    select.replaceChildren(new Option('全部外部网站',''),...Array.from(sites,([id,name])=>new Option(name,id)));
+    if(sites.has(old))select.value=old;
+  }
+  $('historySite').onchange=()=>filterList(cur);
+  function filterList(preserve){
+    const source=$('historySource').value,term=$('historySearch').value.trim().toLowerCase();
+    $('historySite').hidden=source!=='external';
+    visible=items.map((it,i)=>({it,i})).filter(({it})=>(!source||sourceOf(it)===source)&&
+      (source!=='external'||!$('historySite').value||siteKey(it)===$('historySite').value)&&
+      (!term||[it.title,it.name,it.platform,it.provider,it.model,it.prompt].some(v=>String(v||'').toLowerCase().includes(term)))).map(({i})=>i);
+    checked={};$('selCount').textContent='已选 0';
+    cur=visible.includes(preserve)?preserve:(visible[0]??-1);
+    renderList();select(cur);
+  }
+  $('historySource').onchange=()=>filterList(cur);
+  $('historySearch').oninput=()=>filterList(cur);
+  function navigate(step){
+    const next=visible[visible.indexOf(cur)+step];
+    if(next!==undefined){select(next);$('list').querySelector('.item.on')?.scrollIntoView({block:'nearest'});}
+  }
+  async function refresh(){
+    const ticket=++refreshId,prior=items[cur];
+    let sites=[];
+    let incoming=loadLocal().filter(it=>!it.externalFile);
+    try{
+      if(window.dwDesktop && typeof window.dwDesktop.ensureHistDir==='function'){
+        var ens=await window.dwDesktop.ensureHistDir();
+        if(ens) updatePathHint292(ens);
+      }
+    }catch(e){}
+    try{
+      if(window.dwDesktop && typeof window.dwDesktop.listHistFiles==='function'){
+        var r=await window.dwDesktop.listHistFiles();
+        if(r){updatePathHint292(r);sites=r.sites||[];}
+        if(r && Array.isArray(r.files)) incoming=mergeDisk(incoming, r.files);
+      } else if(window.dwDesktop && typeof window.dwDesktop.resolveLocalPath==='function'){
+        var r2=await window.dwDesktop.resolveLocalPath({ listHistDir:true });
+        if(r2 && Array.isArray(r2.files)) incoming=mergeDisk(incoming, r2.files);
+      }
+    }catch(e){}
+    /* 合并当次扫描结果，来源保留在原账本中。 */
+    incoming = incoming.map(normalizeHistItem262);
+    try{ incoming = await hydrateEmptyHist263(incoming); }catch(e){}
+    incoming = incoming.map(normalizeHistItem262);
+    /* __DW_T299_HIST_DEDUPE__ · 合并后再去重，清掉账本里残留的成对项 */
+    try{ incoming = dedupeHistItems299(incoming); }catch(e){}
+    incoming.sort(function(a,b){ return (b.createdAt||0)-(a.createdAt||0); });
+    if(ticket!==refreshId)return;
+    const hidden=JSON.parse(localStorage.getItem('dw_history_hidden')||'[]');
+    items=incoming.filter(it=>!hidden.includes(identity(it)));
+    configuredSites=sites;updateSiteOptions();
+    filterList(prior?items.findIndex(it=>absOf(it)&&absOf(it)===absOf(prior)||it.id===prior.id):-1);
+  }
+  function renderList(){
+    var box=$('list');
+    $('count').textContent=visible.length===items.length?String(items.length):visible.length+' / '+items.length;
+    if(!visible.length){box.innerHTML='<div class="empty-list">'+(items.length?'没有匹配的素材':'暂无生成记录')+'</div>';return;}
+    box.innerHTML=visible.map(function(i){const it=items[i];
+      var thumb=thumbHtml297(it,i);
+      var ck=manage?('<input class="ck" type="checkbox" data-i="'+i+'" '+(checked[i]?'checked':'')+'/>'):'';
+      /* __DW_T295_LIST_COMPACT__ · 仅缩略图 + 名称；t297 视频用「视频」占位勿碎 img */
+      return '<div class="item'+(i===cur?' on':'')+'" data-i="'+i+'">'+ck+thumb+'<div class="meta"><div class="t" title="'+esc(it.title||it.name||'未命名')+'">'+esc(it.title||it.name||'未命名')+'</div><small class="s">'+esc([sourceNames[sourceOf(it)],it.platform||(it.provider!=='disk'&&it.provider)||it.model].filter(Boolean).join(' · '))+'</small></div></div>';
+    }).join('');
+    box.querySelectorAll('.item').forEach(function(el){
+      el.addEventListener('click', function(ev){
+        if(ev.target && ev.target.classList && ev.target.classList.contains('ck')) return;
+        select(+el.getAttribute('data-i'));
+      });
+    });
+    box.querySelectorAll('.ck').forEach(function(ck){
+      ck.addEventListener('change', function(){
+        var i=+ck.getAttribute('data-i');
+        if(ck.checked) checked[i]=1; else delete checked[i];
+        $('selCount').textContent='已选 '+Object.keys(checked).length;
+      });
+    });
+  
+    try{ scheduleThumbs304(visible.map(i=>items[i])); }catch(e){}
+  }
+  function select(i){
+    cur=i;
+    zoom=1;
+    for(const el of $('list').querySelectorAll('.item'))el.classList.toggle('on',Number(el.dataset.i)===i);
+    var it=items[i];
+    var stage=$('stage');
+    if(!it){
+      stage.innerHTML='<div class="empty">选择左侧条目预览</div>';
+      $('name').textContent='—'; $('path').textContent='';
+      setSendOpen296(false);$('btnOpen').disabled=true; $('btnSend').disabled=true;
+      return;
+    }
+    var abs=absOf(it);
+    var u=urlOf(it);
+    $('name').textContent=it.title||it.name||'未命名';
+    $('path').textContent=abs?abs:(u?'(预览 URL · 尚未落盘)':(it._hydrateMiss263?'(无落盘 · 已回查项目目录)':'(尚未落盘 · 账本无路径)'));
+    $('btnOpen').disabled=!(abs||histDir292);
+    $('btnSend').disabled=false;
+    const pos=visible.indexOf(cur);
+    var nav='<button class="nav prevb" id="navPrev" title="上一个（←）" aria-label="上一个" '+(pos<=0?'disabled':'')+'>‹</button><button class="nav nextb" id="navNext" title="下一个（→）" aria-label="下一个" '+(pos>=visible.length-1?'disabled':'')+'>›</button>';
+    if(review)nav+='<div class="zoomhint">'+(pos+1)+' / '+visible.length+'</div>';
+    /* __DW_T297_PREVIEW_VIDEO__ · 视频/音频用原生控件；图片仍 img */
+    if(u && isVideoMedia297(it)){
+      stage.innerHTML=nav+'<video id="prevVid" controls preload="metadata" src="'+esc(u)+'" data-mark="__DW_T297_PREVIEW_VIDEO__"></video>';
+    } else if(u && isAudioMedia297(it)){
+      stage.innerHTML=nav+'<audio id="prevAud" controls preload="metadata" src="'+esc(u)+'"></audio>';
+    } else if(u && (it.kind==='image'||!it.kind||/\.(png|jpe?g|webp|gif|bmp)$/i.test(abs||u))){
+      stage.innerHTML=nav+'<img id="prevImg" src="'+esc(u)+'" alt=""/>';
+      var img=$('prevImg');
+      if(img) img.style.transform='scale('+zoom+')';
+    } else if(u){
+      stage.innerHTML=nav+'<div class="empty"><a href="'+esc(u)+'" style="color:#8cf">打开媒体</a></div>';
+    } else {
+      stage.innerHTML=nav+'<div class="empty">无预览</div>';
+    }
+    $('navPrev').onclick=()=>navigate(-1);$('navNext').onclick=()=>navigate(1);
+    try{
+      var sb=$('sendbox');
+      if(sb && sb.classList.contains('on')){
+        syncTargetCategory();
+      }
+    }catch(e){}
+  }
+  $('stage').addEventListener('wheel', function(ev){
+    if(!review) return;
+    var it=items[cur]; if(!it) return;
+    ev.preventDefault();
+    var d=ev.deltaY>0?-0.08:0.08;
+    zoom=Math.max(0.2, Math.min(5, zoom+d));
+    var img=$('prevImg'); if(img) img.style.transform='scale('+zoom+')';
+  }, {passive:false});
+  document.addEventListener('keydown', function(ev){
+    if(ev.target.closest('input,select,textarea,video,audio,[contenteditable=true]')||$('delbox').classList.contains('on'))return;
+    if(ev.key==='ArrowLeft'||ev.key==='ArrowRight'){ev.preventDefault();navigate(ev.key==='ArrowLeft'?-1:1);}
+  });
+  $('btnRefresh').onclick=function(){ refresh(); };
+  $('btnReview').onclick=function(){
+    review=!review;
+    this.textContent=review?'退出审图':'审图模式';
+    select(cur);
+  };
+  $('btnManage').onclick=function(){
+    manage=!manage; checked={};
+    $('mgr').classList.toggle('on', manage);
+    this.textContent=manage?'退出管理':'管理';
+    $('selCount').textContent='已选 0';
+    renderList();
+  };
+  $('btnClose').onclick=function(){ try{ window.close(); }catch(e){} };
+  $('btnOpen').onclick=async function(){
+    var it=items[cur]; var p=absOf(it);
+    if(!p) p = histDir292 || '';
+    if(!p){
+      try{
+        if(window.dwDesktop&&window.dwDesktop.ensureHistDir){
+          var ens=await window.dwDesktop.ensureHistDir();
+          p=(ens&&(ens.path||ens.histDir))||'';
+          updatePathHint292(ens||{});
+        }
+      }catch(e){}
+    }
+    if(!p){ alert('尚无可用目录。请把素材放到 EXE 同级 projects\\雾港\\历史生成\\'); return; }
+    try{ if(window.dwDesktop&&window.dwDesktop.openPathDir) await window.dwDesktop.openPathDir(p); }catch(e){}
+  };
+  /* __DW_T295_INFER_TAB__ · 按文件名/标题启发式识别类型；t297 随环节收敛 */
+  function inferTab295(it){
+    var stage=($('stageSel')&&$('stageSel').value)||'04';
+    var s = [
+      it && it.title,
+      it && it.name,
+      absOf(it),
+      it && it.kind,
+      it && it.modality,
+      it && it.prompt
+    ].filter(Boolean).join(' ').toLowerCase();
+    if(stage==='05'){
+      if(/panel|面板|格/.test(s)) return 'panel';
+      if(/\bref[_\-]|参考|reference/.test(s)) return 'ref';
+      if(/\bsb[_\-]|storyboard|分镜|故事板/.test(s)) return 'sb';
+      return 'sb';
+    }
+    if(stage==='06'){
+      if(/\bref[_\-]|参考|reference/.test(s)) return 'ref';
+      if(/\bshot[_\-]|镜头卡|镜头/.test(s)) return 'shot';
+      if(/video|视频|\.mp4|\.webm|\.mov/.test(s) || isVideoMedia297(it)) return 'video';
+      return 'shot';
+    }
+    if(stage==='00'||stage==='01'){
+      if(/附件|attach|file/.test(s)) return 'attach';
+      return 'ref';
+    }
+    if(/\bchr[_\-]|\bchar[_\-]|角色|人物|character|portrait|头像|女主|男主|演员|merlin|fisher|laoyufu|渔夫|mei\b|林梅/.test(s)) return 'chr';
+    if(/\bprop[_\-]|道具|物件|武器|prop\b|object/.test(s)) return 'prop';
+    if(/音频|audio|music|音效|sfx|voice|配音|\.mp3|\.wav|\.m4a/.test(s)) return 'audio';
+    if(/氛围|mood|atmosphere|情绪板/.test(s)) return 'mood';
+    if(/色彩|color|palette|色板|色卡/.test(s)) return 'color';
+    if(/参考|\bref[_\-]|reference/.test(s)) return 'ref';
+    if(/\bsc[_\-]|\bscene[_\-]|场景|背景|background|\bbg[_\-]|环境|室内|室外|风景/.test(s)) return 'scene';
+    return 'scene';
+  }
+  function applySendDefaults295(){
+    /* __DW_T295_MODE_DEFAULT_ALT__ · 打开发送条：方式默认加入备选 + 类型推断 */
+    try{
+      var ms=$('modeSel'); if(ms) ms.value='alt';
+      var it=items[cur];
+      var tab=inferTab295(it);
+      fillTabSel297(tab);
+    }catch(e){}
+  }
+  function syncTargetCategory(){
+    const option=$('cardSel').selectedOptions[0],select=$('tabSel');
+    const bound=$('modeSel').value==='alt' && $('stageSel').value!=='pub';
+    select.disabled=bound;
+    const category=bound && option?.dataset.category;
+    fillTabSel297(category || inferTab295(items[cur]));
+    if(category && !Array.from(select.options).some(o=>o.value===category))
+      select.add(new Option(option.dataset.label||tabLabel298(category),category));
+    if(category)select.value=category;
+  }
+  $('cardSel').onchange=syncTargetCategory;
+  let cardRequest=0;
+  async function loadCardSel292(){
+    const ticket=++cardRequest;
+    var lab=$('cardSelLab'); var sel=$('cardSel');
+    if(!lab||!sel) return;
+    var mode=$('modeSel').value;
+    var stage=$('stageSel').value;
+    /* __DW_T296_STAGE_PUB__ · 资产库不选目标卡（直入公共库备用素材） */
+    if(mode!=='alt' || stage==='pub'){
+      lab.style.display='none'; sel.style.display='none'; sel.innerHTML=''; syncTargetCategory();
+      return;
+    }
+    lab.style.display=''; sel.style.display='';
+    sel.innerHTML='<option value="">加载卡片…</option>';syncTargetCategory();
+    try{
+      if(!(window.dwDesktop&&typeof window.dwDesktop.listApiStageCards==='function')){
+        sel.innerHTML='<option value="">（桌面桥不可用）</option>';
+        return;
+      }
+      var r=await window.dwDesktop.listApiStageCards({ stage: stage });
+      if(ticket!==cardRequest)return;
+      var cards=(r&&r.cards)||[];
+      if(!cards.length){
+        sel.innerHTML='<option value="">（该环节暂无资产卡）</option>';
+        return;
+      }
+      var focus=(r&&r.focus)||'';
+      sel.innerHTML=cards.map(function(c){
+        var lab2=(c.title||c.id)+ (c.alts?(' · 备选'+c.alts):'');
+        return '<option value="'+esc(c.id)+'" data-category="'+esc(c.category||c.kind||c.type)+'" data-label="'+esc(({idea_intent:'创意意图',director_intent:'导演意图',idea:'创意',intent:'导演意图',note:'笔记',mood:'情绪板',asset_bio:'人物小传'})[c.type]||c.sub?.split(' · ')[0]||c.type)+'"'+(c.id===focus?' selected':'')+'>'+esc(lab2)+'</option>';
+      }).join('');
+      syncTargetCategory();
+    }catch(e){
+      if(ticket!==cardRequest)return;
+      sel.innerHTML='<option value="">（加载失败）</option>';
+    }
+  }
+  function setSendOpen296(on){
+    /* t297: 发送/取消在 sendbox 右侧；顶栏不再放确认钮（保留函数名兼容 t296） */
+    try{
+      var sb=$('sendbox'); if(sb) sb.classList.toggle('on', !!on);
+    }catch(e){}
+  }
+  $('btnSend').onclick=function(){
+    setSendOpen296(true);
+    applySendDefaults295();
+    try{ loadCardSel292(); }catch(e){}
+  };
+  $('btnCancelSend').onclick=function(){ setSendOpen296(false); };
+  try{ $('modeSel').addEventListener('change', function(){ loadCardSel292(); }); }catch(e){}
+  try{ $('stageSel').addEventListener('change', function(){
+    /* __DW_T297_TAB_BY_STAGE__ · 切环节刷新类型列表 */
+    try{
+      var it=items[cur];
+      fillTabSel297(inferTab295(it));
+    }catch(e){}
+    loadCardSel292();
+  }); }catch(e){}
+  $('btnConfirmSend').onclick=async function(){
+    var it=items[cur]; if(!it) return;
+    var stage=$('stageSel').value;
+    var mode=$('modeSel').value;
+    var tab=$('tabSel').value;
+    var title=($('renameInp').value||'').trim()||it.title||it.name||'历史素材';
+    var altTargetId=null;
+    var isPub = (stage==='pub');
+    if(mode==='alt' && !isPub){
+      altTargetId=($('cardSel')&&$('cardSel').value)||'';
+      if(!altTargetId){ statusNotify295('请选择要挂备选的目标卡片（该环节有多张卡时必须指定）','warn'); return; }
+    }
+    var writeMode = isPub ? 'pub' : (mode==='alt'?'alt':'new');
+    var payload={
+      stage: stage,
+      targetStage: stage,
+      mode: isPub ? 'pub' : mode,
+      assetTab: tab,
+      title: title,
+      name: title,
+      url: it.url||it.previewUrl||urlOf(it),
+      previewUrl: it.previewUrl||it.url||urlOf(it),
+      mediaUrl: it.mediaUrl||it.url||urlOf(it),
+      fileUrl: urlOf(it),
+      localAbsPath: absOf(it),
+      localPath: absOf(it),
+      provider: it.provider||'',
+      model: it.model||'',
+      generationRecipe:it.generationRecipe || (!it._hydrated263 && it.prompt ? {
+        schema:1,partial:true,category:mediaKind297(it),prompt:it.prompt,provider:it.provider||'',model:it.model||'',
+        template:{},direction:{},refs:[],params:it.params||{}
+      }:undefined),
+      kind: mediaKind297(it),
+      bytes: Number(it.bytes || it.size || 0) || 0,
+      from:'hist8418',
+      writeMode: writeMode,
+      altTargetId: altTargetId,
+      __t292: 1,
+      __t291: 1,
+      __t296: 1,
+      __t297: 1,
+      __t298: 1
+    };
+    try{
+      if(window.dwDesktop&&window.dwDesktop.genHistSendStage){
+        var r=await window.dwDesktop.genHistSendStage(payload);
+        if(r&&(r.ok===false||r.ok===0)){
+          statusNotify295((r&&r.error)||'发送失败','err');
+        } else {
+          setSendOpen296(false);
+          var msg;
+          if(isPub){
+            /* __DW_T296_STAGE_PUB__ · __DW_T298_PUB_TYPE_MSG__ · 按所选类型提示 */
+            msg='已入库资产库「'+(tabLabel298(tab)||'备用素材')+'」';
+          } else if(mode==='alt'){
+            msg='已挂为备选 → '+(altTargetId||'')+' · 环节 '+stage;
+          } else {
+            msg='已新建卡片 · 环节 '+stage+' · 类型 '+tab;
+          }
+          if(r&&r.id) msg+=' · '+r.id;
+          /* __DW_T295_NO_ALERT_SEND__ · 成功走 statusbar，不 alert/modal */
+          statusNotify295(msg,'ok');
+        }
+      } else statusNotify295('桌面桥不可用','err');
+    }catch(e){ statusNotify295(String(e&&e.message||e),'err'); }
+  };
+  $('btnSelAll').onclick=function(){ visible.forEach(i=>checked[i]=1); renderList(); $('selCount').textContent='已选 '+visible.length; };
+  $('btnSelNone').onclick=function(){ checked={}; renderList(); $('selCount').textContent='已选 0'; };
+  $('btnDelete').onclick=function(){
+    var n=Object.keys(checked).length; if(!n){ alert('请先勾选'); return; }
+    $('delMsg').textContent='确认删除选中的 '+n+' 条历史素材记录？';
+    $('delDisk').checked=false;
+    $('delbox').classList.add('on');
+  };
+  $('delCancel').onclick=function(){ $('delbox').classList.remove('on'); };
+  $('delOk').onclick=async function(){
+    var idxs=Object.keys(checked).map(Number).sort(function(a,b){return b-a;});
+    var delDisk=$('delDisk').checked;
+    var paths=[];
+    idxs.forEach(function(i){ var it=items[i]; if(it){ var p=absOf(it); if(p) paths.push(p); }});
+    if(delDisk && paths.length && window.dwDesktop && window.dwDesktop.deleteLocalFiles){
+      try{ await window.dwDesktop.deleteLocalFiles({ paths: paths }); }catch(e){ alert('删磁盘失败: '+(e&&e.message||e)); }
+    }
+    const removed=new Set(idxs.map(i=>identity(items[i])));
+    const hidden=JSON.parse(localStorage.getItem('dw_history_hidden')||'[]');
+    localStorage.setItem('dw_history_hidden',JSON.stringify([...new Set([...hidden,...removed])]));
+    saveLocal(loadLocal().filter(it=>!removed.has(identity(it))));
+    checked={}; $('delbox').classList.remove('on');
+    $('selCount').textContent='已选 0';
+    cur=-1; refresh();
+  };
+  try{
+    if(window.dwDesktop&&window.dwDesktop.onGenHistResync){
+      window.dwDesktop.onGenHistResync(function(){ refresh(); });
+    }
+  }catch(e){}
+  refresh();
+})();
+</script>
+<script src="core/dw-i18n.js"></script>
+</body>
+</html>

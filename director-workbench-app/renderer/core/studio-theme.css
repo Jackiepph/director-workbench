@@ -1,0 +1,397 @@
+/*
+ * 导演工作台 · Director Workbench (DWB)
+ * Copyright (c) 2026 二次元bug
+ * Repository: https://github.com/Jackiepph/director-workbench
+ * License: PolyForm-Noncommercial-1.0.0 (Non-Commercial Open Source)
+ */
+/* 导演工作台 V1.34 · 主窗口、功能窗口与组件共用的表面和颜色 */
+:root {
+  --bg: #0d0f14;
+  --bg2: #121620;
+  --title: #0a0d12;
+  --menu: #11151e;
+  --well: #0a0d13;
+  --panel: #161b25;
+  --panel2: #1d2432;
+  --hover: #232c3d;
+  --sel: rgba(46, 230, 200, 0.14);
+  --studio-chrome-grad: linear-gradient(180deg, #131720 0%, #10131a 100%);
+  --studio-panel-grad: linear-gradient(180deg, #1b202b 0%, #141821 100%);
+  --studio-panel-hover: linear-gradient(180deg, #222938 0%, #181e2a 100%);
+  --line: rgba(255, 255, 255, 0.08);
+  --line2: rgba(255, 255, 255, 0.14);
+  --sheen: inset 0 1px 0 rgba(255, 255, 255, 0.055);
+  --shadow: 0 10px 26px rgba(0, 0, 0, 0.36);
+  --r: 7px;
+  --tx: #eef2f8;
+  --tx2: #9cb2ce;
+  --tx3: #6f7d94;
+  --ac: #2ee6c8;
+  --ac2: #178c7c;
+  --ac2-grad: linear-gradient(180deg, #1ea896 0%, #147c70 100%);
+  --acs: rgba(46, 230, 200, 0.14);
+  --blue: #74c0fc;
+  --warn: #f5b95b;
+  --orange: #f5b95b;
+  --bad: #f46b78;
+  --red: #f46b78;
+  --ok: #2ee6c8;
+  --info: #9cb2ce;
+  --agent: #74c0fc;
+  --text: var(--tx);
+  --dim: var(--tx2);
+  --mut: var(--tx3);
+  --accent: var(--ac);
+  --acc: var(--ac);
+  --acc2: var(--ac2);
+  --danger: var(--bad);
+  --studio-ac-line: rgba(46, 230, 200, 0.45);
+  --studio-scrim: rgba(5, 8, 13, 0.66);
+}
+
+/* 独立提示词编辑器在 body 上定义过局部调色板。 */
+body.prompt-window {
+  --bg: inherit;
+  --panel: inherit;
+  --panel2: inherit;
+  --line: inherit;
+  --line2: inherit;
+  --tx: inherit;
+  --dim: var(--tx2);
+  --acc: var(--ac);
+}
+
+body.light {
+  --bg: #f2f5f9;
+  --bg2: #e7ecf3;
+  --title: #dde4ee;
+  --menu: #eef2f7;
+  --well: #e3e9f2;
+  --panel: #ffffff;
+  --panel2: #f4f7fb;
+  --hover: #e5ecf6;
+  --sel: rgba(13, 148, 136, 0.14);
+  --acs: rgba(13, 148, 136, 0.14);
+  --studio-chrome-grad: linear-gradient(180deg, #eef2f7 0%, #e4eaf2 100%);
+  --studio-panel-grad: linear-gradient(180deg, #ffffff 0%, #f6f8fc 100%);
+  --studio-panel-hover: linear-gradient(180deg, #ffffff 0%, #edf2fa 100%);
+  --line: rgba(15, 23, 42, 0.10);
+  --line2: rgba(15, 23, 42, 0.18);
+  --sheen: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  --shadow: 0 8px 22px rgba(15, 23, 42, 0.10);
+  --tx: #17202e;
+  --tx2: #4b5a70;
+  --tx3: #7b8aa0;
+  --ac: #0d9488;
+  --ac2: #0f766e;
+  --ac2-grad: linear-gradient(180deg, #14b8a6 0%, #0f766e 100%);
+  --blue: #236499;
+  --warn: #915b10;
+  --orange: var(--warn);
+  --bad: #b33c50;
+  --red: var(--bad);
+  --ok: var(--ac2);
+  --info: var(--tx2);
+  --agent: var(--blue);
+  --studio-ac-line: rgba(13, 148, 136, 0.45);
+  --studio-scrim: rgba(27, 42, 63, 0.36);
+}
+
+body.theme-slate {
+  --bg: #181c24;
+  --bg2: #1f2530;
+  --title: #141820;
+  --menu: #1b212b;
+  --well: #151921;
+  --panel: #232a36;
+  --panel2: #2b3342;
+  --hover: #323c4e;
+  --studio-chrome-grad: linear-gradient(180deg, #1e2430 0%, #191e28 100%);
+  --studio-panel-grad: linear-gradient(180deg, #28303e 0%, #212834 100%);
+  --studio-panel-hover: linear-gradient(180deg, #313b4d 0%, #272f3d 100%);
+  --tx: #eef2f7;
+  --tx2: #b4c2d4;
+  --tx3: #8392a8;
+  --ac: #38d9c0;
+  --ac2: #1d9a89;
+}
+
+body.expert {
+  --bg: #080a0e;
+  --bg2: #0c0f16;
+  --title: #06080b;
+  --menu: #090c11;
+  --well: #06080c;
+  --panel: #11151f;
+  --panel2: #161c28;
+  --hover: #1d2434;
+  --line: rgba(255, 255, 255, 0.06);
+  --line2: rgba(255, 255, 255, 0.11);
+  --studio-chrome-grad: linear-gradient(180deg, var(--bg2), var(--menu));
+  --studio-panel-grad: linear-gradient(180deg, var(--panel2), var(--panel));
+  --studio-panel-hover: linear-gradient(180deg, var(--hover), var(--panel2));
+}
+
+/* 应用允许从浅色直接打开专家模式，两个类会同时存在。 */
+body.light.expert {
+  --tx: inherit;
+  --tx2: inherit;
+  --tx3: inherit;
+  --ac: inherit;
+  --ac2: inherit;
+  --ac2-grad: inherit;
+  --acs: inherit;
+  --sel: inherit;
+  --ok: inherit;
+  --warn: inherit;
+  --orange: inherit;
+  --bad: inherit;
+  --red: inherit;
+  --blue: inherit;
+  --info: inherit;
+  --agent: inherit;
+  --sheen: inherit;
+  --shadow: inherit;
+  --studio-ac-line: inherit;
+  --studio-scrim: inherit;
+  color-scheme: dark;
+}
+body.light:not(.expert) { color-scheme: light; }
+
+/* 别名要在模式切换的元素上重新解析，避免继承根节点已计算的深色值。 */
+body.light, body.theme-slate, body.expert {
+  --text: var(--tx);
+  --dim: var(--tx2);
+  --mut: var(--tx3);
+  --accent: var(--ac);
+  --acc: var(--ac);
+  --acc2: var(--ac2);
+  --danger: var(--bad);
+}
+
+html, body, #win, .center, .start.dw-hall, body.prompt-window {
+  background-color: var(--bg);
+  color: var(--tx);
+}
+#titlebar { background: var(--title); }
+#titlebar .ico {
+  background: var(--ac2-grad);
+  color: white;
+  box-shadow: var(--sheen);
+}
+#menubar { background: var(--menu); }
+#statusbar, body > header, body > footer, body > .top, .wrap > .head, .wrap > .foot,
+.left, .right, .rail, .tb, .boardbar, .tl-ruler,
+.dlg-h, .dlg-f, .decision, .card-prompt header, .card-prompt footer,
+.take-review header, .start.dw-hall .hall-top, .start.dw-hall .hall-drawer {
+  background: var(--studio-chrome-grad);
+  border-color: var(--line);
+  box-shadow: var(--sheen);
+}
+.mdrop, .msub, .peekp, .mask .dlg, .dlg, .card-prompt, .take-review,
+.asset-upload, .script-context-menu, .script-note-tooltip {
+  background: var(--studio-panel-grad);
+  border-color: var(--line2);
+  color: var(--tx);
+  box-shadow: var(--sheen), var(--shadow);
+}
+.mask, .card-prompt::backdrop, .take-review::backdrop { background: var(--studio-scrim); }
+
+/* 控件 */
+.btn, .seg {
+  background: var(--studio-panel-grad);
+  border-color: var(--line2);
+  box-shadow: var(--sheen);
+  color: var(--tx);
+}
+.btn:hover, .seg > button:hover {
+  background: var(--studio-panel-hover);
+  border-color: var(--line2);
+}
+.btn.pr, .btn.pr:hover, .btn.pri, .prompt-window .btn.pr {
+  background: var(--ac2-grad);
+  border-color: var(--studio-ac-line);
+  color: white;
+}
+.btn.ok, .btn.on, .seg > .on, #xbar .seg button.on {
+  background: var(--acs);
+  border-color: var(--studio-ac-line);
+  color: var(--ok);
+}
+.btn.bad, .btn.danger { color: var(--bad); background: var(--panel); border-color: currentColor; }
+.btn.bad:hover, .btn.danger:hover { background: color-mix(in srgb, var(--bad) 14%, var(--panel)); }
+.btn.ghost { background: transparent; border-color: transparent; color: var(--tx2); box-shadow: none; }
+.btn.ghost:hover { background: var(--hover); color: var(--tx); }
+input[type=text], input[type=search], input[type=number], input:not([type]), select, textarea,
+.card-prompt select, .card-prompt textarea, .asset-upload .au-settings :is(select, input:not([type=checkbox]), textarea) {
+  background-color: var(--well);
+  border-color: var(--line2);
+  color: var(--tx);
+}
+select option { background-color: var(--panel); color: var(--tx); }
+.pill, .pill.i, .pill.nc { background: var(--panel2); color: var(--tx2); border-color: var(--line2); }
+.pill.ok { color: var(--ok); }
+.pill.w { color: var(--warn); }
+.pill.a, .pill.b { color: var(--bad); }
+.pill.ag { color: var(--agent); }
+.pill:is(.ok, .w, .a, .b, .ag) {
+  background: color-mix(in srgb, currentColor 11%, var(--panel));
+  border-color: color-mix(in srgb, currentColor 34%, transparent);
+}
+::-webkit-scrollbar, ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background-color: var(--well); }
+::-webkit-scrollbar-thumb { background-color: color-mix(in srgb, var(--tx3) 55%, var(--panel)); }
+::-webkit-scrollbar-thumb:hover { background-color: var(--tx3); }
+
+/* 环节板、卡片与项目大厅 */
+.panel, .tile, .rowi, .card, .script-notebook article,
+.start.dw-hall :is(.hall-kpi, .hall-card, .hall-pc, .hall-lr),
+.model-cards article, .model-graph section, .model-end {
+  background: var(--studio-panel-grad);
+  border-color: var(--line);
+  box-shadow: var(--sheen);
+}
+#app .main > .left .dw-cur-proj {
+  --project-surface: radial-gradient(circle at 0% 0%, rgba(46,230,200,.22) 0%, rgba(19,31,44,.96) 62%, rgba(15,21,31,.98) 100%);
+  --project-border: rgba(46,230,200,.44);
+  --project-edge: var(--ac, #2ee6c8);
+  --project-shadow: inset 0 1px 0 rgba(165,255,244,.22), 0 6px 18px rgba(46,230,200,.12), 0 4px 12px rgba(0,0,0,.34);
+  --project-name: #f4f9ff;
+  --project-stage: #8cf7e6;
+  --project-dot: #2ee6c8;
+  --project-glow: rgba(46,230,200,.8);
+}
+body.light #app .main > .left .dw-cur-proj {
+  --project-surface: radial-gradient(circle at 0% 0%, rgba(13,148,136,.14), #eff9f8 62%, #f7fafc);
+  --project-border: rgba(13,148,136,.42);
+  --project-edge: #0d9488;
+  --project-shadow: inset 0 1px 0 white, 0 4px 12px rgba(15,118,110,.12);
+  --project-name: #183a42;
+  --project-stage: #0f766e;
+  --project-dot: #0d9488;
+  --project-glow: rgba(13,148,136,.45);
+}
+
+.card:hover, .start.dw-hall :is(.hall-pc, .hall-lr):hover {
+  background: var(--studio-panel-hover);
+  border-color: var(--line2);
+}
+.card.sel, .start.dw-hall :is(.hall-pc, .hall-lr).on, .script-notebook article.chosen {
+  border-color: var(--ac);
+  box-shadow: var(--sheen), 0 0 0 1px var(--studio-ac-line);
+}
+/* 仅着色按钮本身；审片、列表与网格共用 cardEnter。 */
+.card .card-enter[data-act="cardEnter"] {
+  background: var(--studio-panel-grad);
+  border-color: var(--studio-ac-line);
+  color: var(--tx2);
+  box-shadow: var(--sheen);
+}
+.card:is(:hover, .sel, .focus) .card-enter[data-act="cardEnter"],
+.card .card-enter[data-act="cardEnter"]:focus-visible {
+  background: var(--ac2-grad);
+  border-color: var(--ac);
+  color: white;
+  box-shadow: var(--sheen), 0 0 6px var(--studio-ac-line);
+}
+.card .th, .bigth, .scr-body, .tl-scroll, .tl-prev,
+.stream, body.light .stream, .start.dw-hall :is(.hall-search, .hall-seg, .hall-bar select) {
+  background-color: var(--well);
+  border-color: var(--line2);
+}
+.stream, body.light .stream { color: var(--tx); }
+.start.dw-hall .hall-search input { background-color: transparent; }
+.start.dw-hall .hall-search:focus-within { border-color: var(--ac); }
+.start.dw-hall .hall-seg > button.on { color: var(--ac); background: var(--acs); }
+.scr-out, .script-notebook, .detail, .model-cards, .model-graph {
+  background-color: var(--bg2);
+  border-color: var(--line);
+}
+.v31-table, table.t { background-color: var(--panel); color: var(--tx); }
+.sl-table-scroll .v31-table thead th, .v31-table th, table.t th {
+  background: var(--studio-chrome-grad);
+  color: var(--tx2);
+  border-color: var(--line2);
+}
+table.t tr.on td, .sl-table-scroll .v31-table tbody tr.v33-row-sel td {
+  background: var(--sel) !important;
+}
+.sl-table-scroll .v31-table tbody tr.v33-row-sel td:first-child { box-shadow: inset 2px 0 var(--ac); }
+/* --shot-fill 来自逐格填色，选中行时也保留色义。 */
+.v31-table-wrap .sl-table-scroll .v31-table tbody tr td[data-filled=true] {
+  background: color-mix(in srgb, var(--shot-fill, var(--ac)) 36%, var(--panel)) !important;
+}
+.flow .st { background: var(--panel); border-color: var(--line2); color: var(--tx2); }
+.flow .st.done { background: var(--acs); border-color: var(--studio-ac-line); color: var(--ok); }
+.flow .st.cur, .flow .st.cur.ok { background: var(--ac2-grad); border-color: var(--ac); color: white; }
+.flow .st.cur.bad { background: var(--panel2); border-color: var(--bad); color: var(--bad); }
+
+/* ========== 统一专业软件弹窗尺寸与居中定位（参考 Premiere Pro） ========== */
+#modals .mask {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 20px !important;
+}
+#modals .dlg {
+  display: flex !important;
+  flex-direction: column !important;
+  max-height: 84vh !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+}
+#modals .dlg.sm { width: min(520px, 90vw) !important; }
+#modals .dlg.md { width: min(720px, 92vw) !important; }
+#modals .dlg.wide { width: min(920px, 94vw) !important; }
+#modals .dlg > .hd,
+#modals .dlg > .ft { flex: none; }
+#modals .dlg > .bd {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+}
+
+/* 首选项（Preferences）：固定外框尺寸，切换任意左侧分类 0px 跳动 */
+#modals .dlg.prefs-dlg {
+  width: min(860px, 92vw) !important;
+  height: min(640px, 84vh) !important;
+  max-height: 84vh !important;
+}
+#modals .dlg.prefs-dlg > .bd {
+  padding: 0 !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+#modals .dlg.prefs-dlg .prefs-layout {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  display: grid !important;
+  grid-template-columns: 186px minmax(0, 1fr) !important;
+  gap: 0 !important;
+}
+#modals .dlg.prefs-dlg .prefs-nav {
+  background: var(--bg2);
+  border-right: 1px solid var(--line);
+  padding: 12px 10px;
+  gap: 4px;
+  overflow-y: auto;
+  min-height: 0;
+}
+#modals .dlg.prefs-dlg .prefs-body {
+  padding: 18px 22px !important;
+  overflow-y: auto !important;
+  min-height: 0;
+}
+@media (max-width: 720px) {
+  #modals .dlg.prefs-dlg .prefs-layout {
+    grid-template-columns: 1fr !important;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  #modals .dlg.prefs-dlg .prefs-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+}
