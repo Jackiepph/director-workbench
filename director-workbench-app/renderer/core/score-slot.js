@@ -40,9 +40,12 @@ window.DWScoreSlot=(()=>{
       const header=box.parentElement.querySelector('.sn-header');
       if(!header?.querySelector('select'))return;
       const notice=box.parentElement.querySelector('.sn-status');
+      const w=window.DWScoreLibrary?.workspace?.()||{};
       const bar={id:header.dataset.task,base:header.dataset.base,buttons:{},
         saved:header.querySelector('[data-score-el=saved]').textContent,
-        notice:notice.hidden?'':notice.textContent,warn:notice.classList.contains('sn-warn')};
+        notice:notice.hidden?'':notice.textContent,warn:notice.classList.contains('sn-warn'),
+        silent:notice.dataset.silent==='1',
+        access:{locked:!!w.locked,writable:w.writable!==false,reason:w.reason||''}};
       for(const el of header.querySelectorAll('button')){
         const key=el.dataset.nine||'lock';
         bar.buttons[key]={hidden:el.hidden,disabled:el.disabled,label:el.textContent.trim(),locked:el.dataset.locked==='true'};
@@ -149,5 +152,11 @@ window.DWScoreSlot=(()=>{
     if(!box)return;
     ready=true;last='';box.removeAttribute('aria-busy');schedule();sendBar(true)
   }
-  return {mount,leave,show,send,schedule,sendBar,get place(){return place},get token(){return token}}
+  function sendAccess(info){
+    const proj=info?.project||project||window.DWScoreLibrary?.workspace?.()?.key||'';
+    if(!proj||!bridge?.scoreSurface)return;
+    bridge.scoreSurface({kind:'access',project:proj,token:token||'',locked:!!info.locked,
+      writable:!!info.writable,reason:info.reason||'',announce:!!info.announce}).catch(()=>{});
+  }
+  return {mount,leave,show,send,sendAccess,schedule,sendBar,get place(){return place},get token(){return token}}
 })();

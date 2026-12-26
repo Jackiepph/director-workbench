@@ -132,6 +132,12 @@ function registerSurfaces({services,ensure,handle,focus,setAppearance}){
       d?.leave(token);return true
     }
     if(kind==='layout')return d?.layout(req)||false;
+    if(kind==='access'){
+      if(!d||!project)return false;
+      if(d.slot?.project!==project&&d.binding?.project!==project)return false;
+      return d.request('access',{project,token:d.slot?.token||'',locked:!!req.locked,
+        writable:!!req.writable,reason:String(req.reason||''),announce:!!req.announce});
+    }
     if(kind==='mount'){
       if(!token||!project)throw Error('配乐环节尚未就绪。');
       expected=token;

@@ -23,6 +23,7 @@ window.DWScoreTask=(()=>{
       '为影视片段编写原创配乐和单声部旋律，给对白让位。所有时间均相对选区开头 0 秒，单位为秒，最多三位小数，不能越过 '+d+' 秒。',
       '剧本与分镜\n'+(clean(script).trim()||'按配乐意图创作。'),
       '配乐意图\n'+(clean(wish).trim()||'跟随镜头变化，避免遮盖对白。'),
+      window.DW_REF_DNA?.getRefDNA?.()?window.DW_REF_DNA.dnaToPromptText(window.DW_REF_DNA.getRefDNA()):'',
       frame?'附图中 CUE 时间是片段内时间。只根据图像推测画面，不要臆造台词。':'本次没有发送视频或图片，请以已给出的文字和时间为准。',
       locked===''?'从以下七种手法中选择一种（多幕情绪起伏或长片全片连奏优先选手法 6 全片连奏交响）\n'+list.join('\n'):'本次指定手法\n'+list[Number(locked)],
       cues.length?'保留以下分段中标注的对白与静音，结合意图安排其他分段。\n'+JSON.stringify(cues.map(({at,label,level,dialogue,mood})=>({at,label:clean(label),level,dialogue,...(mood?{mood}:{})}))):'',

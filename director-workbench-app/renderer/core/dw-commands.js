@@ -152,10 +152,12 @@
       const origRedo = A_.editRedo;
       A_.editUndo = function () {
         if (isEditableTarget(document.activeElement) && typeof origUndo === 'function') return origUndo.apply(this, arguments);
+        if (root.DW_REVIEW_STUDIO?.isOpen?.()) return root.DW_REVIEW_STUDIO.undo?.();
         return undo();
       };
       A_.editRedo = function () {
         if (isEditableTarget(document.activeElement) && typeof origRedo === 'function') return origRedo.apply(this, arguments);
+        if (root.DW_REVIEW_STUDIO?.isOpen?.()) return root.DW_REVIEW_STUDIO.redo?.();
         return redo();
       };
     }
@@ -524,16 +526,18 @@
         openPalette();
         return;
       }
-      if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'z') {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key.toLowerCase() === 'z' || e.code === 'KeyZ')) {
         if (isEditableTarget(document.activeElement)) return;
+        if (root.DW_REVIEW_STUDIO?.isOpen?.()) return;
         e.preventDefault();
         e.stopImmediatePropagation();
         if (e.shiftKey) redo();
         else undo();
         return;
       }
-      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'y') {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key.toLowerCase() === 'y' || e.code === 'KeyY')) {
         if (isEditableTarget(document.activeElement)) return;
+        if (root.DW_REVIEW_STUDIO?.isOpen?.()) return;
         e.preventDefault();
         e.stopImmediatePropagation();
         redo();

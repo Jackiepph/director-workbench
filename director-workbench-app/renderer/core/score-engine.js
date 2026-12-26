@@ -169,15 +169,16 @@ function assignment(span){
  const script=$('scriptText').value.trim(),wish=$('wish').value.trim(),locked=$('aiStyle').value;
  if(!script&&!filmURL&&!wish)throw Error('请先粘贴剧本、选择视频，或填写想要的配乐效果。');
  const indexed=styles.map((s,i)=>i+' '+s.name+'：'+s.rules.join(' ')).join('\n');
- return ['你是影视作曲师。请根据剧本、配乐意图和附上的视频或带时间码关键帧，为声场离线配乐台创作原创配乐。',
+ const curProf=song?.performance?.orchestrationProfile||'pure-acoustic';
+ return ['你是影视作曲师与音乐导演。请根据剧本、配乐意图和附上的视频或带时间码关键帧，为导演工作台 09 声场配乐台输出配乐导演蓝图。',
  '时长 '+span.d+' 秒。'+(filmURL?'参考文件 '+filmName+'，只处理原片 '+span.start+' 至 '+(span.start+span.d).toFixed(3)+' 秒。':'本次按文字创作。')+' 所有输出时间均从所选片段的 0 秒起算。'+(filmPath?'\n视频本地完整路径：'+filmPath+'\n可访问本机文件的 AI 请直接读取上述文件。':''),
- '剧本：'+(script||'以画面为准'),'配乐意图：'+(wish||'根据画面决定，给对白让位。'),
- locked===''?'在以下七种手法中选一种最适合全段的（长片或多幕情绪起伏优先选 6 全片连奏交响）：\n'+indexed:'本次用手法 '+locked+'，规则如下：\n'+styles[+locked].name+'：'+styles[+locked].rules.join(' '),
+ '剧本：'+(script||'以画面为准'),'配乐意图：'+(wish||'根据画面决定，保持全片一气呵成的电影连奏流畅度，用配器自然给对白让位。'),
+ locked===''?'在以下七种手法中选一种最适合全段的（中长片、短片或多幕情绪起伏优先选 6 全片连奏交响）：\n'+indexed:'本次用手法 '+locked+'，规则如下：\n'+styles[+locked].name+'：'+styles[+locked].rules.join(' '),
  ...timelineHints(),
- '按实际转折写 cues。每个 cue 从 at 秒持续到下一项，level 是配乐强度 0–1，0 为全静音，dialogue=true 时再降约 6 dB；选用手法 6 时可附加 mood（comic/calm/wonder/grand/tense/climax/warm/coda）自动切换多幕管弦配器与幕间竖琴滑音。第一项从 0 开始。若有分镜和对白时间请优先采用。只有图片时只能估计对白，请以剧本为依据。',
- '写一条匹配画面的原创单声部旋律 melody。at 和 len 的单位为秒，note 为整数 MIDI 音高（60 为中央 C）。可留出休止，音符不能越过片尾。常用音池：0、4、5 用 D 小调；1 用 C 大调五声音阶；2 用 A 小调；3 用 C 小调；6 用 D 大调/B 小调并用统一核心主题贯通各幕。强度与休止要随场景变化。手法 0、4 的 hit 是实际重击秒数，留出重击前的呼吸，其他手法的 hit 可写 null。不要引用已有主题。',
- '只返回一个有效 JSON 对象，字段为 style（整数 0–'+(styles.length-1)+'）、duration（精确等于 '+span.d+'）、bpm（整数 48–150）、hit、summary（一句话讲清音乐和镜头的关系）、cues（1–'+MAX_CUES+' 项）、melody（1–'+MAX_MELODY+' 项）。所有秒数最多三位小数。下面只是结构示意，请重新作曲：',
- '{"style":'+(span.d>=45?6:1)+',"duration":'+span.d+',"bpm":'+(span.d>=45?120:84)+',"hit":null,"summary":"…","cues":[{"at":0,"label":"片头","level":0.65,"dialogue":false'+(span.d>=45?',"mood":"comic"':'')+'}],"melody":[{"at":0,"len":0.4,"note":67}]}'].join('\n\n');
+ '【全片连奏交响编曲规范（选用手法 6 时强制遵守）】\n- 统一核心节拍：全片选定一个核心速度（推荐 112–120 BPM），绝不要在段落间频繁切换速度。\n- 编配风格 orchestrationProfile：可选 "pure-acoustic"（纯原声电影，默认，无跳弓/无电子/无鼓机）、"trailer-epic"（宣传片史诗，含圆号与影院定音鼓）或 "modern-hybrid"（现代流行混合）。当前面板档位为 "'+curProf+'"。\n- 题材调式 world（可选）："lyrical"（温暖电影大调）、"suspense"（悬疑张力小调）、"scifi"（星轨奇幻多利亚）、"pentatonic"（东方治愈五声）。\n- 按实际戏剧转折写 cues（第一项 at=0，按秒递增）：每段含 at、label、level（0–1）、dialogue（true 时本地引擎自动切换弱音毡琴柔避不断流）、mood（comic/calm/wonder/grand/tense/climax/warm/coda），并可附加 texture（"normal" 流淌 / "half" 同节拍半速治愈 / "accel" 俯冲加速）、joy（true 明亮快乐乐园转调）、silence（true 仅用于全片极少数剧作级真留白，如梦醒/急停对话）。',
+ '旋律字段 melody：手法 0–5 必填 1–'+MAX_MELODY+' 个单声部音符（at/len 为秒，note 为整数 MIDI）；手法 6 可写简洁的核心主旋律骨架，也可直接传 [] 交由本地电影连奏引擎根据 world/seed 与各段语义自动生成贯通全片的主旋律与跨小节连奏弦乐（零断谷、零刺耳音域）。手法 0、4 的 hit 必填重击秒数，其余手法写 null。',
+ '只返回一个有效 JSON 对象，字段为 style（整数 0–'+(styles.length-1)+'）、duration（精确等于 '+span.d+'）、bpm（整数 48–150）、hit、summary（一句话讲清音乐和镜头关系）、orchestrationProfile（手法6可选）、world（手法6可选）、cues（1–'+MAX_CUES+' 项）、melody。所有秒数最多三位小数。结构示意：',
+ '{"style":'+(span.d>=30?6:1)+',"duration":'+span.d+',"bpm":'+(span.d>=30?120:88)+',"hit":null,"orchestrationProfile":"'+curProf+'","world":"lyrical","summary":"…","cues":[{"at":0,"label":"片头入题","level":0.88,"dialogue":false,"mood":"warm","texture":"normal"}],"melody":[]}'].join('\n\n');
 }
 
 
@@ -215,8 +216,30 @@ function timeText(t){
  const v=Math.max(0,Math.round(t*1000));
  return format(v/1000)+'.'+String(v%1000).padStart(3,'0');
 }
+let globalMuted=false;
+try{globalMuted=localStorage.getItem('dw.score.globalMute')==='1'}catch{}
+function applyGlobalMute(){
+ const b=$('muteAll');
+ if(b){
+  b.setAttribute('aria-pressed',String(globalMuted));
+  b.classList.toggle('is-muted',globalMuted);
+  b.title=globalMuted?'全局静音已开启（已静音配乐与视频原声）· 点击恢复':'全局静音（静音配乐与视频原声）';
+  b.innerHTML=globalMuted
+   ?'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="m22 9-6 6M16 9l6 6"/></svg>'
+   :'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.8 5.8a9 9 0 0 1 0 12.4"/></svg>';
+ }
+ film.muted=globalMuted||!originalGain();
+ if(graph){
+  if(graph.native&&graph.ctx)graph.ctx.muted=globalMuted;
+  else if(graph.master?.gain){
+   const t=graph.ctx.currentTime;
+   graph.master.gain.cancelScheduledValues(t);
+   graph.master.gain.setTargetAtTime(globalMuted?0:dbGain(song.master),t,0.015);
+  }
+ }
+}
 function previewGain(){
- film.muted=!originalGain();film.volume=n('originalLevel')/100;
+ film.muted=globalMuted||!originalGain();film.volume=n('originalLevel')/100;
  $('originalLevel').disabled=!$('originalSound').checked;
  $('originalOut').textContent=$('originalLevel').value+'%';paintSlider($('originalLevel'));
 }
@@ -245,8 +268,10 @@ function showFilm(){
  scoreScope.setPreview(loaded,film.videoWidth,film.videoHeight);
  film.hidden=!loaded;$('hero').hidden=loaded;$('pictureOptions').hidden=!loaded;
  $('expand').hidden=!loaded;$('videoBox').hidden=!loaded;$('dropFilm').hidden=false;
+ monitor.classList.toggle('has-film',loaded);
  $('spotScore').hidden=!loaded;
- $('pickTop').textContent=loaded?'更换视频':missingFilm?'重新关联':'选择视频';
+ const pickLabel=loaded?'更换视频':missingFilm?'重新关联视频':'选择 / 导入参考视频';
+ $('pickTop').title=pickLabel;$('pickTop').setAttribute('aria-label',pickLabel);
  $('pictureMeta').textContent=loaded?(window.DW_SCORE_HOST?.previewLabel()||filmName):'画面预览';
  $('pictureMeta').title=filmPath||filmName;
  $('clipBadge').textContent=loaded?song.d+' s':'';
@@ -304,17 +329,17 @@ let clockTimer=0;
 let compatible=false,previewMix=null,remixTimer=0;
 let pendingRender=Promise.resolve();
 const outputError='音频设备无响应，请检查声音输出后重试。';
-function selectOutput(value){
+function selectOutput(value,persist=true){
  compatible=value;
  $('compatPlay').setAttribute('aria-pressed',String(value));
  if(!value)previewMix=null;
- try{localStorage.setItem('dw.score.compatPlayback',value?'1':'0')}catch{}
+ if(persist)try{localStorage.setItem('dw.score.compatPlayback',value?'1':'0')}catch{}
 }
 function recoverOutput(ctx){
  stopPlayback();
  if(ctx&&ctx.state!=='closed')ctx.close().catch(()=>{});
- selectOutput(true);
- toast('音频中断，已切换到兼容试听。');
+ selectOutput(true,false);
+ toast('音频中断，已临时切换兼容试听。');
  startPlayback();
 }
 async function withOutputTimeout(promise,ms){
@@ -363,7 +388,14 @@ function queueRemix(){
 }
 function updateMix(){
  if(compatible)queueRemix();
- else if(graph)setMix(graph,song);
+ else if(graph){
+  setMix(graph,song);
+  if(globalMuted&&graph.master?.gain){
+   const t=graph.ctx.currentTime;
+   graph.master.gain.cancelScheduledValues(t);
+   graph.master.gain.setTargetAtTime(0,t,0.015);
+  }
+ }
 }
 function runClock(token){
  const ctx=graph.ctx;
@@ -467,10 +499,15 @@ async function startPlayback(){
   if(useMedia){
    graph=mediaGraph(mix,position);
    ctx=graph.ctx;
+   if(globalMuted)ctx.muted=true;
    await withOutputTimeout(ctx.play(),4000);
    if(token!==playSerial)return;
   }else{
    graph=buildGraph(ctx,c,buffers,position,false);
+   if(globalMuted&&graph.master?.gain){
+    graph.master.gain.cancelScheduledValues(ctx.currentTime);
+    graph.master.gain.setValueAtTime(0,ctx.currentTime);
+   }
   }
   playing=true;starting=false;showTransport();
   if(video){
@@ -518,6 +555,7 @@ function changeClip(a,b){
  stopPlayback();position=0;clipStart=a;rescale(song,d);
  if(manualSong)rescale(manualSong,d);
  refresh();showFilm();alignFilm(0,true);resetTaskCopy();
+ window.DW_V3_UI?.syncVideoWave?.();
  record();message('已匹配画面 · 原片 '+a+' 至 '+b+' 秒');
 }
 function openClip(){
@@ -535,6 +573,7 @@ function detachFilm(){
  if(filmURL.startsWith('blob:'))URL.revokeObjectURL(filmURL);
  filmName=filmURL=filmPath='';clipStart=filmLength=position=0;missingFilm=null;loadingFilm=false;
  $('videoFile').value=$('filmPath').value=$('pathMsg').textContent='';
+ window.DW_REF_DNA?.clearVideoWave?.();
  resetTaskCopy();
 }
 function fileFailure(e){
@@ -574,6 +613,7 @@ async function setFilm(file,source=null,restore=null){
   const title=$('projectName').value.trim();
   if(!restore&&(!title||title==='未命名配乐'||title===oldName.replace(/\.[^.]+$/,'')))$('projectName').value=name.replace(/\.[^.]+$/,'').slice(0,90);
   showFilm();refresh();alignFilm(0,true);baseline(!restore?.restoring);
+  window.DW_V3_UI?.syncVideoWave?.();
   $('clipDialog').close();message('画面已载入 · '+d+' 秒'+(length>MAX_DURATION?' · 已取前 '+MAX_DURATION+' 秒，可调整片段':''));
   return true;
  }catch(e){
@@ -605,6 +645,7 @@ function gridSeek(e){
 function initPreview(){
  $('selectHelp').textContent=desktopFiles?'选择或拖入视频后，AI 配乐任务会自动带上原片完整路径。':'浏览器选择文件时仅能取得文件名。需带完整路径时请在桌面版选取，或直接从路径打开。';
  for(const id of ['chooseFilm','pickTop','chooseAgain'])$(id).onclick=()=>$('videoFile').click();
+ $('hero').onclick=()=>$('videoFile').click();
  $('videoFile').onchange=e=>{
   const f=e.target.files[0];e.target.value='';if(f)setFilm(f,null,missingFilm);
  };
@@ -642,6 +683,15 @@ function initPreview(){
   message(compatible?'兼容试听':'已切换到实时试听。');
   if(resume)startPlayback();
  };
+ if($('muteAll')){
+  applyGlobalMute();
+  $('muteAll').onclick=()=>{
+   globalMuted=!globalMuted;
+   try{localStorage.setItem('dw.score.globalMute',globalMuted?'1':'0')}catch{}
+   applyGlobalMute();
+   toast(globalMuted?'已开启 09 配乐全局静音':'已恢复 09 配乐声音');
+  };
+ }
  $('setA').onclick=()=>setLoop(currentTime(),song.loop.b,true);
  $('setB').onclick=()=>setLoop(song.loop.a,currentTime(),true);
  $('resetLoop').onclick=()=>setLoop(0,song.d,false);
@@ -707,12 +757,20 @@ function selectStyle(id){
  if(song.id===id){pane('music');return}
  const c=newSong(id,song.d),old=song;
  for(const key of ['master','engine','fadeIn','fadeOut','duck','from','to','cues','loop','melody','summary'])c[key]=structuredClone(old[key]);
- if(old.melody){c.bpm=old.bpm;c.mix=defaultMix(c);c.mix[songLead(c)]=structuredClone(old.mix[songLead(old)])}
+ if(id===6&&window.DWOneSignal){
+  const prof=old?.performance?.orchestrationProfile||'pure-acoustic';
+  window.DWOneSignal.applyToSong(c,{profile:prof,melody:c.melody,keepSummary:Boolean(old.summary)});
+ }else if(old.melody){
+  c.bpm=old.bpm;c.mix=defaultMix(c);c.mix[songLead(c)]=structuredClone(old.mix[songLead(old)]);
+ }
  c.fromShots=!!old.fromShots;
  if(hitGap(old)&&hitGap(c))c.hit=old.hit;
  const resume=playing||starting;
- stopPlayback();song=c;pane('music');refresh();record();if(resume)startPlayback();
- message('已切换至'+styles[id].name+(song.melody?'，保留原创旋律与分段。':' · '+styles[id].tags.join(' / ')));
+ stopPlayback();song=c;
+ // Switching away from a long/V3 cue onto a style whose post-hit/outro tail is silent: jump cleanly to 0s!
+ if(position>=c.d*.8||(hitGap(c)&&position>=c.hit-.15)||expression(c,position)<.05)position=0;
+ pane('music');refresh();record();if(resume)startPlayback();
+ message('已切换至'+styles[id].name+(id===6&&window.DWOneSignal?' · 电影连奏（纯原声）':(song.melody?'，保留原创旋律与分段。':' · '+styles[id].tags.join(' / '))));
 }
 // View state stays out of song data, undo history and exports. The mixer and
 // canvases remain viewport-sized even when inspecting a long score at 32x.
@@ -821,6 +879,8 @@ const scoreView=(()=>{
   },{passive:false});
   zoom.onpointerdown=pan.onpointerdown=beginSlider;
   grid.onpointerdown=e=>{
+   if(e.target&&e.target.id==='envLane'&&!(e.button===1||(e.button===0&&e.shiftKey)))return;
+   if(window.DW_V3_UI?.isTrackEnvActive?.(e.target)&&!(e.button===1||(e.button===0&&e.shiftKey)))return;
    if(drag||dragging)return;
    if(e.button===1||(e.button===0&&e.shiftKey)){
     e.preventDefault();
@@ -885,6 +945,7 @@ function drawLanes(){
   }
   g.globalAlpha=1;
  }
+ window.DW_V3_UI?.drawOverlays?.(view);
 }
 function drawCueStrip(){
  $('cueStrip').replaceChildren();
@@ -898,8 +959,9 @@ function drawCueStrip(){
 }
 function applyMix(redraw=false){
  updateMix();
+ const rowOff=$('names').querySelector('.env-row')?2:1;
  for(const [row,tr] of channelList(song).entries()){
-  const el=$('names').children[row+1];if(!el)continue;
+  const el=$('names').children[row+rowOff];if(!el)continue;
   const m=song.mix[tr];
   el.classList.toggle('dim',!audible(song,tr));
   el.querySelector('.muted').setAttribute('aria-pressed',m.mute);el.querySelector('.solo').setAttribute('aria-pressed',m.solo);
@@ -912,6 +974,7 @@ function applyMix(redraw=false){
 function buildTracks(){
  const top=node('div','mixHeading');top.append(node('span','','音轨　 M / S'),node('span','','音量 dB'));
  $('names').replaceChildren(top);$('lanes').replaceChildren();
+ window.DW_V3_UI?.mountEnvRow?.($('names'));
  for(const tr of channelList(song)){
   const m=song.mix[tr],name=baseName(song,tr);
   const row=node('div','channel');row.style.setProperty('--tone',voiceColor(tr));
@@ -921,9 +984,12 @@ function buildTracks(){
   const vol=slider(-36,6,m.volume,.5,name+' 音量');
   vol.oninput=()=>{m.volume=Number(vol.value);applyMix();record('vol'+tr)};
   vol.ondblclick=()=>{vol.value=0;vol.oninput()};
+  const lane=node('canvas','lane');
+  row.dataset.tr=String(tr);lane.dataset.tr=String(tr);
   row.append(b,mute,solo,vol,node('output','trackDb'));
-  $('names').append(row);$('lanes').append(node('canvas','lane'));
+  $('names').append(row);$('lanes').append(lane);
  }
+ window.DW_V3_UI?.afterBuildTracks?.();
  $('trackMeta').textContent=channelList(song).length+' 轨 · '+song.cues.length+' 段';
  applyMix(true);drawCueStrip();
 }
@@ -974,6 +1040,7 @@ function refresh(){
  $('planTitle').title=song.summary;
  drawArt();
  previewMix=null;events=compose(song);fillControls();buildTracks();renderSegments();showLoop();showTime();showTransport();
+ window.DW_V3_UI?.syncBar?.();
  if($('mixDialog').open)renderMix();
  if($('notesDialog').open)renderNotes();
  if(resume)startPlayback();
@@ -1063,6 +1130,14 @@ function loopSection(i){
  else setLoop(a,b,true,true);
  renderSegments();
 }
+function recompileCueIfV7(){
+ if(song.id===6&&song.performance?.composerVersion===7&&window.DWOneSignal){
+  try{
+   DWMusic.v3.recompileOneSignal(song,{profile:song.performance.orchestrationProfile||'pure-acoustic',keepSummary:true});
+  }catch{}
+ }
+ recompose();
+}
 function buildCue(q,i,big){
  const hasMood=song.id===6;
  const box=node('div',big?'cueRow'+(hasMood?' hasMood':''):'cueMini'),end=segmentEnd(song,i);
@@ -1078,9 +1153,9 @@ function buildCue(q,i,big){
   segChange(false,'level'+i);
  };
  const check=node('input');check.type='checkbox';check.checked=q.dialogue;
- check.onchange=()=>{q.dialogue=check.checked;if(song.id===6)recompose();segChange()};
- const dialogue=node('label');dialogue.title='对白避让，额外降低约 6 dB';dialogue.append(check,' 对白');
- let moodSelect=null;
+ check.onchange=()=>{q.dialogue=check.checked;if(song.id===6)recompileCueIfV7();segChange()};
+ const dialogue=node('label');dialogue.title='对白避让：自动切换柔和毡琴并轻微压低，不断流护人声';dialogue.append(check,' 对白');
+ let moodSelect=null,texSelect=null,joyLabel=null,silLabel=null;
  if(hasMood){
   moodSelect=node('select','cueMood');
   moodSelect.setAttribute('aria-label','本段情绪');moodSelect.title='本段情绪';
@@ -1088,27 +1163,45 @@ function buildCue(q,i,big){
   moodSelect.value=q.mood&&MOODS.includes(q.mood)?q.mood:'auto';
   moodSelect.onchange=()=>{
    if(moodSelect.value==='auto')delete q.mood;else q.mood=moodSelect.value;
-   recompose();segChange();
+   recompileCueIfV7();segChange();
   };
+  texSelect=node('select','cueTex');
+  texSelect.setAttribute('aria-label','本段节奏感');texSelect.title='本段节奏感：流淌 / 同节拍半速治愈 / 平滑加速俯冲';
+  for(const [k,v] of [['normal','流淌'],['half','半速'],['accel','加速']])texSelect.add(new Option(v,k));
+  texSelect.value=q.texture&&['normal','half','accel'].includes(q.texture)?q.texture:'normal';
+  texSelect.onchange=()=>{
+   if(texSelect.value==='normal')delete q.texture;else q.texture=texSelect.value;
+   recompileCueIfV7();segChange();
+  };
+  const jc=node('input');jc.type='checkbox';jc.checked=Boolean(q.joy);
+  jc.onchange=()=>{if(jc.checked)q.joy=true;else delete q.joy;recompileCueIfV7();segChange()};
+  joyLabel=node('label','cueFlag');joyLabel.title='明亮快乐乐园色彩（自动转入明快大调）';joyLabel.append(jc,' 快乐');
+  const sc=node('input');sc.type='checkbox';sc.checked=Boolean(q.silence);
+  sc.onchange=()=>{if(sc.checked)q.silence=true;else delete q.silence;recompileCueIfV7();segChange()};
+  silLabel=node('label','cueFlag');silLabel.title='剧作真留白（严格零静音呼吸，慎用）';silLabel.append(sc,' 留白');
  }
  if(!big){
   const row=node('div','row'),control=node('div','row');
   const label=node('span','',q.label);label.title='点击编辑 '+q.label;label.onclick=()=>openSegments(i);
   row.append(jump,label,loop);control.append(volume,db,dialogue);box.append(row,control);
-  if(moodSelect){const mrow=node('div','row cueMoodRow');mrow.append(node('small','','本段情绪'),moodSelect);box.append(mrow)}
+  if(moodSelect){
+   const mrow=node('div','row cueMoodRow');mrow.append(moodSelect,texSelect,joyLabel,silLabel);box.append(mrow);
+  }
  }else{
   const a=numberInput(q.at,i?roundTime(song.cues[i-1].at+.001):0,roundTime(end-.001),.001,'本段起点（秒）');
   a.disabled=i===0;
   a.onchange=()=>{
    const val=roundTime(Number(a.value));
    if(!a.value||val<Number(a.min)||val>Number(a.max)){a.value=q.at;toast('起点需要位于前后两段起点之间。');return}
-   q.at=val;if(song.id===6)recompose();segChange();
+   q.at=val;if(song.id===6)recompileCueIfV7();segChange();
   };
   const title=node('input');title.type='text';title.value=q.label;title.maxLength=90;title.setAttribute('aria-label','段落名称');
-  title.onchange=()=>{q.label=title.value.trim()||q.label;if(song.id===6&&!q.mood)recompose();segChange()};
-  const del=button('删除','mini','删除分段起点并合并到上一段',()=>{song.cues.splice(i,1);if(song.id===6)recompose();segChange()});del.disabled=i===0;
-  if(moodSelect)box.append(jump,a,title,moodSelect,volume,db,dialogue,loop,del);
-  else box.append(jump,a,title,volume,db,dialogue,loop,del);
+  title.onchange=()=>{q.label=title.value.trim()||q.label;if(song.id===6&&!q.mood)recompileCueIfV7();segChange()};
+  const del=button('删除','mini','删除分段起点并合并到上一段',()=>{song.cues.splice(i,1);if(song.id===6)recompileCueIfV7();segChange()});del.disabled=i===0;
+  if(moodSelect){
+   const wrap=node('div','cueV7Cell');wrap.append(moodSelect,texSelect,joyLabel,silLabel);
+   box.append(jump,a,title,wrap,volume,db,dialogue,loop,del);
+  }else box.append(jump,a,title,volume,db,dialogue,loop,del);
  }
  return box;
 }
@@ -1470,7 +1563,7 @@ async function applyAndPlay(text,expected,origin='手动粘贴'){
  $('planJSON').value=text;
  mountPlan(plan);$('jsonDialog').close();$('ollamaDialog').close();
  await window.DW_SCORE_HOST?.candidate(origin);
- say('已载入 '+plan.cues.length+' 段、'+plan.melody.length+' 个原创音符。');
+ say('已载入 '+plan.cues.length+' 段 · '+(plan.melody?.length?plan.melody.length+' 个原创音符':'电影连奏自动编曲')+'。');
  await startPlayback();
 }
 async function loadPlanText(text){
@@ -1765,7 +1858,8 @@ function openLaunchVideo(){
 function keys(e){
  if(e.isComposing||e.altKey||e.defaultPrevented||exporting)return;
  const t=e.target,k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
- const typing=t.matches('textarea,select,input:not([type=checkbox]):not([type=range]),[contenteditable=true]');
+ const match=sel=>Boolean(t&&typeof t.matches==='function'&&t.matches(sel));
+ const typing=match('textarea,select,input:not([type=checkbox]):not([type=range]),[contenteditable=true]');
  if(mod&&k==='s'&&!document.querySelector('dialog[open]')){e.preventDefault();saveProject();return}
  if(typing)return;
  const modal=document.querySelector('dialog[open]');
@@ -1775,8 +1869,8 @@ function keys(e){
  }
  if(!modal&&k==='escape'&&monitor.classList.contains('zoomed')){e.preventDefault();zoomPreview(false);return}
  if(modal&&!['notesDialog','cueDialog','mixDialog'].includes(modal.id))return;
- if(e.code==='Space'&&!t.matches('input[type=checkbox]')){e.preventDefault();if(!e.repeat)togglePlay();return}
- if(t.matches('input[type=range]')&&['arrowleft','arrowright','home','end'].includes(k))return;
+ if(e.code==='Space'&&!match('input[type=checkbox]')){e.preventDefault();if(!e.repeat)togglePlay();return}
+ if(match('input[type=range]')&&['arrowleft','arrowright','home','end'].includes(k))return;
  if(k==='arrowleft'||k==='arrowright'){e.preventDefault();seekPreview(currentTime()+(k==='arrowleft'?-1:1)*(e.shiftKey?.1:1));return}
  if(k==='home'){e.preventDefault();$('rewind').click();return}
  if(e.repeat)return;

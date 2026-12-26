@@ -17,6 +17,10 @@
   };
   const original = {};
   const urls = new Set();
+  const VIDEO_EXT = /\.(mp4|mov|webm|m4v|mkv|avi|mpg|mpeg|ogv|wmv|flv|ts|m2ts|3gp)(?:[?#]|$)/i;
+  const VALID_URL = /^(?:blob:|data:image\/|https?:|file:|dwmedia:|app:|\.?\/)/i;
+  const vidThumbCache = new Map();
+  const vidThumbPending = new Map();
   const $ = (s, root = D) => root.querySelector(s);
   const str = v => String(v ?? '');
   const html = v => str(v).replace(/[&<>"']/g, x => ({
@@ -166,6 +170,127 @@
     const rightStudy = tab === 'study' ? '' : btn('study-import', '导入拉片', '', 'btn', false, '直接打开本地影片进入拉片学习模式');
     return `<div class="dwf-boardbar">${tabs}${ctx}<span class="sp1"></span>${rightStudy}${layoutSeg(true)}</div>`;
   }
+  function fileUrlToLocalPath(u) {
+    const s = str(u).trim();
+    if (!s) return '';
+    if (/^[a-z]:[\\/]/i.test(s) || /^\\\\/.test(s)) return s;
+    if (!/^file:/i.test(s)) return '';
+    try {
+      return decodeURIComponent(s.replace(/^file:[/]{2,3}/i, '')).replace(/\//g, '\\');
+    } catch (_) { return ''; }
+  }
+  function isImageCoverUrl(u) {
+    const s = str(u).trim();
+    if (!s || !VALID_URL.test(s)) return false;
+    if (VIDEO_EXT.test(s) || /^data:video\//i.test(s)) return false;
+    return true;
+  }
+  function resolveCoverMedia(c) {
+    const vInfo = video(c);
+    for (const u of [c?.poster, c?.thumbnail, c?.thumb, vInfo?.poster]) {
+      if (isImageCoverUrl(u)) return { kind: 'img', url: u };
+    }
+    const vidUrl = vInfo?.url || [c?.mediaUrl, c?.videoUrl, c?.url, c?.thumb].find(u => typeof u === 'string' && VIDEO_EXT.test(u)) || '';
+    const localPath = c?.localPath || c?.filePath || c?.path || c?.versions?.at?.(-1)?.media?.path || fileUrlToLocalPath(vidUrl) || '';
+    if (vidUrl || localPath) {
+      const cacheKey = (localPath || vidUrl).toLowerCase();
+      const hit = vidThumbCache.get(cacheKey) || (vidUrl && W.__DW991_resolve?.(vidUrl)) || '';
+      if (hit && isImageCoverUrl(hit)) return { kind: 'img', url: hit };
+      return { kind: 'video', url: vidUrl, localPath, cacheKey };
+    }
+    return { kind: 'fallback' };
+  }
+  function renderCoverMarkup(c, id, P, fallbackIcon) {
+    const media = resolveCoverMedia(c);
+    if (media.kind === 'img') {
+      return { attrs: '', html: `<img src="${html(media.url)}" loading="lazy" alt="">` };
+    }
+    if (media.kind === 'video') {
+      if (W.dwDesktop?.thumbGet && media.localPath) {
+        return {
+          attrs: ` data-dwf-thumb-path="${html(media.localPath)}" data-dwf-thumb-url="${html(media.url)}"`,
+          html: `<span class="dwf-cover-ph">${fallbackIcon}</span>`
+        };
+      }
+      if (media.url) {
+        return {
+          attrs: '',
+          html: `<video src="${html(media.url)}#t=0.4" muted playsinline preload="metadata"></video>`
+        };
+      }
+    }
+    if (id && P && c?.thumbKind !== 'video' && typeof cardStillFrame === 'function' && typeof thumb === 'function') {
+      try {
+        const s = cardStillFrame(thumb(id, '', c.thumbKind || 'sb'), id, P, 'card');
+        if (s && !VIDEO_EXT.test(s)) return { attrs: '', html: s };
+      } catch (_) {}
+    }
+    return { attrs: '', html: `<span class="dwf-cover-ph">${fallbackIcon}</span>` };
+  }
+  function applyCoverResult(coverEl, fileUrl, fallbackVidUrl) {
+    if (!coverEl?.isConnected) return;
+    coverEl.dataset.dwfThumbDone = '1';
+    const ph = coverEl.querySelector('.dwf-cover-ph');
+    if (fileUrl) {
+      const img = D.createElement('img');
+      img.src = fileUrl;
+      img.alt = '';
+      if (fallbackVidUrl) {
+        img.onerror = () => {
+          if (!img.isConnected) return;
+          const v = D.createElement('video');
+          v.src = fallbackVidUrl + '#t=0.4';
+          v.muted = true; v.playsInline = true; v.preload = 'metadata';
+          img.replaceWith(v);
+        };
+      }
+      if (ph) ph.replaceWith(img); else coverEl.prepend(img);
+    } else if (fallbackVidUrl) {
+      const v = D.createElement('video');
+      v.src = fallbackVidUrl + '#t=0.4';
+      v.muted = true;
+      v.playsInline = true;
+      v.preload = 'metadata';
+      if (ph) ph.replaceWith(v); else coverEl.prepend(v);
+    }
+  }
+  function hydrateCovers() {
+    if (!W.dwDesktop?.thumbGet) return;
+    const nodes = [...D.querySelectorAll('.dwf-root .dwf-cover[data-dwf-thumb-path]:not([data-dwf-thumb-done])')];
+    if (!nodes.length) return;
+    const groups = new Map();
+    for (const el of nodes) {
+      const p = el.dataset.dwfThumbPath;
+      if (!p) continue;
+      const key = p.toLowerCase();
+      const cached = vidThumbCache.get(key);
+      if (cached) { applyCoverResult(el, cached, el.dataset.dwfThumbUrl); continue; }
+      if (!groups.has(key)) groups.set(key, { path: p, els: [] });
+      groups.get(key).els.push(el);
+    }
+    const queue = [...groups.values()];
+    let active = 0;
+    const pump = () => {
+      while (active < 3 && queue.length) {
+        const item = queue.shift();
+        const key = item.path.toLowerCase();
+        active++;
+        let p = vidThumbPending.get(key);
+        if (!p) {
+          p = W.dwDesktop.thumbGet({ src: item.path, width: 960 })
+            .then(r => (r?.ok && r.fileUrl) ? r.fileUrl : '')
+            .catch(() => '')
+            .finally(() => vidThumbPending.delete(key));
+          vidThumbPending.set(key, p);
+        }
+        p.then(url => {
+          if (url) vidThumbCache.set(key, url);
+          for (const el of item.els) applyCoverResult(el, url, el.dataset.dwfThumbUrl);
+        }).finally(() => { active--; pump(); });
+      }
+    };
+    pump();
+  }
   function gridBody(P, lib) {
     const masters = state.subTab === 'masters', list = assembly(P);
     if (state.subTab === 'study') return '<div class="dwf-grid" id="dwf-studies">正在读取学习记录…</div>';
@@ -173,20 +298,13 @@
     return '<div class="dwf-grid">' + (ids.map(id => {
       const c = card(id), entry = list.find(x => str(x.id) === id);
       const changed = entry && str(entry.versionId) !== versionId(c);
-      const cover = c.thumbnail || c.thumb || c.poster || video(c).poster;
-      let image = '';
-      if (typeof cover === 'string' && /^(blob:|data:image\/|https?:|file:|dwmedia:|app:|\.?\/)/i.test(cover)) {
-        image = `<img src="${html(cover)}" loading="lazy" alt="">`;
-      } else if (typeof cardStillFrame === 'function' && typeof thumb === 'function') {
-        try { image = cardStillFrame(thumb(id, '', c.thumbKind || 'sb'), id, P, 'card'); } catch (_) {}
-      }
-      if (!image) image = (masters ? '🎬' : '🎞️');
+      const cov = renderCoverMarkup(c, id, P, masters ? '🎬' : '🎞️');
       const noteCnt = W.DW_REVIEW_NOTES?.list?.(c)?.length || 0;
       const actions = masters
         ? btn('shot', '改为单镜', id, 'btn sm') + btn('final', c.finalMaster ? '✓ 已定版' : '设为定版', id, c.finalMaster ? 'btn sm on' : 'btn sm')
         : btn('toggle', entry ? '✓ 已入轨' : '+ 加入装配轨', id, entry ? 'btn sm on' : 'btn sm') +
           (changed ? btn('update', '更新新版', id, 'btn sm dwf-warn') : '');
-      return `<article class="dwf-card" data-dwf-card="${html(id)}"><div class="dwf-cover" data-dwf="review" data-id="${html(id)}" title="点击进入拉片审片室">${image}<span class="dwf-hover-play">▶</span>${noteCnt ? `<span class="dwf-note-tag">📝 ${noteCnt}</span>` : ''}${c.finalMaster ? '<span class="dwf-final-tag">定版</span>' : ''}</div>
+      return `<article class="dwf-card" data-dwf-card="${html(id)}"><div class="dwf-cover"${cov.attrs} data-dwf="review" data-id="${html(id)}" title="点击进入拉片审片室">${cov.html}<span class="dwf-hover-play">▶</span>${noteCnt ? `<span class="dwf-note-tag">📝 ${noteCnt}</span>` : ''}${c.finalMaster ? '<span class="dwf-final-tag">定版</span>' : ''}</div>
         <strong class="dwf-title" title="${html(title(c))}">${html(title(c))}</strong><div class="dwf-acts">${btn('review', '▶ 拉片审片', id, 'btn sm pr')}${actions}</div></article>`;
     }).join('') || empty(masters ? '暂无整片母版，点击上方「+ 导入整片」添加成片。' : '暂无已通过或收藏的镜头（可在 06 镜头卡通过或收藏进单镜池）。')) + '</div>';
   }
@@ -214,6 +332,7 @@
     const lib = libraries(P), gridMode = state.layout === 'grid';
     const head = typeof stageHead === 'function' ? stageHead(P, '07', '') : '';
     if (gridMode && state.subTab === 'study') setTimeout(refreshStudies, 0);
+    else if (gridMode) setTimeout(hydrateCovers, 0);
     return `${head ?? ''}<div class="scroll"><section class="dwf-root${gridMode ? '' : ' is-tl'}">${gridMode ? (gridBar(P, lib) + gridBody(P, lib)) : timelineView(P, lib)}</section></div>`;
   }
   async function refreshStudies() {
@@ -226,10 +345,14 @@
       root.innerHTML = state.studies.map((x, i) => {
         const date = new Date(x.lastStudyAt || x.lastOpenedAt || x.updatedAt || x.createdAt || 0);
         const time = date.getTime() > 0 ? date.toLocaleString('zh-CN') : '暂无记录';
-        return `<article class="dwf-card"><strong class="dwf-title" title="${html(title(x))}">${html(title(x))}</strong>
-          <small>批注 ${html(x.noteCount ?? x.notesCount ?? x.notes?.length ?? 0)} 条 · ${html(time)}</small>
+        const cov = renderCoverMarkup(x, null, null, '🎬');
+        const noteCnt = x.noteCount ?? x.notesCount ?? x.notes?.length ?? 0;
+        return `<article class="dwf-card"><div class="dwf-cover"${cov.attrs} data-dwf="study-open" data-id="${i}" title="点击继续拉片学习">${cov.html}<span class="dwf-hover-play">▶</span>${noteCnt ? `<span class="dwf-note-tag">📝 ${html(noteCnt)}</span>` : ''}</div>
+          <strong class="dwf-title" title="${html(title(x))}">${html(title(x))}</strong>
+          <small>批注 ${html(noteCnt)} 条 · ${html(time)}</small>
           <div class="dwf-acts">${btn('study-open', '▶ 继续拉片', i, 'btn sm pr')}${btn('study-remove', '移除记录', i, 'btn sm')}</div></article>`;
       }).join('') || empty('还没有学习记录，导入影片开始拉片。');
+      hydrateCovers();
     } catch (e) { root.innerHTML = empty('学习记录读取失败'); fail(e); }
   }
   async function openStudy(info) {
@@ -342,7 +465,8 @@
       state.installed = true;
     }
     if (!state.hooked && W.DW_RUNTIME?.on) {
-      W.DW_RUNTIME.on('render:after', inspector); state.hooked = true;
+      W.DW_RUNTIME.on('render:after', () => { inspector(); if (session()?.stage === '07') hydrateCovers(); });
+      state.hooked = true;
     }
     return state.installed && state.hooked;
   }
@@ -378,7 +502,9 @@
   .dwf-card small,.dwf-empty{color:var(--tx3,#8b99ab)}
   .dwf-acts{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:auto}
   .dwf-cover{position:relative;cursor:pointer;aspect-ratio:16/9;display:grid;place-items:center;background:#0c1015;border-radius:5px;overflow:hidden;font-size:28px}
-  .dwf-cover img,.dwf-cover svg{width:100%;height:100%;object-fit:cover;min-height:0;display:block}
+  .dwf-cover img,.dwf-cover video,.dwf-cover svg{width:100%;height:100%;object-fit:cover;min-height:0;display:block}
+  .dwf-cover video{pointer-events:none;background:#0c1015}
+  .dwf-cover-ph{opacity:.55;user-select:none}
   .dwf-hover-play{position:absolute;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(13,16,20,.78);border:1px solid rgba(46,230,200,.6);color:#2ee6c8;font-size:14px;padding-left:2px;opacity:0;transition:opacity .15s;pointer-events:none}
   .dwf-cover:hover .dwf-hover-play{opacity:1}
   .dwf-note-tag{position:absolute;left:7px;bottom:7px;font-size:11px;padding:2px 7px;border-radius:999px;background:rgba(13,16,20,.82);border:1px solid rgba(255,255,255,.16);color:#dce3ee;pointer-events:none}

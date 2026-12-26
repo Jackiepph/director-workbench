@@ -18,7 +18,7 @@
   const CACHE_KEY = 'dw_notice_cache_v1';
 
   const state = {
-    currentVersion: '1.36.0',
+    currentVersion: '1.37.0',
     notice: null,
     hasUpdate: false,
     unread: false,

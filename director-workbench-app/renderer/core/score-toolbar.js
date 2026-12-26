@@ -31,7 +31,7 @@ window.DWScoreToolbar=(()=>{
     overflow:'M5 12h.4m6.4 0h.4m6.4 0h.4'
   };
   const $=id=>document.getElementById(id);
-  const bar=$('scoreBar'),ns='http://www.w3.org/2000/svg';
+  const bar=$('scoreBar'),railActs=$('railActions'),ns='http://www.w3.org/2000/svg';
   function icon(button,key){
     if(!shapes[key])return;
     let svg=button.querySelector('svg');
@@ -41,7 +41,7 @@ window.DWScoreToolbar=(()=>{
       svg=document.createElementNS(ns,'svg');
       svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
       svg.appendChild(document.createElementNS(ns,'path'));
-      button.replaceChildren(label,svg);
+      button.replaceChildren(svg,label);
     }
     button.dataset.icon=key;svg.firstChild.setAttribute('d',shapes[key]);
   }
@@ -49,21 +49,27 @@ window.DWScoreToolbar=(()=>{
     for(const button of root.querySelectorAll('button')){
       const k=button.dataset.icon||button.dataset.nine||(button.dataset.locked==='true'?'lock':'unlock');
       icon(button,k);
-      const label=button.textContent.trim().replace(/^＋\s*/,'');
+      const label=(button.querySelector('.sb-label')||button).textContent.trim().replace(/^＋\s*/,'');
       if(!button.title)button.title=label;
       button.setAttribute('aria-label',label);
     }
   }
   if(!bar)return {decorate};
   decorate(bar);
+  if(railActs)decorate(railActs);
   const commands=Array.from(bar.querySelectorAll('[data-command]'));
   const task=$('sbTasks'),version=$('sbVersions'),info=$('sbInfo'),more=$('sbMore');
   const details=$('sbDetails'),extras=$('sbExtras');
-  let token='',state=null,previousNotice='',active=false;
+  const railToggle=$('railActionsToggle'),railPop=$('railActionsPop');
+  let token='',state=null,previousNotice='',active=false,lastLocked=null;
   const groups=Array.from(bar.querySelectorAll('[data-compact]'),el=>{
     const anchor=document.createComment('toolbar group');
     el.before(anchor);return {el,anchor};
   });
+  const railPopGroups=railActs?Array.from(railActs.querySelectorAll('[data-rail-pop]'),el=>{
+    const anchor=document.createComment('rail group');
+    el.before(anchor);return {el,anchor};
+  }):[];
   // Move the existing controls so their listeners, focus targets and disabled states survive a resize.
   function fit(){
     for(const {el,anchor} of groups){
@@ -72,26 +78,53 @@ window.DWScoreToolbar=(()=>{
       if(!compact&&el.parentNode===extras)anchor.after(el);
     }
     more.hidden=!extras.childElementCount;
-    if(more.hidden)extras.hidePopover();
+    if(more.hidden&&extras.matches(':popover-open'))extras.hidePopover();
+    if(railPop&&railToggle){
+      const narrow=window.innerWidth<=900;
+      for(const {el,anchor} of railPopGroups){
+        if(narrow&&el.parentNode!==railPop)railPop.append(el);
+        if(!narrow&&el.parentNode===railPop)anchor.after(el);
+      }
+      railToggle.hidden=!narrow||!railPop.childElementCount;
+      if(railToggle.hidden&&railPop.matches(':popover-open'))railPop.hidePopover();
+    }
     if(details.matches(':popover-open'))align(details,info);
     if(extras.matches(':popover-open'))align(extras,more);
+    if(railPop?.matches(':popover-open'))align(railPop,railToggle);
   }
   function align(panel,button){
     const r=button.getBoundingClientRect();
     panel.style.left=Math.max(6,Math.min(innerWidth-panel.offsetWidth-8,r.right-panel.offsetWidth))+'px';
-    panel.style.top=(r.bottom+7)+'px';
+    panel.style.top=Math.max(6,Math.min(innerHeight-panel.offsetHeight-8,r.bottom+7))+'px';
   }
-  for(const [panel,button] of [[details,info],[extras,more]]){
+  for(const [panel,button] of [[details,info],[extras,more],[railPop,railToggle]]){
+    if(!panel||!button)continue;
     panel.addEventListener('toggle',()=>{if(panel.matches(':popover-open'))align(panel,button)});
   }
   extras.addEventListener('click',e=>{if(e.target.closest('button'))extras.hidePopover()});
+  railPop?.addEventListener('click',e=>{if(e.target.closest('button'))railPop.hidePopover()});
   new ResizeObserver(fit).observe(bar);
+  window.addEventListener('resize',fit);
 
-  function label(button,text){
+  function label(button,text,titleText){
+    if(!button)return;
     const span=button.querySelector('.sb-label');
-    if(span.textContent!==text)span.textContent=text;
-    if(button.title!==text)button.title=text;
+    if(span&&span.textContent!==text)span.textContent=text;
+    const tip=titleText||text;
+    if(button.title!==tip)button.title=tip;
     if(button.getAttribute('aria-label')!==text)button.setAttribute('aria-label',text);
+  }
+  function syncLockButton(locked,customLabel){
+    const b=bar.querySelector('[data-command="lock"]');
+    if(!b)return;
+    const on=!!locked;
+    const text=customLabel||scoreText(on?'已锁定':'锁定环节');
+    const tip=scoreText(on?'已锁定：上游写入不会覆盖本环节，点击解锁':'未锁定：上游拆分 / 更新可写入本环节，点击锁定');
+    icon(b,on?'lock':'unlock');
+    b.classList.toggle('sb-warn',on);
+    b.classList.toggle('on',on);
+    b.setAttribute('aria-pressed',String(on));
+    label(b,text,tip);
   }
   function describe(){
     const notice=$('sbNotice'),saved=$('sbSaved'),local=$('saveState');
@@ -105,22 +138,28 @@ window.DWScoreToolbar=(()=>{
       line.hidden=!text||rows.includes(text)||(line===saved&&text===scoreText('本机草稿'));
       if(!line.hidden)rows.push(text);
     }
-    const title=[info.textContent,...rows].join('\n');
+    const title=[(info.querySelector('.sb-label')||info).textContent,...rows].join('\n');
     if(info.title!==title)info.title=title;
     const name=$('projectName');
     if(name.title!==(name.value||name.placeholder))name.title=name.value||name.placeholder;
-    for(const b of [$('dwDock'),$('dwApply')])label(b,b.textContent.trim());
+    for(const b of [$('dwDock'),$('dwApply')]){
+      if(!b)continue;
+      const t=(b.querySelector('.sb-label')||b).textContent.trim();
+      if(t)label(b,t);
+    }
   }
   const observe=new MutationObserver(describe);
   for(const el of [$('dwName'),$('dwState'),$('saveState'),$('dwDock'),$('dwApply')])
-    observe.observe(el,{subtree:true,characterData:true,childList:true,attributes:true,attributeFilter:['data-error','data-status']});
+    if(el)observe.observe(el,{subtree:true,characterData:true,childList:true,attributes:true,attributeFilter:['data-error','data-status']});
   $('projectName').addEventListener('input',describe);
   window.addEventListener('score-appearance',describe);
   function place(data){
     const dock=data.mode==='dock';
     if(token===data.token&&active===dock)return;
-    token=data.token;active=dock;state=null;previousNotice='';
-    extras.hidePopover();details.hidePopover();
+    token=data.token;active=dock;state=null;previousNotice='';lastLocked=null;
+    if(extras.matches(':popover-open'))extras.hidePopover();
+    if(details.matches(':popover-open'))details.hidePopover();
+    if(railPop?.matches(':popover-open'))railPop.hidePopover();
     for(const el of bar.querySelectorAll('.sb-stage'))el.hidden=!dock;
     for(const el of bar.querySelectorAll('.sb-studio'))el.hidden=dock;
     for(const b of commands){b.disabled=true;b.hidden=['cancel','suggestion'].includes(b.dataset.command)}
@@ -148,15 +187,30 @@ window.DWScoreToolbar=(()=>{
       const k=b.dataset.command,item=state.buttons[k];
       b.hidden=!item||item.hidden;b.disabled=!item||item.disabled;
       if(!item)continue;
-      label(b,item.label.replace(/^＋\s*/,''));
-      if(k==='lock'){icon(b,item.locked?'lock':'unlock');b.classList.toggle('sb-warn',item.locked)}
+      if(k==='lock'){
+        lastLocked=!!item.locked;
+        syncLockButton(item.locked,item.label.replace(/^＋\s*/,''));
+      }else{
+        label(b,item.label.replace(/^＋\s*/,''));
+      }
     }
     $('sbSaved').textContent=state.saved;
     $('sbNotice').textContent=state.notice;
     $('sbNotice').classList.toggle('sb-warn',state.warn);
-    if(state.notice&&previousNotice!==state.notice&&!document.querySelector('dialog[open]'))toast(state.notice);
+    if(state.notice&&!state.silent&&previousNotice!==state.notice&&!document.querySelector('dialog[open]'))toast(state.notice);
     previousNotice=state.notice;
     describe();fit();return true
+  }
+  function access(data){
+    if(!data)return;
+    const prev=lastLocked;
+    const next=!!data.locked;
+    lastLocked=next;
+    syncLockButton(next);
+    if(data.announce||(prev!==null&&prev!==next)){
+      toast(next?scoreText('09 配乐已锁定 · 仍可本地试听与编辑，暂不可保存至 09 或写回'):scoreText('09 配乐已解锁'));
+    }
+    describe();
   }
   async function send(command,value){
     if(!active||!state)return;
@@ -170,5 +224,5 @@ window.DWScoreToolbar=(()=>{
   task.onchange=()=>send('tasks',task.value);
   version.onchange=()=>send('versions',version.value);
   describe();fit();
-  return {decorate,place,sync,describe};
+  return {decorate,place,sync,access,describe};
 })();

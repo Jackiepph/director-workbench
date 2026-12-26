@@ -7,7 +7,7 @@
 -->
 <html lang="zh-CN">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: file:; media-src 'self' data: blob: file:; connect-src http://127.0.0.1:11434 blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: file:; media-src 'self' data: blob: file:; connect-src http://127.0.0.1:11434 blob: data: file:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <title>声场配乐台</title>
@@ -24,6 +24,9 @@
 <script src="core/score-appearance.js"></script>
 <header id="scoreBar" aria-label="配乐工具栏">
  <div class="sb-brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><b class="sb-stage" hidden>09 <span>配乐</span></b><b class="sb-studio">声场配乐台</b></div>
+ <div class="sb-set sb-stage sb-cut sb-lock-wrap" hidden>
+  <button class="sb-lock-pill" data-command="lock" data-icon="unlock">锁定环节</button>
+ </div>
  <div class="sb-name">
   <input id="projectName" aria-label="项目名" maxlength="90" placeholder="未命名配乐" autocomplete="off">
   <label class="sb-picker sb-stage" hidden><select id="sbTasks" aria-label="项目配乐"></select></label>
@@ -45,19 +48,7 @@
   <button id="undo" data-icon="undo" title="撤销 Ctrl+Z" disabled>撤销</button>
   <button id="redo" data-icon="redo" title="重做 Ctrl+Shift+Z" disabled>重做</button>
  </div>
- <div class="sb-set sb-cut" data-compact="900">
-  <button id="projectOpen" data-icon="open">打开项目</button>
-  <button id="projectSave" data-icon="save" title="将配乐、混音和视频路径保存为项目文件">保存项目</button>
-  <button id="exportOpen" data-icon="export">导出作品</button>
- </div>
- <div class="sb-set sb-cut">
-  <button id="dwRead" data-icon="timeline">读取时间轴</button>
-  <button id="dwNine" data-icon="bookmark" title="保存为当前项目的本机候选版本">保存至 09</button>
-  <button id="dwAgent" data-icon="agent" title="保存至 09，并打开当前环节 Agent">Agent</button>
-  <button id="dwApply" data-icon="apply" class="dw-action">放入音乐轨</button>
- </div>
  <div class="sb-set sb-stage sb-cut" hidden>
-  <button data-command="lock" data-icon="unlock">锁定环节</button>
   <button data-command="window" data-icon="window" class="sb-accent">独立窗口</button>
  </div>
  <div class="sb-set sb-studio sb-cut">
@@ -130,24 +121,56 @@
   <div class="railTools">
    <button id="resume" hidden>恢复上次草稿</button><button id="shortcuts">操作与快捷键</button>
   </div>
+  <div class="railActions" id="railActions" aria-label="工作台与项目操作">
+   <button type="button" id="railActionsToggle" class="rail-act-toggle" data-icon="list" popovertarget="railActionsPop" hidden title="展开工作台与项目操作">操作</button>
+   <div class="rail-act-group" data-rail-pop="1">
+    <div class="rail-act-head">工作台协同</div>
+    <div class="rail-act-pair">
+     <button id="dwRead" data-icon="timeline" title="从 05 故事板、06 镜头卡或 07 成片读取时间轴">读时间轴</button>
+     <button id="dwAgent" data-icon="agent" title="保存至 09，并打开当前环节 Agent">Agent</button>
+    </div>
+    <button id="dwNine" data-icon="bookmark" class="rail-act-sub" title="保存为当前项目的本机候选版本">保存至 09</button>
+   </div>
+   <button id="dwApply" data-icon="apply" class="dw-action rail-act-primary" title="采用并写回时间轴音乐轨">放入音乐轨</button>
+   <div class="rail-act-group rail-act-files" data-rail-pop="1">
+    <div class="rail-act-head">项目与导出</div>
+    <div class="rail-act-pair">
+     <button id="projectOpen" data-icon="open" title="打开项目">打开</button>
+     <button id="projectSave" data-icon="save" title="将配乐、混音和视频路径保存为项目文件">保存</button>
+    </div>
+    <button id="exportOpen" data-icon="export" title="导出作品">导出作品</button>
+   </div>
+   <div id="railActionsPop" class="sb-pop rail-act-pop" popover="auto"></div>
+  </div>
   <div class="credit"><span class="onlineDot"></span> 本地工作台 <button id="about">音源信息</button></div>
  </aside>
  <main>
   <div id="recovery" class="notice" hidden><span id="recoveryText"></span><button id="recoverNow">恢复草稿</button><button id="later">稍后</button></div>
   <div class="upper">
    <section class="panel viewer" id="monitor" aria-label="画面与配乐预览">
-    <div class="bar"><div class="heading"><h2 id="pictureMeta">画面预览</h2><span id="clipBadge" class="mono"></span>
-     <button class="mini" id="toggleWave" hidden aria-pressed="true" aria-controls="melodyPanel" aria-label="旋律波形" title="显示或隐藏旋律波形">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 10v4m4-8v12m4-15v18m4-13v8m4-11v14m4-9v4"/></svg>
-     </button>
-    </div><div class="actions">
-    <button class="mini accent" id="spotScore" hidden>按镜头编曲</button><button class="mini" id="editClip">片段与路径</button><button class="mini" id="pickTop">选择视频</button></div></div>
+    <div class="bar viewer-overlay">
+     <div class="heading"><h2 id="pictureMeta">画面预览</h2><span id="clipBadge" class="mono"></span></div>
+     <div class="actions viewer-icons">
+      <button class="mini viewer-icon" id="toggleWave" hidden aria-pressed="true" aria-controls="melodyPanel" aria-label="旋律波形" title="显示或隐藏旋律波形">
+       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 10v4m4-8v12m4-15v18m4-13v8m4-11v14m4-9v4"/></svg>
+      </button>
+      <button class="mini accent viewer-icon" id="spotScore" hidden aria-label="按镜头编曲" title="按镜头切点自动编曲">
+       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8H4Z"/><path d="m4 11-.88-2.87a2 2 0 0 1 1.33-2.5l11.48-3.5a2 2 0 0 1 2.5 1.32l.87 2.87L4 11Z"/><path d="m6.6 4.99 3.38 4.2M11.86 3.38l3.38 4.2"/></svg>
+      </button>
+      <button class="mini viewer-icon" id="editClip" aria-label="片段与路径" title="片段区间与文件路径">
+       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/></svg>
+      </button>
+      <button class="mini viewer-icon accent" id="pickTop" aria-label="选择视频" title="选择 / 导入参考视频">
+       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="14" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3v-4Z"/><path d="M9 9v6M6 12h6"/></svg>
+      </button>
+     </div>
+    </div>
     <input type="file" id="videoFile" accept="video/*,.m4v,.mov,.mkv" hidden>
     <div class="previewSpace"><div id="previewPanes">
     <div class="stage" id="stage">
-     <div id="hero"><canvas id="art" aria-hidden="true"></canvas><div class="heroText">
+     <div id="hero" title="点击或拖放视频至此导入"><canvas id="art" aria-hidden="true"></canvas><div class="heroText">
       <div class="eyebrow" id="english"></div><h1 id="title"></h1><p id="desc"></p>
-      <button id="chooseFilm" class="ghost">＋　导入视频</button><small>或拖放至此</small>
+      <button id="chooseFilm" class="ghost" hidden>＋　导入视频</button><small class="heroHint">点击画面或拖放视频导入</small>
      </div></div>
      <video id="film" muted playsinline preload="auto" hidden></video>
      <div id="filmError" hidden></div><span id="nowCue" hidden></span>
@@ -199,6 +222,24 @@
        <div class="note" id="studioWarn" role="status" hidden></div>
       </div>
       <label class="sc-style">编曲手法<select id="aiStyle"><option value="">由 AI 选择手法</option></select></label>
+      <div id="refMusicBox" class="ref-box">
+       <div class="ref-head">
+        <span>参考音乐扒风 <small>MP3 / WAV</small></span>
+        <div class="actions">
+         <button type="button" class="mini" id="refPickBtn" title="上传一条参考音乐，本机提取 BPM、调式、现代律动与能量结构 DNA，供内置 AI 或本地 V3.5 引擎生成类似风格">上传参考曲</button>
+         <button type="button" class="mini" id="refClearBtn" hidden>清除</button>
+        </div>
+       </div>
+       <input type="file" id="refAudioFile" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac" hidden>
+       <div id="refDnaCard" class="ref-dna" hidden>
+        <div id="refDnaTitle" class="ref-dna-title"></div>
+        <div id="refDnaTags" class="ref-dna-tags"></div>
+        <div id="refDnaDesc" class="note"></div>
+        <div class="actions">
+         <button type="button" class="mini accent" id="refLocalGenBtn" title="直接按参考曲的 BPM、调式、律动和现代音色在本地生成 V3.5 同风格草稿试听">本地生成同风格草稿</button>
+        </div>
+       </div>
+      </div>
       <div id="studioApiBox">
        <label>配乐意图<textarea id="studioWish" rows="2" maxlength="5000" placeholder="例如，轻松惬意，钢琴轻一点，给对白留空间。"></textarea></label>
        <label class="sc-frames" id="studioFrameOpt" hidden><input type="checkbox" id="studioFrames"> 本次附带时间码关键帧</label>
@@ -228,16 +269,18 @@
      <button id="play" class="primary" title="播放 / 暂停（空格）">▶　试听</button>
      <button class="tool" id="loop" aria-pressed="false" title="循环播放（L）" aria-label="循环播放">⟳</button>
      <button class="tool" id="compatPlay" aria-pressed="false" title="兼容试听 · 遇到无声或卡顿时切换" aria-label="兼容试听"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M3 15v-3a9 9 0 0 1 18 0v3"/><rect x="3" y="13" width="5" height="8" rx="2"/><rect x="16" y="13" width="5" height="8" rx="2"/></svg></button>
+     <button class="tool" id="muteAll" aria-pressed="false" title="全局静音（静音配乐与视频原声）" aria-label="全局静音"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.8 5.8a9 9 0 0 1 0 12.4"/></svg></button>
      <span class="clock"><strong id="counter"></strong> <span id="total"></span></span>
     </div>
     <div class="loopTools actions"><button id="setA" class="mini" title="在播放位置设定循环起点（[）">A 起点</button><button id="setB" class="mini" title="在播放位置设定循环终点（]）">B 终点</button><button id="resetLoop" class="mini" title="恢复全曲循环范围">重置</button></div>
     <div class="actions"><span class="note" id="trackMeta"></span><button id="mixReset" class="mini">重置混音</button></div>
    </div>
    <input id="seek" aria-label="播放进度" type="range" min="0" max="32" step=".001" value="0">
+   <div id="v3Bar" class="v3-bar" hidden></div>
    <div id="score">
     <div id="names"></div>
     <div id="grid" tabindex="0" aria-label="点按或拖动定位时间轴">
-     <div id="ruler"></div><div id="cueStrip"></div><div id="lanes"></div><div id="hitMark" hidden></div>
+     <div id="ruler"></div><div id="cueStrip"></div><canvas id="envLane" class="env-lane" hidden></canvas><div id="lanes"></div><div id="hitMark" hidden></div>
      <div id="region" hidden></div><div id="head"></div>
     </div>
    </div>
@@ -345,9 +388,12 @@
 </div></dialog>
 <div id="busy" hidden><span id="busyText"></span><button id="cancelAI" hidden>取消</button></div>
 <div id="toast" role="status" aria-live="polite" hidden></div>
+<script src="core/score-onesignal.js"></script>
 <script src="core/score-music.js"></script>
 <script src="core/score-scope.js"></script>
 <script src="core/score-engine.js"></script>
+<script src="core/score-ref-dna.js"></script>
+<script src="core/score-v3-ui.js"></script>
 <script src="core/score-toolbar.js"></script>
 <script src="core/score-host.js"></script>
 <script src="core/score-task.js"></script>

@@ -9,7 +9,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>导演工作台 · DWB V1.36</title>
+<title>导演工作台 · DWB V1.37</title>
 <link rel="stylesheet" href="core/dw-base.css">
 <style id="dw_boot_mask">
 /* 启动遮罩：100% 不透明覆盖全屏，直到全部样式表与新版首页 home-hall 绘制就绪后再淡出，彻底杜绝闪现旧版界面 */
@@ -2605,22 +2605,35 @@ function renderTimeline(key, opts){ TL.lastOpts=opts;
   const _spdOpts = [0.5,0.75,1,1.25,1.5,2].map(x=>`<option value="${x}" ${Math.abs(_spd-x)<1e-6?'selected':''}>${x}×</option>`).join('');
   const _hvInit = Math.max(36, Math.min(180, Math.round(parseInt(document.documentElement.style.getPropertyValue('--tl-hv') || localStorage.getItem('dw_tl_hv') || '70', 10) || 70)));
   const _ppsInit = Math.max(15, Math.min(300, Math.round(pps || 60)));
-  const _zrowHtml = `<div class="dw-zrow" data-dw-zrow="1"><span class="lbl">横向缩放</span><input type="range" id="dw_zh" min="15" max="300" step="1" value="${_ppsInit}"><span class="val" id="dw_zhv">${_ppsInit}px/秒</span><span class="lbl" style="margin-left:12px">轨道高度</span><input type="range" id="dw_zv" min="36" max="180" step="1" value="${_hvInit}"><span class="val" id="dw_zvv">${_hvInit}px</span></div>`;
-  return `<div class="tl-wrap" data-tl="${key}"><div class="tl-top tl-mon-only" data-cur="${esc(clips[tlCur(clips,TL.t)]?.id||'')}" data-sel="${esc(TL.sel||'')}">${_mon}</div>
+  const _zrowHtml = `<div class="dw-zrow" data-dw-zrow="1"><span class="lbl">横向缩放</span><input type="range" id="dw_zh" min="15" max="300" step="1" value="${_ppsInit}"><span class="val" id="dw_zhv">${_ppsInit}px/秒</span><span class="sp1"></span><button type="button" class="btn sm dw-add-track-zbtn" data-act="tlAddAudioTrack" title="新增辅助音频轨（音效 / 音乐 / 旁白，最多 6 条；视频轨保持单主轨）">＋ 新增音轨</button></div>`;
+  const _gMuteOn = !!window.__DW_GLOBAL_MUTE__;
+  const _gMuteSvg = _gMuteOn
+    ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="m22 9-6 6M16 9l6 6"/></svg>'
+    : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.8 5.8a9 9 0 0 1 0 12.4"/></svg>';
+  return `<div class="tl-wrap${_gMuteOn?' is-global-muted':''}" data-tl="${key}"><div class="tl-top tl-mon-only" data-cur="${esc(clips[tlCur(clips,TL.t)]?.id||'')}" data-sel="${esc(TL.sel||'')}">${_mon}</div>
    <div class="split-h" role="separator" tabindex="0" aria-label="调整预览与轨道高度" aria-orientation="horizontal" aria-controls="tl_scroll" aria-valuenow="${S.tlH||220}" data-split="t" title="上拖展开轨道，下拖扩大预览 · ↑ ↓ 微调 · 双击复位"></div>
-   <div class="tl-ctrl"><button class="btn" data-act="tlHome" title="回到开头">⏮</button><button class="btn pr" data-act="tlPlay" id="tl_play">${TL.playing?'⏸ 暂停':'▶ 播放'}</button><button class="btn" data-act="tlStepClip" data-a="-1">‹ 上一格</button><button class="btn" data-act="tlStepClip" data-a="1">下一格 ›</button>
-     <button type="button" class="btn dw-score-btn" data-act="scoreTimeline" title="将时间轴画面、镜头和对白送入声场配乐台"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 17V6l11-2v11M9 10l11-2"/><ellipse cx="6" cy="17.5" rx="3" ry="2.5"/><ellipse cx="17" cy="15.5" rx="3" ry="2.5"/></svg>配乐</button><button type="button" class="btn dw-score-btn dw-nine-send" data-act="scoreNine" title="在 09 配乐中管理当前时间轴选区">选区 → 09</button>
+   <div class="tl-ctrl"><button class="btn" data-act="tlHome" title="回到开头">⏮</button><button class="btn pr" data-act="tlPlay" id="tl_play">${TL.playing?'⏸ 暂停':'▶ 播放'}</button><button class="btn" data-act="tlStepClip" data-a="-1" title="跳到上一格镜头">‹ 上镜</button><button class="btn" data-act="tlStepClip" data-a="1" title="跳到下一格镜头">下镜 ›</button>
+     <button type="button" class="btn dw-score-btn" data-act="scoreTimeline" title="打开独立声场配乐台，将时间轴画面、镜头和对白送入编曲"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 17V6l11-2v11M9 10l11-2"/><ellipse cx="6" cy="17.5" rx="3" ry="2.5"/><ellipse cx="17" cy="15.5" rx="3" ry="2.5"/></svg>配乐</button><button type="button" class="btn dw-score-btn dw-nine-send" data-act="scoreNine" title="将当前时间轴选区送入 09 配乐环节管理">→ 09</button><button type="button" class="btn dw-score-btn dw-score-swap" data-act="scoreSwap" title="从 09 配乐台已生成的方案或项目音频中试听并替换当前音乐轨">换曲 ▾</button><button type="button" class="tl-mute-all${_gMuteOn?' on':''}" id="tl_mute_all" data-act="tlGlobalMute" aria-pressed="${_gMuteOn}" title="${_gMuteOn?'全局静音已开启（已静音画面原声与全部音轨）· 点击恢复声音':'全局静音（一键静音画面原声与全部音轨）'}">${_gMuteSvg}<span>${_gMuteOn?'已静音':'静音'}</span></button>
      <span class="tc" id="tl_tc2">${tc(TL.t)}</span><span class="hint">/ ${tc(total)}</span>
      <span class="hint tl-spd-lab" title="播放速度：作用于播放头所在片段（不产生版本）">速度</span><select class="tl-speed" id="tl_speed" data-mark="__DW_T325_SPEED_SEL__" title="播放速度：作用于播放头所在片段（不产生版本）" onchange="ACT.tlSpeedSel(this.value)" ${!_curC?'disabled':''}>${_spdOpts}</select><span class="sp1"></span>
      </div>
-   <div class="tl-scroll" id="tl_scroll"><div class="tl-inner" id="tl_inner" style="width:${W}px">
+   <div class="tl-tracks-box">
+    <div class="tl-scroll" id="tl_scroll"><div class="tl-inner" id="tl_inner" style="width:${W}px">
      <div class="tl-ruler" id="tl_ruler"><div class="tl-lab">时间码</div>${ruler}</div>
-     <div class="tl-row v"><div class="tl-lab">${TL.video?'成片视频':'画面'}</div>${vclips}</div>
-     <div class="tl-row a"><div class="tl-lab">对白</div>${(typeof window.__DW340_dlgHtml==='function'?window.__DW340_dlgHtml(key,pps,clips):dlg)}</div>
-     <div class="tl-row a"><div class="tl-lab">音效 <button type="button" class="btn sm ghost" data-act="tlAudioAdd" title="选择音频文件加入本轨" style="height:18px;padding:0 6px;font-size:11px">＋</button></div>${(typeof window.__DW336_audioHtml==='function'?window.__DW336_audioHtml(key,pps):sfx)}</div>
-     <div class="tl-row a"><div class="tl-lab">音乐 <button type="button" class="btn sm ghost" data-act="tlAudioAdd" data-a="music" title="从本地或资产音频加入音乐轨" style="height:18px;padding:0 6px;font-size:11px">＋</button></div>${(typeof window.__DW339_musicHtml==='function'?window.__DW339_musicHtml(key,pps):fallbackMusic())}</div>
+     <div class="tl-row v" data-tl-track="v"><div class="tl-lab">${TL.video?'成片视频':'画面'}</div>${vclips}</div>
+     <div class="tl-row a" data-tl-track="d"><div class="tl-lab">对白</div>${(typeof window.__DW340_dlgHtml==='function'?window.__DW340_dlgHtml(key,pps,clips):dlg)}</div>
+     <div class="tl-row a" data-tl-track="s"><div class="tl-lab">音效 <button type="button" class="btn sm ghost" data-act="tlAudioAdd" title="选择音频文件加入本轨" style="height:18px;padding:0 6px;font-size:11px">＋</button></div>${(typeof window.__DW336_audioHtml==='function'?window.__DW336_audioHtml(key,pps):sfx)}</div>
+     <div class="tl-row a" data-tl-track="m"><div class="tl-lab">音乐 <button type="button" class="btn sm ghost" data-act="tlAudioAdd" data-a="music" title="从本地或资产音频加入音乐轨" style="height:18px;padding:0 6px;font-size:11px">＋</button></div>${(typeof window.__DW339_musicHtml==='function'?window.__DW339_musicHtml(key,pps):fallbackMusic())}</div>
+     ${(typeof window.DWExtraAudioTracks?.renderRows==='function'?window.DWExtraAudioTracks.renderRows(key,pps):'')}
      ${grid}<div class="tl-ph" id="tl_ph" style="left:${TL_LBL+TL.t*pps}px"><i class="tl-phh" title="拖动播放头（也可在时间码尺上任意位置按住拖动）"></i></div><div class="tl-ins" id="tl_ins"></div>
-   </div></div>${_zrowHtml}<div class="tl-info-dock" id="tl_info_dock">${_info}</div><div class="hint" style="margin-top:6px">${opts.readonly?'速度作用于播放头所在的成片片段。':''}</div></div>`;
+    </div></div>
+    <div class="tl-vzoom" title="上下拖动调整轨道高度（点击 ＋ / − 微调）">
+     <button type="button" class="tl-vz-btn" data-act="tlHvStep" data-a="12" title="增高轨道">＋</button>
+     <div class="tl-vz-rail"><input type="range" id="dw_zv" class="tl-vz-slider" min="36" max="180" step="1" value="${_hvInit}" aria-label="轨道高度"></div>
+     <button type="button" class="tl-vz-btn" data-act="tlHvStep" data-a="-12" title="降低轨道">−</button>
+     <span class="tl-vz-val" id="dw_zvv">${_hvInit}</span>
+    </div>
+   </div>${_zrowHtml}<div class="tl-info-dock" id="tl_info_dock">${_info}</div><div class="hint" style="margin-top:6px">${opts.readonly?'速度作用于播放头所在的成片片段。':''}</div></div>`;
 }
 function tlUpdate(){
   const key=TL.key; if(!key||!$('#tl_inner')) return; const {clips,total}=tlClips(key);
@@ -11474,6 +11487,7 @@ initMenuRO();
 <script src="core/score-mix.js"></script>
 <link rel="stylesheet" href="core/score-nine.css">
 <link rel="stylesheet" href="core/score-toolbar.css">
+<script src="core/score-onesignal.js"></script>
 <script src="core/score-music.js"></script>
 <script src="core/score-task.js"></script>
 <script src="core/score-notebook.js"></script>
@@ -11481,6 +11495,7 @@ initMenuRO();
 <script src="core/score-toolbar.js"></script>
 <script src="core/score-slot.js"></script>
 <script src="core/score-nine.js"></script>
+<script src="core/timeline-audio-pro.js"></script>
 <script src="core/score-agent.js"></script>
 <script src="core/score-strings.js"></script>
 <script src="core/dw-i18n.js"></script>

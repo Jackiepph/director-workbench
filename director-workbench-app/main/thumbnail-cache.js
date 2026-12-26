@@ -107,10 +107,10 @@ function thumbnailCache(app, resolveFfmpeg) {
     const temp = path.join(dir,'.'+randomUUID()+'.jpg');
     try {
       const seek = /\.(mp4|mov|webm|m4v|mkv)$/i.test(src) ? ['-ss','0.4'] : [];
-      const args = ['-y',...seek,'-i',src,'-frames:v','1','-vf','scale='+w+':-2','-q:v','5',temp];
+      const args = ['-y',...seek,'-i',src,'-frames:v','1','-vf','scale=min(iw\\,'+w+'):-2','-q:v','2',temp];
       if (!await extract(ff,args,temp,15000)) return {ok:false,error:'FFMPEG_FAIL'};
       await fs.rename(temp,out);
-      state.index[key] = {src,out,at:Date.now()};
+      state.index[key] = {src,out,w,q:2,at:Date.now()};
       changed(state);
       return {ok:true,file:out,fileUrl:pathToFileURL(out).href,cached:false};
     } finally { await fs.rm(temp,{force:true}).catch(() => {}); }
@@ -120,16 +120,23 @@ function thumbnailCache(app, resolveFfmpeg) {
     const src = path.normalize(String(req?.src || ''));
     const st = await fs.stat(src).catch(() => null);
     if (!st?.isFile()) return {ok:false,error:'NO_SRC'};
-    const w = Math.max(80, Math.min(960, Number(req.width) || 320));
-    const key = createHash('md5').update(src+'|'+st.size+'|'+Math.floor(st.mtimeMs)+'|'+w).digest('hex');
+    const w = Math.max(80, Math.min(1280, Number(req.width) || 960));
+    const key = createHash('md5').update(src+'|'+st.size+'|'+Math.floor(st.mtimeMs)+'|'+w+'|q2').digest('hex');
     const job = path.join(dir,key);
     if (quitting) return {ok:false,error:'QUITTING'};
     if (!jobs.has(job)) jobs.set(job,generate(dir,src,w,key).finally(() => jobs.delete(job)));
     return jobs.get(job);
   }
-  async function manifest(dir) {
+  async function manifest(dir, req) {
     const state = await stateFor(dir);
-    const items = await mapLimit(Object.values(state.index),16, async ({src,out}) => await nonempty(out) ? {src,out} : null);
+    const minW = Number(req?.minWidth) || 0;
+    const maxQ = Number(req?.maxQ) || 0;
+    const entries = Object.values(state.index).filter(it => {
+      if (minW && (Number(it?.w) || 0) < minW) return false;
+      if (maxQ && (Number(it?.q) || 99) > maxQ) return false;
+      return true;
+    });
+    const items = await mapLimit(entries,16, async ({src,out}) => await nonempty(out) ? {src,out} : null);
     return items.filter(Boolean);
   }
   async function prune(dir) {

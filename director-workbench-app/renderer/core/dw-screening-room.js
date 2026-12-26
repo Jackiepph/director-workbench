@@ -183,8 +183,9 @@
         <option value="range">当前区间</option>
       </select>
       ${button('onion','🧅 洋葱皮','title="绘制时淡透显示前后 2 帧涂鸦，方便检查动画弧线与间距（快捷键 G）"')}
-      ${button('undo','↶','title="撤销当前帧最后一笔"')}
-      ${button('clear','清本帧','title="清空当前帧涂鸦（保留文字意见）"')}</div>
+      ${button('undo','↶','title="撤销当前帧涂鸦（Ctrl+Z）"')}
+      ${button('redo','↷','title="重做当前帧涂鸦（Ctrl+Y / Ctrl+Shift+Z）"')}
+      ${button('clear','清本帧','title="清空当前帧涂鸦（保留文字意见，可 Ctrl+Z 撤销）"')}</div>
       <div class="sr-spacer"></div>${button('import','📥 导入拉片','title="导入本地影片进入拉片学习模式"')}${button('copy','📋 导出MD','title="复制全部逐帧批注为 Markdown"')}
       <div class="sr-group sr-triage">${button('pass','1 通过')}${button('revise','2 修改')}${button('review','3 重审')}</div>
       ${button('drawer','📝 批注(0)')}</header>
@@ -335,16 +336,28 @@
     const n = Math.max(1, parseInt(holdVal, 10) || 1);
     return { f: curF, outF: n > 1 ? (curF + n - 1) : null };
   }
+  function frameHist(f) {
+    const key = Math.max(0, Math.trunc(num(f, 0)));
+    let h = state.frameHistory.get(key);
+    if (!h) { h = { undo: [], redo: [] }; state.frameHistory.set(key, h); }
+    return h;
+  }
   function bindDrawing() {
     const c = $('.dw-sr-draw');
     c.onpointerdown = e => {
       const s = state, p = point(e);
       if (e.button !== 0 || !p.inside || s.pointer != null || s.tool < 0) return;
-      pause(); e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch {} s.pointer = e.pointerId;
+      pause(); e.preventDefault();
+      try { root?.focus?.({ preventScroll: true }); } catch {}
+      try { c.setPointerCapture(e.pointerId); } catch {} s.pointer = e.pointerId;
       s.strokeFrame = frame(time());
       const type = ['pen','arrow','rect'][s.tool], pt = [p.x, p.y];
       s.stroke = { tool: type, color: s.color, width: 3, pts: [pt, [p.x, p.y]] };
-      if (s.edit != null) s.draft.push(s.stroke);
+      if (s.edit != null) {
+        s.draft.push(s.stroke);
+        s.draftUndo.push({ kind: 'stroke' });
+        s.draftRedo = [];
+      }
       s.dirty = true;
       syncFrameUI();
     };
@@ -363,12 +376,16 @@
       s.pointer = null;
       s.stroke = null;
       if (finished && s.edit == null && typeof N.addFrameStroke === 'function') {
-        const { f, outF } = resolveInkRange(s.strokeFrame ?? frame(time()));
+        const curF = s.strokeFrame ?? frame(time());
+        const { f, outF } = resolveInkRange(curF);
         const cat = $('.sr-category')?.value || (s.card._studyId ? 'study' : 'acting');
         N.addFrameStroke(s.card, {
           frame: f, outFrame: outF, fps: s.fps,
           versionId: s.info.versionId, category: cat, stroke: finished
         });
+        const h = frameHist(curF);
+        h.undo.push({ kind: 'stroke' });
+        h.redo = [];
         renderNotes();
       }
       s.dirty = true;
@@ -387,14 +404,15 @@
     action('in').classList.toggle('on',s.in!=null); action('out').classList.toggle('on',s.out!=null);
     s.dirty=true;
   }
+  const isPlayingNow = () => !!(state && (state.reverse || (state.video ? (!state.video.paused && !state.video.ended) : state.player?.isPlaying?.())));
   function pause() {
     const s = state; if (!s) return;
     s.reverse=0; s.dirty=true;
     if (s.video) s.video.pause(); else s.player?.pause?.();
   }
-  function play() {
+  function play(fromScrub = false) {
     const s = state; s.reverse=0; s.dirty=true;
-    if (s.loop && interval() && (time()<s.in || time()>=s.out)) seek(s.in);
+    if (!fromScrub && s.loop && interval() && (time()<s.in || time()>=s.out)) seek(s.in);
     const p = s.video ? s.video.play() : s.player?.play?.();
     p?.catch?.(err => { if (state===s && err.name!=='AbortError') notify('无法播放：'+err.message,'error'); });
   }
@@ -465,7 +483,7 @@
     action('mute').textContent=s.video?.muted || s.video?.volume===0?'🔇':'🔊';
   }
   function resetEditor() {
-    const s=state; s.edit=null; s.draft=[]; s.stroke=null; s.pointer=null;
+    const s=state; s.edit=null; s.draft=[]; s.draftUndo=[]; s.draftRedo=[]; s.stroke=null; s.pointer=null;
     $('.sr-text').value=''; $('.sr-mode').textContent='新建批注'; action('cancel').hidden=true;
     $('.sr-category').value=s.card._studyId?'study':categories()[0]?.id || '';
     s.dirty=true;
@@ -510,7 +528,7 @@
     seek(d > 0 ? clamp((f + 0.5) / state.fps, 0, Math.max(0, d - 0.001)) : startOf(n));
     state.dirty = true;
     if (!edit) return;
-    const s = state; s.edit = n.id; s.draft = structuredClone(strokes(n));
+    const s = state; s.edit = n.id; s.draft = structuredClone(strokes(n)); s.draftUndo = []; s.draftRedo = [];
     s.in = endOf(n) > startOf(n) ? startOf(n) : null; s.out = s.in == null ? null : endOf(n);
     $('.sr-category').value = catId(n); $('.sr-text').value = body(n);
     $('.sr-drawer').hidden = false; $('.sr-mode').textContent = '编辑批注'; action('cancel').hidden = false;
@@ -534,14 +552,102 @@
       case 'next': return navigate(1);
       case 'guide': s.guide=(s.guide+1)%4; break;
       case 'onion': s.onion=!s.onion; notify(s.onion?'涂鸦洋葱皮已开（红=前帧 / 蓝=后帧）':'涂鸦洋葱皮已关'); break;
-      case 'undo':
-        if (s.edit != null) s.draft.pop();
-        else if (N.undoFrameStroke?.(s.card, frame(time()), s.fps, s.info.versionId)) renderNotes();
+      case 'undo': {
+        if (s.pointer != null) return;
+        if (s.edit != null) {
+          const op = s.draftUndo.pop();
+          if (op?.kind === 'clear') {
+            s.draftRedo.push({ kind: 'clear', prev: structuredClone(s.draft) });
+            s.draft = structuredClone(op.prev || []);
+          } else if (s.draft.length) {
+            const popped = s.draft.pop();
+            s.draftRedo.push({ kind: 'stroke', stroke: structuredClone(popped) });
+          } else {
+            notify('当前批注暂无可撤销的涂鸦');
+            return;
+          }
+        } else {
+          const curF = frame(time()), h = frameHist(curF);
+          const top = h.undo.at(-1);
+          if (top?.kind === 'clear' && typeof N.restoreFrameStrokes === 'function') {
+            h.undo.pop();
+            if (N.restoreFrameStrokes(s.card, top.items, s.fps)) {
+              h.redo.push({ kind: 'clear', items: top.items });
+              renderNotes();
+            }
+          } else {
+            const popped = N.undoFrameStroke?.(s.card, curF, s.fps, s.info.versionId);
+            if (popped) {
+              if (top?.kind === 'stroke') h.undo.pop();
+              if (popped && typeof popped === 'object' && popped.stroke) {
+                h.redo.push({ kind: 'stroke', item: popped });
+              }
+              renderNotes();
+            } else {
+              notify('当前帧暂无可撤销的涂鸦');
+              return;
+            }
+          }
+        }
         break;
-      case 'clear':
-        if (s.edit != null) s.draft = [];
-        else if (N.clearFrameStrokes?.(s.card, frame(time()), s.fps, s.info.versionId)) renderNotes();
+      }
+      case 'redo': {
+        if (s.pointer != null) return;
+        if (s.edit != null) {
+          const op = s.draftRedo.pop();
+          if (!op) { notify('当前批注暂无可重做的涂鸦'); return; }
+          if (op.kind === 'clear') {
+            s.draftUndo.push({ kind: 'clear', prev: structuredClone(s.draft) });
+            s.draft = [];
+          } else if (op.kind === 'stroke' && op.stroke) {
+            s.draft.push(structuredClone(op.stroke));
+            s.draftUndo.push({ kind: 'stroke' });
+          }
+        } else {
+          const curF = frame(time()), h = frameHist(curF);
+          const op = h.redo.pop();
+          if (!op) { notify('当前帧暂无可重做的涂鸦'); return; }
+          if (op.kind === 'stroke' && op.item?.stroke && typeof N.addFrameStroke === 'function') {
+            N.addFrameStroke(s.card, {
+              frame: op.item.frame,
+              outFrame: op.item.outFrame ?? null,
+              fps: s.fps,
+              versionId: op.item.versionId ?? s.info.versionId,
+              category: op.item.category || ($('.sr-category')?.value || (s.card._studyId ? 'study' : 'acting')),
+              stroke: structuredClone(op.item.stroke),
+              noteId: op.item.noteId ?? null
+            });
+            h.undo.push({ kind: 'stroke' });
+            renderNotes();
+          } else if (op.kind === 'clear') {
+            const cleared = N.clearFrameStrokes?.(s.card, curF, s.fps, s.info.versionId);
+            h.undo.push({ kind: 'clear', items: cleared?.items?.length ? cleared.items : op.items });
+            renderNotes();
+          }
+        }
         break;
+      }
+      case 'clear': {
+        if (s.pointer != null) return;
+        if (s.edit != null) {
+          if (!s.draft.length) return;
+          s.draftUndo.push({ kind: 'clear', prev: structuredClone(s.draft) });
+          s.draftRedo = [];
+          s.draft = [];
+        } else {
+          const curF = frame(time());
+          const cleared = N.clearFrameStrokes?.(s.card, curF, s.fps, s.info.versionId);
+          if (cleared) {
+            if (cleared?.items?.length) {
+              const h = frameHist(curF);
+              h.undo.push({ kind: 'clear', items: cleared.items });
+              h.redo = [];
+            }
+            renderNotes();
+          }
+        }
+        break;
+      }
       case 'prevMark': return jumpMarker(-1);
       case 'nextMark': return jumpMarker(1);
       case 'drawer': $('.sr-drawer').hidden=!$('.sr-drawer').hidden; break;
@@ -568,7 +674,12 @@
         await (a==='delete'?N.remove(s.card,n.id):N.toggleStatus(s.card,n.id));
         await persist(s); if(state!==s)return;
         if(a==='delete' && s.edit==n.id)resetEditor(); renderNotes(); break;
-      case 'home': pause(); seek(0); break;
+      case 'home': {
+        const wasPlaying = isPlayingNow();
+        seek(0);
+        if (wasPlaying) play(true);
+        break;
+      }
       case 'back': step(-1); break;
       case 'forward': step(1); break;
       case 'play': toggle(); break;
@@ -582,9 +693,27 @@
   }
   const run = (a,n) => dispatch(a,n).catch(e => notify(e?.message || '操作失败','error'));
   function keydown(e) {
-    if (!state || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
-    if (e.target?.closest?.('textarea,input:not([type=range]),select,[contenteditable=true]')) return;
-    const k=e.key.toLowerCase(), s=state;
+    if (!state || e.isComposing) return;
+    const isTextInput = !!e.target?.closest?.('textarea,input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=button]),[contenteditable=true]');
+    const isInput = isTextInput || !!e.target?.closest?.('select');
+    const k = String(e.key || '').toLowerCase(), s = state;
+    if ((e.ctrlKey || e.metaKey) && !e.altKey) {
+      if (isTextInput) return;
+      const isZ = k === 'z' || e.code === 'KeyZ';
+      const isY = k === 'y' || e.code === 'KeyY';
+      if (isZ) {
+        e.preventDefault(); e.stopImmediatePropagation();
+        run(e.shiftKey ? 'redo' : 'undo');
+        return;
+      }
+      if (isY && !e.shiftKey) {
+        e.preventDefault(); e.stopImmediatePropagation();
+        run('redo');
+        return;
+      }
+      return;
+    }
+    if (e.altKey || isInput) return;
     const map={' ':'play',escape:'close',i:'in',o:'out',d:'tool0',g:'onion',',':'prevMark','.':'nextMark','1':'pass','2':'revise','3':'review'};
     if (!(k in map) && !['arrowleft','arrowright','j','k','l','m'].includes(k)) return;
     e.preventDefault(); e.stopImmediatePropagation();
@@ -603,9 +732,42 @@
       if(el)run(el.dataset.a,n); else if(n)jump(n);
     };
     $('.sr-filter').onchange=$('.sr-unresolved').onchange=renderNotes;
-    $('.sr-seek').onpointerdown=()=>{state.scrubbing=true;pause();};
-    $('.sr-seek').oninput=e=>{pause();seek(+e.target.value);};
-    $('.sr-seek').onchange=$('.sr-seek').onpointercancel=$('.sr-seek').onpointerup=()=>{state.scrubbing=false;};
+    const seekBar = $('.sr-seek');
+    const finishScrub = () => {
+      const s = state;
+      if (!s || !s.scrubbing) return;
+      s.scrubbing = false;
+      const shouldResume = !!s.resumeAfterScrub;
+      const resumeRev = s.resumeReverse || 0;
+      s.resumeAfterScrub = false;
+      s.resumeReverse = 0;
+      W.removeEventListener('pointerup', finishScrub, true);
+      W.removeEventListener('pointercancel', finishScrub, true);
+      const targetVal = Number(seekBar.value);
+      if (Number.isFinite(targetVal) && Math.abs(time() - targetVal) > 0.005) {
+        seek(targetVal);
+      }
+      if (shouldResume) {
+        if (resumeRev) { s.reverse = resumeRev; s.lastReverse = performance.now(); }
+        else play(true);
+      }
+      syncFrameUI();
+    };
+    state.finishScrub = finishScrub;
+    seekBar.onpointerdown = e => {
+      const s = state; if (!s) return;
+      const wasReverse = s.reverse || 0;
+      const wasPlaying = isPlayingNow();
+      s.scrubbing = true;
+      s.resumeAfterScrub = wasPlaying;
+      s.resumeReverse = wasReverse;
+      if (wasPlaying) pause();
+      try { seekBar.setPointerCapture(e.pointerId); } catch {}
+      W.addEventListener('pointerup', finishScrub, true);
+      W.addEventListener('pointercancel', finishScrub, true);
+    };
+    seekBar.oninput = e => { seek(+e.target.value); };
+    seekBar.onchange = seekBar.onpointercancel = seekBar.onpointerup = finishScrub;
     $('.sr-rate').onchange=e=>{if(state.video)state.video.playbackRate=+e.target.value;else state.player?.setPlaybackRate?.(+e.target.value);};
     $('.sr-volume').oninput=e=>{const v=state.video;if(v){v.volume=+e.target.value;v.muted=false;}else state.player?.setVolume?.(+e.target.value);};
     $('.sr-stage').ondblclick=()=>{if(state.tool<0)toggle();};
@@ -658,6 +820,10 @@
     try { N.flush?.(s.card); } catch {}
     state=null;epoch++;cancelAnimationFrame(raf);observer?.disconnect();
     W.removeEventListener('keydown',keydown,true);
+    if (s.finishScrub) {
+      W.removeEventListener('pointerup', s.finishScrub, true);
+      W.removeEventListener('pointercancel', s.finishScrub, true);
+    }
     safeCall(s.video?.pause?.bind(s.video));safeCall(s.player?.destroy?.bind(s.player));
     if(!s.player?.destroy)safeCall(s.player?.dispose?.bind(s.player));
     if(s.video){s.video.removeAttribute('src');safeCall(s.video.load.bind(s.video));}
@@ -679,7 +845,7 @@
     const ids=Array.isArray(opts.ids)&&opts.ids.length?opts.ids:[card.id??card];
     const index=Number.isInteger(opts.index)?opts.index:Math.max(0,ids.findIndex(x=>x===card || (x?.id??x)==card.id));
     const fps=clamp(num(card.fps || card.frameRate || safeCall(W.curProject)?.fps,24)||24,1,240);
-    const s=state={card,info,ids,index,fps,stage:opts.stage??stageId(),token:++epoch,notes:[],draft:[],images:new Map(),
+    const s=state={card,info,ids,index,fps,stage:opts.stage??stageId(),token:++epoch,notes:[],draft:[],draftUndo:[],draftRedo:[],frameHistory:new Map(),images:new Map(),
       tool:-1,color:COLORS[0],guide:0,onion:false,in:null,out:null,loop:false,reverse:0,dirty:true,lastFrame:-1,objectURL:opts.objectURL};
     root=D.createElement('div');root.id='dw_screening_room';root.dataset.dwOverlay='1';root.tabIndex=-1;
     root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','拉片审片室');
@@ -763,6 +929,8 @@
   }
   W.DW_REVIEW_STUDIO={__installed:true,open,close,openStudyVideo,resolveVideoInfo,installHooks,
     importVideo,isOpen:()=>!!state,getCard:()=>state?.card || null,
+    undo:()=>{if(!state)return false;run('undo');return true;},
+    redo:()=>{if(!state)return false;run('redo');return true;},
     refresh:()=>{if(state){renderNotes();state.dirty=true;syncFrameUI();}}};
   installHooks();
   if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',installHooks,{once:true});

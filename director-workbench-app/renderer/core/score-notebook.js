@@ -21,7 +21,7 @@ window.DWScoreLibrary=(()=>{
     const c=cardStoreProject(p),locked=!!window.__DW_isStageLocked?.('09',p);
     const key=JSON.stringify([owner(),c.id,c.root,c.name]);
     const reason=locked?'09 配乐已锁定，请解锁后修改。':perm!=='edit'?'09 配乐为只读，可试听已有版本。':'';
-    return {key,title:p.title||c.name,writable:!reason,reason};
+    return {key,title:p.title||c.name,writable:!reason,locked,perm,reason};
   }
   function requireProject(key,write=false){
     const w=workspace();

@@ -20,7 +20,7 @@ contextBridge.exposeInMainWorld('scoreNative',{
   filePath:file=>webUtils.getPathForFile(file),
   workspace:call('workspace'),surface:call('surface'),onPlace:listen('place'),
   onEditorRequest:fn=>ipcRenderer.on('dw:window-request',async(_event,{id,action,args})=>{
-    if(!['load','read','composeScore','cancelScore','toolbar'].includes(action))return;
+    if(!['load','read','composeScore','cancelScore','toolbar','access'].includes(action))return;
     try{ipcRenderer.send('dw:window-answer',{id,value:await fn(action,args[0])})}
     catch(e){ipcRenderer.send('dw:window-answer',{id,error:e.message||String(e)})}
   }),onStop:listen('stop'),

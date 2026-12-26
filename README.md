@@ -7,7 +7,7 @@
 **把导演的思维，写成自己的工具。**  
 *Full-Pipeline AI Film & Animation Workbench — Crafted by an Animation Director*
 
-![Version](https://img.shields.io/badge/Version-V1.36-2ee6c8?style=flat-square)
+![Version](https://img.shields.io/badge/Version-V1.37-2ee6c8?style=flat-square)
 ![Platform](https://img.shields.io/badge/Platform-Windows%20x64%20%28Electron%2033%29-0ea5e9?style=flat-square)
 ![License](https://img.shields.io/badge/License-Non--Commercial%20Open%20Source-f59e0b?style=flat-square)
 [![Bilibili](https://img.shields.io/badge/Bilibili-%E4%BA%8C%E6%AC%A1%E5%85%83bug-fb7299?style=flat-square)](https://space.bilibili.com/256773874)
@@ -87,8 +87,8 @@
     </td>
     <td align="center" width="50%">
       <img src="docs/assets/showcase_09_score.jpg" width="100%" alt="声场配乐台" /><br/>
-      <b>🎵 09 声场配乐台</b><br/>
-      <sub>按镜头编曲排期、7 种电影手法（含 360 秒全片连奏交响）与多轨采样混音</sub>
+      <b>🎵 09 声场配乐台（V7 电影连奏引擎）</b><br/>
+      <sub>纯原声/史诗/现代三风格切换、动态留白包络、对白自动避让与本地参考曲扒风</sub>
     </td>
   </tr>
 </table>
@@ -128,7 +128,7 @@
 | **06 专业审片台 & 配方复用** | 普通播放器没法像动画室那样审片 | **上一帧洋葱皮叠加**、`2.39:1 / 16:9 / 三分线` 安全框、**画面手绘红青帧批注**、A/B 卷帘对比、双 Take 同帧精审、一键复用镜头配方 |
 | **07 成片 · 逐帧拉片审片室** | 审片没法逐帧手绘反馈、多版母版混乱 | **整片母版 / 已通过单镜池 / 拉片学习库**三库分治、**逐帧动画画笔涂鸦 + 前后帧洋葱皮 + 停留帧数控制**、精准帧步进与时间码标记、独立导入本地影片拉片学习与 Markdown 笔记导出（DI 调色管线已就绪） |
 | **08 外部平台直连** | 不同 AI 平台割裂、素材散落各处 | 外部画布与主流网页端 AI 工具内嵌直连、全源生成历史统一归档并一键送回任意卡片 |
-| **09 声场配乐台** | 短片找不到贴合节奏的配乐 | 按镜头编曲排期、内置 7 种电影配乐手法（含最长 **360 秒全片连奏交响**）、真实采样器多轨编排与响度混音 |
+| **09 声场配乐台** | 短片找不到贴合节奏的配乐 | **V7 统一电影连奏引擎**（纯原声电影 / 宣传片史诗 / 现代流行三风格一键无损切换、流淌/半速/加速织体、一键换旋律与重编）、可视化动态留白与单轨音量包络、原声波形对白自动避让、本地 MP3/WAV 参考曲 DSP 扒风，支持最长 **360 秒** 48kHz 立体声导出 |
 | **全局神经流图 & 血缘引擎** | 改一个资产，不知道影响了哪些镜头 | 全局神经流图、跨环节血缘传播（上游一改下游自动标“待重审”）、`Ctrl+K` 模糊命令面板、50 步全局 Undo/Redo |
 | **自由模型路由 & 私有协作** | 被单一模型厂商绑死、多人协同难 | 支持接入任意 OpenAI 兼容协议 / 本地模型 / 主流平台，20 项创作环节各自独立路由，可选 NAS 私有云协作与零知识加密保险库 |
 
@@ -138,7 +138,7 @@
 
 ### 方式一：普通创作者 / 动画人（推荐，双击即用）
 无需安装 Node.js 或任何开发环境：
-1. 前往右侧 **[Releases 页面](https://github.com/Jackiepph/director-workbench/releases)** 下载最新版 **`导演工作台-V1.36-win-x64.zip`**（已内置完整 FFmpeg）；
+1. 前往右侧 **[Releases 页面](https://github.com/Jackiepph/director-workbench/releases)** 下载最新版 **`DirectorWorkbench-V1.37-win-x64.zip`**（已内置完整 FFmpeg）；
 2. 解压到本地任意目录，双击 **`导演工作台.exe`** 即可启动；
 3. 点击顶部 **`工具 → API 设置`**（或左下角状态栏 `API` 入口），填入你自己的任意 OpenAI 兼容大模型 API Key，即可开始创作。
 

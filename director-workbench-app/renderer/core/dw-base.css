@@ -172,8 +172,8 @@ body.expert #titlebar .ttl::after{content:"　· 专家模式";color:#ffd34d}
 .preview-banner{margin:10px 12px 0;padding:8px 12px;border-radius:6px;background:rgba(154,124,255,.12);border:1px solid rgba(154,124,255,.45);display:flex;align-items:center;gap:8px}
 .preview-banner b{color:#c7b8ff}
 .grp{margin:12px 12px 4px}
-.grp-h{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--tx2);margin-bottom:8px}
-.grp-h b{color:var(--tx)}
+.grp-h{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--tx2);margin-bottom:8px}
+.grp-h b{color:var(--tx);font-weight:650}
 .cards{display:flex;flex-wrap:wrap;gap:12px;min-height:60px;padding:6px;border-radius:6px;border:1px dashed transparent}
 .cards.v-strip{flex-wrap:nowrap;overflow-x:auto;padding-bottom:10px}
 .cards.v-list{flex-direction:column;gap:4px}
@@ -353,8 +353,9 @@ body.light .stream{background:#f6f7f9;color:#222}
 .vbump{font-size:10px;color:var(--ok);margin-left:auto}
 .vbump.flash{animation:flash 1.2s}
 .review-wrap{background:#0b0c0e;min-height:100%;padding:4px 0 24px}
-.rvbar{display:flex;flex-wrap:wrap;row-gap:6px;align-items:center;gap:8px;padding:8px 14px;color:#8a8f98;font-size:12px;position:sticky;top:0;background:#0b0c0e;z-index:5}
-.review-wrap .grp{margin:10px 14px 2px}.review-wrap .grp-h{color:#5d626b;font-size:11px;margin-bottom:6px}
+.rvbar{display:flex;flex-wrap:wrap;row-gap:6px;align-items:center;gap:8px;padding:8px 14px;color:#9fb0bf;font-size:12px;position:sticky;top:0;background:#0b0c0e;z-index:5}
+.review-wrap .grp{margin:14px 14px 6px}
+.review-wrap .grp-h{color:#e8f1f8;font-size:13px;font-weight:650;letter-spacing:.02em;margin:4px 0 10px;padding:6px 12px;border-left:3px solid var(--ac,#2ee6c8);background:linear-gradient(90deg,rgba(46,230,200,.10),rgba(255,255,255,.02) 48%,transparent);border-radius:0 6px 6px 0}
 .review-wrap .cards{gap:10px;display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr))}
 .review-wrap .card{width:auto;background:transparent;border:0;border-radius:3px}
 .review-wrap .card .th{aspect-ratio:16/9;height:auto;border-radius:3px}
@@ -1237,7 +1238,9 @@ body.pfw-moving .bw-view{pointer-events:none}
 .tl-wrap .split-h{order:1;flex:0 0 9px;margin:0;touch-action:none;background:transparent;opacity:1}
 .tl-wrap .split-h::after{content:"";inset:3px calc(50% - 23px);border-radius:4px;opacity:1;background:var(--line2)}
 .tl-wrap .split-h:is(:hover,:focus-visible,.active)::after{background:var(--ac)}
-.tl-wrap .tl-scroll{min-height:80px;flex:0 1 var(--tlH,220px)}
+.tl-wrap .tl-tracks-box{order:3;display:flex;align-items:stretch;min-height:80px;flex:0 1 var(--tlH,220px);min-width:0;overflow:hidden}
+.tl-wrap[data-resized] .tl-tracks-box{flex:1 1 80px}
+.tl-wrap .tl-tracks-box > .tl-scroll{order:0;flex:1 1 auto;min-width:0;min-height:0;height:100%}
 .tl-wrap .tl-mon-only{flex:1 1 auto}
 .tl-wrap .tl-mon-only .tl-prev .th, .tl-wrap .tl-mon-only .tl-prev>div:first-child{height:auto}
 /* __DW_T325_SPEED_SEL__ · 时间码右侧的速度下拉 */

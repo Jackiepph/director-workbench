@@ -255,7 +255,7 @@
       const tSec = f / fRate;
       const outSec = endF !== null ? (endF / fRate) : null;
       saved = normalize({
-        id: uid(),
+        id: valid(noteId) ? noteId : uid(),
         schema: 2,
         time: tSec,
         frame: f,
@@ -297,6 +297,7 @@
     if (idx < 0) return false;
     const target = normalize(notes[idx], fRate);
     if (!target.strokes.length) return false;
+    const removedStroke = target.strokes[target.strokes.length - 1];
     const nextStrokes = target.strokes.slice(0, -1);
     if (!nextStrokes.length && !target.text.trim() && !target.drawOver) {
       notes.splice(idx, 1);
@@ -306,7 +307,15 @@
       notes[idx] = updated;
       scheduleCommit(card, notes, 'update', updated);
     }
-    return true;
+    return {
+      ok: true,
+      noteId: target.id,
+      frame: target.frame,
+      outFrame: target.outFrame ?? null,
+      category: target.category,
+      versionId: target.versionId ?? null,
+      stroke: structuredClone(removedStroke)
+    };
   }
 
   function clearFrameStrokes(card, curFrame, fps = 24, versionId = null, noteId = null) {
@@ -314,7 +323,7 @@
     const fRate = rate(fps);
     const f = Math.max(0, Math.trunc(num(curFrame, 0)));
     const notes = source(card).slice();
-    let changed = false;
+    const removed = [];
     for (let i = notes.length - 1; i >= 0; i--) {
       if (!isObj(notes[i])) continue;
       const nn = normalize(notes[i], fRate);
@@ -323,7 +332,15 @@
       const endF = (nn.outFrame !== null && nn.outFrame !== undefined && nn.outFrame > nn.frame) ? nn.outFrame : nn.frame;
       if (!valid(noteId) && !(sameVer && f >= nn.frame && f <= endF)) continue;
       if (!nn.strokes.length && !nn.drawOver) continue;
-      changed = true;
+      removed.push({
+        noteId: nn.id,
+        frame: nn.frame,
+        outFrame: nn.outFrame ?? null,
+        category: nn.category,
+        versionId: nn.versionId ?? null,
+        strokes: structuredClone(nn.strokes),
+        drawOver: nn.drawOver || null
+      });
       if (!nn.text.trim()) {
         notes.splice(i, 1);
       } else {
@@ -332,7 +349,62 @@
         notes[i] = updated;
       }
     }
-    if (changed) scheduleCommit(card, notes, 'clear', null);
+    if (removed.length) {
+      scheduleCommit(card, notes, 'clear', null);
+      return { ok: true, items: removed.reverse() };
+    }
+    return false;
+  }
+
+  function restoreFrameStrokes(card, items, fps = 24) {
+    if (!isObj(card) || !Array.isArray(items) || !items.length) return false;
+    const fRate = rate(fps);
+    const notes = source(card).slice();
+    const now = Date.now();
+    let changed = false;
+    for (const item of items) {
+      if (!isObj(item)) continue;
+      const restoredStrokes = Array.isArray(item.strokes) ? structuredClone(item.strokes) : [];
+      if (!restoredStrokes.length && !item.drawOver) continue;
+      const idx = valid(item.noteId)
+        ? notes.findIndex(n => isObj(n) && normalize(n, fRate).id === item.noteId)
+        : -1;
+      if (idx >= 0) {
+        const old = normalize(notes[idx], fRate);
+        const updated = {
+          ...notes[idx],
+          ...old,
+          strokes: [...old.strokes, ...restoredStrokes],
+          updatedAt: now
+        };
+        if (item.drawOver && !updated.drawOver) updated.drawOver = item.drawOver;
+        notes[idx] = updated;
+      } else {
+        const f = Math.max(0, Math.trunc(num(item.frame, 0)));
+        const endF = (item.outFrame !== null && item.outFrame !== undefined && Math.trunc(num(item.outFrame, -1)) > f)
+          ? Math.trunc(num(item.outFrame)) : null;
+        const created = normalize({
+          id: valid(item.noteId) ? item.noteId : uid(),
+          schema: 2,
+          time: f / fRate,
+          frame: f,
+          outTime: endF !== null ? (endF / fRate) : null,
+          outFrame: endF,
+          fps: fRate,
+          category: item.category || 'acting',
+          status: 'open',
+          text: '',
+          strokes: restoredStrokes,
+          drawOver: item.drawOver || undefined,
+          versionId: item.versionId ?? null,
+          at: now,
+          updatedAt: now
+        }, fRate);
+        notes.push(created);
+      }
+      changed = true;
+    }
+    if (changed) scheduleCommit(card, notes, 'restore', null);
     return changed;
   }
 
@@ -474,7 +546,7 @@
 
   global.DW_REVIEW_NOTES = Object.freeze({
     CATEGORIES, getCategory, normalize, list, activeAt, onionFrames,
-    upsert, remove, toggleStatus, addFrameStroke, undoFrameStroke, clearFrameStrokes, flush,
+    upsert, remove, toggleStatus, addFrameStroke, undoFrameStroke, clearFrameStrokes, restoreFrameStrokes, flush,
     listStudyLibrary, saveStudyItem, removeStudyItem, renderStrokes, renderDrawOverImage, exportMarkdown
   });
 })(window);

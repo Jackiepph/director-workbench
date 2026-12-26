@@ -56,6 +56,23 @@ body[data-score-drag],body[data-score-drag] *{cursor:var(--score-cursor)!importa
   .wrap[data-icons] .rail :is(.railTools,.sectionHead,.credit) button{
     display:grid;place-items:center;width:36px;height:34px;padding:0;margin:0;color:var(--tx2)
   }
+  .wrap[data-icons] #railActions.railActions{
+    width:100%;align-items:center;padding-top:8px;gap:6px;
+  }
+  .wrap[data-icons] #railActions .rail-act-head,
+  .wrap[data-icons] #railActions .sb-label{display:none}
+  .wrap[data-icons] #railActions .rail-act-group,
+  .wrap[data-icons] #railActions .rail-act-pair{
+    display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;
+  }
+  .wrap[data-icons] #railActions .rail-act-files{padding-top:7px;margin-top:2px}
+  .wrap[data-icons] #railActions button[data-icon]{
+    display:grid;place-items:center;width:36px;height:34px;padding:0;gap:0;
+  }
+  .wrap[data-icons] #railActions button#dwApply[data-icon]{
+    width:36px;height:34px;padding:0;
+  }
+  .wrap[data-icons] #railActions button[data-icon] svg{width:17px;height:17px}
   .wrap[data-icons] .rail button:hover{color:var(--ok)}
   .wrap[data-icons] #presets .preset{justify-content:center;padding:3px;min-height:44px;width:44px}
   .wrap[data-icons] .preset .glyph{width:34px;height:34px}

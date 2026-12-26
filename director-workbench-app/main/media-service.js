@@ -474,8 +474,8 @@ function registerMedia({ipcMain,app,dialog,BrowserWindow,windows,wugangDir,proje
     try { await thumbnails.prune(THUMB_DIR()); } catch (_) {}
   }, 8000).unref();
 
-  ipcMain.handle('dw:thumb-manifest', async () => {
-    try { return { ok: true, items: await thumbnails.manifest(THUMB_DIR()) }; }
+  ipcMain.handle('dw:thumb-manifest', async (_e, req) => {
+    try { return { ok: true, items: await thumbnails.manifest(THUMB_DIR(), req) }; }
     catch (err) { return { ok: false, items: [], error: err.message }; }
   });
   ipcMain.handle('dw:thumb-get', async (_e, req) => {

@@ -64,7 +64,7 @@ async function fetchJsonWithTimeout(url, timeoutMs = 4500) {
 
 module.exports = function registerNoticeIpc(services) {
   const { ipcMain } = services;
-  let currentVersion = '1.36.0';
+  let currentVersion = '1.37.0';
   try {
     currentVersion = require(path.join(__dirname, '..', 'package.json')).version || currentVersion;
   } catch (_) {}

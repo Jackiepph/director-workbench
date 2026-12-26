@@ -62,7 +62,123 @@
 .score-nine .sn-header small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:152px}
 .sn-slot{flex:1;min-width:0;min-height:0;position:relative;isolation:isolate;display:grid;place-items:center;overflow:hidden}
 .sn-slot>img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;object-fit:fill}
-.sn-slot>img:not([src]),.sn-slot:not([aria-busy])>small,.sn-slot[data-place=window]>small{display:none}
+.sn-slot>img:not([src]),.sn-slot:not([aria-busy])>.sn-loader,.sn-slot[data-place=window]>.sn-loader{display:none}
+/* ===== Plan A: Cinema Scoring Stage Loading Curtain & Filmstrip Scanner ===== */
+.sn-loader{
+ position:absolute;inset:0;z-index:2;display:grid;place-items:center;padding:24px;overflow:hidden;
+ background:radial-gradient(ellipse 72% 58% at 50% 42%,rgba(46,230,200,.10) 0%,rgba(14,24,34,.22) 48%,var(--bg) 100%)
+}
+.sn-loader-bg{
+ position:absolute;inset:0;pointer-events:none;opacity:.22;
+ background-image:
+  linear-gradient(to right,color-mix(in srgb,var(--ac) 16%,transparent) 1px,transparent 1px),
+  linear-gradient(to bottom,color-mix(in srgb,var(--ac) 12%,transparent) 1px,transparent 1px);
+ background-size:48px 48px;
+ mask-image:radial-gradient(ellipse 68% 60% at 50% 46%,#000 10%,transparent 85%)
+}
+.sn-loader-card{
+ position:relative;z-index:1;width:min(760px,92%);display:flex;flex-direction:column;align-items:center;gap:12px;
+ padding:26px 28px 22px;border-radius:16px;
+ background:color-mix(in srgb,var(--panel) 84%,rgba(8,12,18,.92));
+ border:1px solid color-mix(in srgb,var(--ac) 28%,var(--line2));
+ box-shadow:0 24px 64px rgba(0,0,0,.52),0 0 40px color-mix(in srgb,var(--ac) 9%,transparent);
+ backdrop-filter:blur(12px)
+}
+.sn-loader.is-error .sn-loader-card{border-color:color-mix(in srgb,var(--warn,#f6ac56) 50%,var(--line2))}
+.sn-loader-kicker{
+ display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:99px;
+ font-size:11px;font-weight:600;letter-spacing:.45px;color:var(--ac);
+ background:color-mix(in srgb,var(--ac) 11%,var(--well));border:1px solid color-mix(in srgb,var(--ac) 34%,transparent)
+}
+.sn-pulse-dot{
+ width:7px;height:7px;border-radius:50%;background:var(--ac);
+ box-shadow:0 0 10px var(--ac);animation:snPulse 1.5s ease-in-out infinite
+}
+.sn-loader.is-error .sn-loader-kicker{color:var(--warn,#f6ac56);border-color:color-mix(in srgb,var(--warn,#f6ac56) 45%,transparent)}
+.sn-loader.is-error .sn-pulse-dot{background:var(--warn,#f6ac56);box-shadow:0 0 10px var(--warn,#f6ac56);animation:none}
+.sn-loader-title{
+ margin:2px 0 0;font-size:18px;font-weight:700;letter-spacing:.3px;color:var(--tx);
+ text-align:center;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+.sn-loader-meta{font-size:12px;color:var(--tx2);font-family:var(--mono,ui-monospace,Consolas,monospace);text-align:center}
+.sn-wave-wrap{position:relative;width:100%;height:96px;margin:4px 0 2px;overflow:hidden}
+.sn-load-wave{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sn-pct-overlay{
+ position:absolute;inset:0;display:grid;place-items:center;pointer-events:none
+}
+.sn-pct-num{
+ font:700 32px/1 var(--mono,ui-monospace,Consolas,monospace);letter-spacing:-.5px;
+ color:#f2fcfa;text-shadow:0 0 24px color-mix(in srgb,var(--ac) 58%,transparent),0 2px 10px rgba(0,0,0,.75)
+}
+.sn-loader.is-error .sn-pct-num{color:var(--warn,#f6ac56);font-size:22px}
+.sn-prog-track{
+ position:relative;width:100%;height:5px;border-radius:99px;overflow:hidden;
+ background:color-mix(in srgb,var(--well) 85%,#070b10);border:1px solid color-mix(in srgb,var(--line2) 80%,transparent)
+}
+.sn-prog-fill{
+ height:100%;border-radius:99px;position:relative;
+ background:linear-gradient(90deg,color-mix(in srgb,var(--ac) 75%,#0ea5e9) 0%,var(--ac) 65%,#99f6e4 100%);
+ box-shadow:0 0 14px color-mix(in srgb,var(--ac) 65%,transparent);transition:width .16s linear
+}
+.sn-prog-fill::after{
+ content:"";position:absolute;inset:0;
+ background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.45) 50%,transparent 100%);
+ animation:snSheen 1.8s linear infinite
+}
+.sn-loader-msg{font-size:12.5px;color:var(--tx);min-height:19px;text-align:center}
+.sn-loader.is-error .sn-loader-msg{color:var(--warn,#f6ac56)}
+.sn-steps{
+ display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;width:100%;margin-top:2px
+}
+.sn-step{
+ display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;
+ font-size:11.5px;color:var(--tx3);background:var(--well);border:1px solid var(--line);transition:all .2s ease
+}
+.sn-step b{font:700 10px/1 var(--mono,Consolas,monospace);opacity:.75}
+.sn-step.is-active{
+ color:var(--ac);border-color:color-mix(in srgb,var(--ac) 52%,transparent);
+ background:color-mix(in srgb,var(--ac) 12%,var(--well));box-shadow:0 0 12px color-mix(in srgb,var(--ac) 18%,transparent)
+}
+.sn-step.is-done{color:#9ff7e4;border-color:color-mix(in srgb,var(--ac) 34%,transparent);background:color-mix(in srgb,var(--ac) 7%,var(--well))}
+.sn-step.is-done b::before{content:"✓ ";color:var(--ac)}
+/* 35mm Cinema Shot Filmstrip Scanner */
+.sn-filmstrip{
+ width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(52px,1fr));gap:5px;
+ padding:9px 8px;margin-top:4px;border-radius:10px;position:relative;
+ background:#070a0f;border:1px solid color-mix(in srgb,var(--line2) 85%,transparent);
+ background-image:
+  repeating-linear-gradient(90deg,rgba(255,255,255,.11) 0 5px,transparent 5px 12px),
+  repeating-linear-gradient(90deg,rgba(255,255,255,.11) 0 5px,transparent 5px 12px);
+ background-size:100% 3px,100% 3px;background-position:0 3px,0 calc(100% - 3px);background-repeat:no-repeat
+}
+.sn-film-cell{
+ position:relative;aspect-ratio:16/9;border-radius:5px;overflow:hidden;
+ background:linear-gradient(135deg,#121923,#0b1017);border:1px solid rgba(255,255,255,.08);
+ display:grid;place-items:center;opacity:.42;transition:opacity .25s,border-color .25s,box-shadow .25s,transform .25s
+}
+.sn-film-cell img,.sn-film-cell video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.sn-film-ph{font:600 10px/1 var(--mono,Consolas,monospace);color:var(--tx3)}
+.sn-film-code{
+ position:absolute;left:3px;bottom:2px;padding:1px 4px;border-radius:3px;
+ font:600 9px/1.1 var(--mono,Consolas,monospace);color:#eaf6f4;background:rgba(5,9,14,.78)
+}
+.sn-film-cell.is-done{opacity:.82;border-color:color-mix(in srgb,var(--ac) 32%,transparent)}
+.sn-film-cell.is-active{
+ opacity:1;transform:translateY(-1px);
+ border-color:var(--ac);box-shadow:0 0 14px color-mix(in srgb,var(--ac) 52%,transparent)
+}
+.sn-film-scan{display:none;position:absolute;inset:0;pointer-events:none}
+.sn-film-cell.is-active .sn-film-scan{
+ display:block;
+ background:linear-gradient(90deg,transparent 0%,color-mix(in srgb,var(--ac) 42%,transparent) 50%,transparent 100%);
+ animation:snScan 1.15s ease-in-out infinite
+}
+.sn-loader-actions{display:flex;align-items:center;gap:10px;margin-top:4px}
+.sn-back-btn{color:var(--tx2);background:transparent;border-color:var(--line)}
+.sn-back-btn:hover{color:var(--tx);border-color:var(--line2)}
+@keyframes snPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.35);opacity:.45}}
+@keyframes snSheen{0%{transform:translateX(-100%)}100%{transform:translateX(120%)}}
+@keyframes snScan{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
 .sn-slot>[data-score-return]{display:grid;gap:18px;justify-items:center}
 .sn-slot>[data-score-return] b{font-size:14px}
 .sn-status{flex:none;line-height:1.5;max-height:4.5em;overflow:auto;border-bottom:1px solid var(--line);padding:4px 12px;background:var(--sel);color:var(--ac);font-size:12px}

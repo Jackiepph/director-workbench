@@ -55,12 +55,18 @@ function registerProjectScores({services,handle,context,authorize,serial,store,o
     }
     if(c.scope!==req.scope||c.stamp!==req.stamp)throw Error('请从原时间轴重新读取该选区。');
     const pieces=cutRange(c,req.start,req.end);
-    const result=await player().preview(pieces,time(req.end-req.start),!!req.forceProxy,()=>{});
+    const result=await player().preview(pieces,time(req.end-req.start),!!req.forceProxy,(msg,detail)=>{
+      if(windows.main&&!windows.main.isDestroyed()){
+        windows.main.webContents.send('dw:score-progress',{
+          project:req.project,scope:req.scope,text:String(msg||''),...(detail||{})
+        });
+      }
+    });
     await verify(req.project);
     return result;
   }
   async function commit(req){
-    await verify(req.project,true);
+    await verify(req.project,!req.fromTimeline);
     const {scope,stamp,start,end,song,previous}=req;
     if(!stamp||!scope)throw Error('缺少配乐来源。');
     const ref={scope,stamp};
@@ -70,7 +76,7 @@ function registerProjectScores({services,handle,context,authorize,serial,store,o
     const op={kind:'write',name:req.name,song,manualSong:null,wave:req.wave,at:time(start),
       id:previous?.id,file:previous?.file,previous:previous?.at};
     const result=await store.change(c,op,async()=>{
-      await verify(req.project,true);await authorize(ref,true);
+      await verify(req.project,!req.fromTimeline);await authorize(ref,true);
     });
     let attached=false;
     try{attached=await requestWindow(windows.main,'scoreUpdated',result)}catch{/* Already committed. Keep its identity even if the window was closed. */}
@@ -81,7 +87,7 @@ function registerProjectScores({services,handle,context,authorize,serial,store,o
     switch(req.kind){
       case 'capture':return capture(req);
       case 'place':{
-        await verify(req.project,true);
+        await verify(req.project,!req.fromTimeline);
         const c=await context();
         const start=time(req.at),end=time(req.at+req.duration);
         if(c.stage!==req.stage||!c.writable)throw Error(c.reason||'当前环节已切换，未写回。');

@@ -9,7 +9,7 @@
  'use strict';
  const api=window.scoreNative, baseDraft=draftKey, timelineDraft=baseDraft+'.workbench';
  let recoverable=null;
- let link=null,info=null,placing=false,range='all',busy=false,opening=0,adopting=false;
+ let link=null,info=null,placing=false,range='all',busy=false,opening=0,adopting=false,workspaceAccess=null;
  const pick=()=>$('dwVersions').value;
  const inputTimes=()=>[+$('dwIn').value,+$('dwOut').value];
  const tell=(text,error=false)=>{ $('dwState').textContent=text; $('dwState').dataset.error=String(error); };
@@ -22,17 +22,21 @@
  const title=(a,b)=>timeText(a)+' – '+timeText(b);
  function update(){
   if(busy) return;
-  $('dwRead').disabled=$('dwApply').disabled=false;
+  $('dwRead').disabled=false;
   const nine=!!(place.stage||link?.projectOnly||shared);
-  $('dwNine').disabled=$('dwApply').disabled=!!(link?.projectOnly&&link.reason);
+  const accessReason=(link?.projectOnly&&link.reason)||(place.stage&&workspaceAccess&&!workspaceAccess.writable?workspaceAccess.reason:'');
+  $('dwNine').disabled=!!accessReason;
+  $('dwApply').disabled=!!accessReason||!!link?.changed;
   $('dwApply').hidden=false;
-  if(link?.changed)$('dwApply').disabled=true;
-  $('dwApply').querySelector('.sb-label').textContent=nine?'采用并写回':!link?'放入音乐轨':link.written?'更新音乐轨':'写回音乐轨';
+  const applyText=nine?'采用并写回':!link?'放入音乐轨':link.written?'更新音乐轨':'写回音乐轨';
+  const applyLabel=$('dwApply').querySelector('.sb-label');
+  if(applyLabel)applyLabel.textContent=applyText;else $('dwApply').textContent=applyText;
+  $('dwApply').title=applyText;$('dwApply').setAttribute('aria-label',applyText);
   $('dwName').textContent=link?link.title.replace(/ · 09 配乐(?= |$)/,' · '+scoreText('09 配乐'))+'　'+title(placement(),roundTime(placement()+song.d)):'独立创作';
-  if(!link&&place.stage){tell('点「保存至 09」将独立配乐加入当前项目。');return}
+  if(!link&&place.stage){tell(accessReason||'点「保存至 09」将独立配乐加入当前项目。',!!accessReason);return}
   if(!link){tell('可从 05 故事板、06 镜头卡或 07 成片读取时间轴');return;}
   if(!bounds()){tell('这段配乐已超出原范围，请调整片段或重新读取时间轴。',true);return;}
-  if(link.projectOnly){tell(link.reason||(link.changed?'剪辑已变，请重新选取时间轴。':link.fixed?link.shots.length+' 个镜头 · '+link.lines.length+' 处对白':'编辑后点「保存至 09」保留新版本。'),!!link.reason||link.changed);return}
+  if(link.projectOnly){tell(accessReason||(link.changed?'剪辑已变，请重新选取时间轴。':link.fixed?link.shots.length+' 个镜头 · '+link.lines.length+' 处对白':'编辑后点「保存至 09」保留新版本。'),!!accessReason||link.changed);return}
   const ref=link.preview;
   const status=ref?.missing?(ref.path?' · '+ref.missing+' 个镜头缺素材，用空画面保留时长':' · 未找到本地画面，按文字和镜头时长编曲'):
     ref?.proxy?' · 临时预览保留至关窗':'';
@@ -43,7 +47,7 @@
   if(adopting)return;
   if(filmOnly&&link?.projectOnly&&!link.fixed)return;
   if(currentBinding())api.surface({kind:'free'}).catch(()=>{});
-  shared=null;scriptOrigin=null;
+  shared=null;scriptOrigin=null;workspaceAccess=null;
   if(!link)return;
   writeDraft();
   link=null; draftKey=baseDraft;
@@ -262,6 +266,7 @@
    if(!data.projectOnly&&b)await api.surface({kind:'free'});
    shared=null;scriptOrigin=data.fromScript?data.project:null;
    link={...data,written:!!data.edit,stamp:opts.stamp};
+   workspaceAccess=data.projectOnly?{locked:/锁定/.test(data.reason||''),writable:!data.reason,reason:data.reason||''}:null;
    draftKey=data.projectOnly?baseDraft+'.nine':timelineDraft;
    resetTaskCopy();showFilm();refresh();alignFilm(cursor,true);
    $('studioFrames').checked=false;window.DW_SCORE_API?.sync();
@@ -496,7 +501,21 @@
  api.onEditorRequest(async(action,data)=>{
    if(action==='toolbar'){
      if(place.mode!=='dock'||place.token!==data.token)return false;
+     if(data.bar?.access){
+       workspaceAccess=data.bar.access;
+       if(link&&link.projectOnly)link.reason=workspaceAccess.writable?'':(workspaceAccess.reason||'09 配乐已锁定，请解锁后修改。');
+       update();
+     }
      return DWScoreToolbar.sync(data.bar);
+   }
+   if(action==='access'){
+     const sameProject=(link?.project&&link.project===data.project)||(shared?.project&&shared.project===data.project)||(place.stage&&place.token&&data.token===place.token);
+     if(!sameProject)return false;
+     workspaceAccess={locked:!!data.locked,writable:!!data.writable,reason:data.reason||''};
+     if(link&&link.projectOnly)link.reason=workspaceAccess.writable?'':(workspaceAccess.reason||'09 配乐已锁定，请解锁后修改。');
+     update();
+     DWScoreToolbar.access?.(data);
+     return true;
    }
    if(action==='cancelScore'){window.DW_SCORE_API.cancel(data.agentId);return true}
    if(working()||document.querySelector('dialog[open]'))throw Error('请先完成当前操作并关闭配乐台面板。');

@@ -17,6 +17,7 @@ window.DWScoreNine=(()=>{
   const onPage=()=>S.screen==='main'&&S.stage==='09'&&S.view==='stage';
   let host=null,book=null,current=null,profile=null,captured=null,request=null,previewing=null,receiveId='',loading=0,writing=false;
   let mountToken='',persistTick=0,issue='';
+  let loaderState={raf:0,pct:0,targetPct:8,step:0,phase:'init',text:'',shots:[],activeShot:0,error:'',stageBack:'06'};
   const slot=DWScoreSlot;
   let adviceFor=null,routeTick=0,switching=false,keepOnce=false,lockBefore='';
   let savingCandidate=false;
@@ -26,11 +27,21 @@ window.DWScoreNine=(()=>{
   const chosen=(t=current)=>t&&book&&shown(t)&&onPage()&&host?.isConnected&&current===t;
   const safe=txt=>esc(String(txt??''));
   const field=(k,txt,extra='')=>'<button type="button" class="btn '+extra+'" data-nine="'+k+'">'+safe(tr(txt))+'</button>';
-  const status=(txt='',err=false)=>{
+  const status=(txt='',err=false,silent=false)=>{
     const el=ref('status');
-    if(el){el.textContent=tr(txt);el.classList.toggle('sn-warn',!!err);el.hidden=!txt}
-    else if(err)toast(tr(txt),'w')
+    if(el){el.textContent=tr(txt);el.classList.toggle('sn-warn',!!err);el.dataset.silent=silent?'1':'0';el.hidden=!txt}
+    else if(err&&!silent)toast(tr(txt),'w')
   };
+  function taskStatus(t,w){
+    if(!w.writable)return {text:w.reason,warn:true,silent:true};
+    if(t?.changed)return {text:'剪辑已变，请重新选取时间轴。',warn:true,silent:true};
+    if(t?.trackChanged)return {text:'时间轴原音乐块有变动（09 配乐版本仍保留），写回时将重新确认位置。',warn:true,silent:true};
+    return {text:'',warn:false,silent:false};
+  }
+  function applyTaskStatus(t=current,w=lib.workspace()){
+    const st=taskStatus(t,w);
+    status(st.text,st.warn,st.silent);
+  }
   function report(e){status(e?.message||String(e),true)}
   async function call(req){
     const r=await dwDesktop.projectScore(req);
@@ -73,8 +84,205 @@ window.DWScoreNine=(()=>{
     if(lib.access(curProject(),c.stage)==='none')return {error:'当前账号没有该环节的访问权限。'};
     return c
   }
+  function resolveShotThumbs(t){
+    const src=t?.source;
+    const rawShots=Array.isArray(src?.shots)&&src.shots.length?src.shots:[];
+    if(!rawShots.length)return [];
+    const P=typeof curProject==='function'?curProject():null;
+    const cards=(P&&src?.stage&&typeof stageCards==='function')?stageCards(P,src.stage):[];
+    const byLabel=new Map();
+    for(const c of cards){
+      if(!c)continue;
+      const key=String(c.title||'').trim();
+      if(key&&!byLabel.has(key))byLabel.set(key,c);
+    }
+    const maxItems=12;
+    const stride=rawShots.length>maxItems?rawShots.length/maxItems:1;
+    const picked=[];
+    for(let k=0;k<Math.min(maxItems,rawShots.length);k++){
+      const idx=Math.min(rawShots.length-1,Math.floor(k*stride));
+      const s=rawShots[idx];
+      const lbl=String(s.label||('S'+String(idx+1).padStart(2,'0'))).trim();
+      const shortCode=(lbl.match(/^[A-Za-z]{1,4}\d{1,3}/)?.[0]||lbl.split(/\s+/)[0]||('S'+String(idx+1).padStart(2,'0'))).slice(0,10);
+      let imgSrc='', vidSrc='';
+      const card=byLabel.get(lbl)||cards[idx]||null;
+      if(card){
+        const cand=card.thumb||card.mediaUrl||card.versions?.at(-1)?.media?.url||'';
+        if(cand&&/\.(png|jpe?g|webp|gif)(?:\?|$)|^data:image\//i.test(cand))imgSrc=cand;
+        else if(cand&&/\.(mp4|webm|mov|m4v)(?:\?|$)/i.test(cand))vidSrc=cand;
+      }
+      if(!imgSrc&&s.path&&window.dwDesktop?.pathToFileUrl){
+        try{
+          if(/\.(png|jpe?g|webp|gif)$/i.test(s.path))imgSrc=window.dwDesktop.pathToFileUrl(s.path);
+          else if(!vidSrc&&/\.(mp4|webm|mov|m4v)$/i.test(s.path))vidSrc=window.dwDesktop.pathToFileUrl(s.path);
+        }catch{}
+      }
+      picked.push({idx,code:shortCode,label:lbl,img:imgSrc,vid:vidSrc});
+    }
+    return picked;
+  }
+  function stopLoaderAnim(){
+    if(loaderState.raf){cancelAnimationFrame(loaderState.raf);loaderState.raf=0}
+  }
+  function startLoaderWave(){
+    stopLoaderAnim();
+    const tickWave=(now)=>{
+      const box=ref('slot');
+      if(!box||!box.isConnected||!box.hasAttribute('aria-busy')||box.dataset.place==='window'){
+        loaderState.raf=0;return;
+      }
+      // Smoothly approach targetPct so UI glides like 60fps butter
+      loaderState.pct+=(loaderState.targetPct-loaderState.pct)*0.16;
+      if(Math.abs(loaderState.targetPct-loaderState.pct)<0.25)loaderState.pct=loaderState.targetPct;
+      const pctInt=Math.min(100,Math.max(0,Math.round(loaderState.pct)));
+      const numEl=box.querySelector('[data-ld-pct]');
+      const fillEl=box.querySelector('[data-ld-fill]');
+      if(numEl)numEl.textContent=pctInt+'%';
+      if(fillEl)fillEl.style.width=loaderState.pct.toFixed(1)+'%';
+
+      const cv=box.querySelector('.sn-load-wave');
+      if(cv){
+        const dpr=Math.min(window.devicePixelRatio||1,2);
+        const rect=cv.getBoundingClientRect();
+        const W=Math.max(240,Math.round(rect.width)),H=Math.max(64,Math.round(rect.height));
+        if(cv.width!==W*dpr||cv.height!==H*dpr){cv.width=W*dpr;cv.height=H*dpr}
+        const g=cv.getContext('2d');
+        if(g){
+          g.save();g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+          const tSec=now*0.0018;
+          const energy=loaderState.error?0.25:(0.58+0.42*(loaderState.pct/100));
+          const layers=[
+            {col:'rgba(46,230,200,0.90)',lw:2.2,freq:3.2,spd:1.00,amp:0.34,ph:0.0},
+            {col:'rgba(56,189,248,0.52)',lw:1.5,freq:4.5,spd:-0.78,amp:0.26,ph:1.3},
+            {col:'rgba(94,234,212,0.28)',lw:1.2,freq:2.1,spd:0.55,amp:0.40,ph:2.6}
+          ];
+          const mid=H*0.5;
+          for(const L of layers){
+            g.beginPath();g.strokeStyle=loaderState.error?'rgba(246,172,86,0.55)':L.col;g.lineWidth=L.lw;
+            for(let x=0;x<=W;x+=3){
+              const u=x/W;
+              const winEnv=Math.pow(Math.sin(Math.PI*u),1.45);
+              const y=mid+Math.sin(u*Math.PI*2*L.freq+tSec*L.spd+L.ph)*Math.cos(u*Math.PI*1.5-tSec*0.45)*H*L.amp*energy*winEnv;
+              if(x===0)g.moveTo(x,y);else g.lineTo(x,y);
+            }
+            g.stroke();
+          }
+          g.restore();
+        }
+      }
+      loaderState.raf=requestAnimationFrame(tickWave);
+    };
+    loaderState.raf=requestAnimationFrame(tickWave);
+  }
+  function renderLoaderMeta(t){
+    const box=ref('slot');
+    if(!box)return;
+    const ld=box.querySelector('[data-score-el="loader"]');
+    if(!ld)return;
+    const P=typeof curProject==='function'?curProject():null;
+    const projName=P?.name||tr('当前项目');
+    const src=t?.source;
+    const shotCount=src?.shots?.length||0;
+    const stageTxt=src?.stage?label(src.stage):tr('独立创作');
+    const durTxt=t?.duration?player.time(t.duration):'';
+    const titleEl=ld.querySelector('[data-ld-title]');
+    const metaEl=ld.querySelector('[data-ld-meta]');
+    if(titleEl)titleEl.textContent=t?.name||tr('准备声场配乐工程');
+    if(metaEl){
+      const parts=[projName,stageTxt];
+      if(shotCount)parts.push(shotCount+' '+tr('颗镜头'));
+      if(durTxt)parts.push(durTxt);
+      metaEl.textContent=parts.join('  ·  ');
+    }
+    loaderState.stageBack=(src?.stage&&/^0[567]$/.test(src.stage))?src.stage:'06';
+    const backBtn=ld.querySelector('[data-nine="cancelLoad"]');
+    if(backBtn)backBtn.textContent=tr('取消并返回')+' '+nameFor(loaderState.stageBack);
+    const strip=ld.querySelector('[data-ld-strip]');
+    const thumbs=resolveShotThumbs(t);
+    loaderState.shots=thumbs;
+    if(strip){
+      if(thumbs.length){
+        strip.hidden=false;
+        strip.innerHTML=thumbs.map((item,i)=>
+          '<div class="sn-film-cell" data-cell="'+i+'" title="'+safe(item.label)+'">'+
+          (item.img?'<img src="'+safe(item.img)+'" alt="" loading="lazy">'
+            :item.vid?'<video src="'+safe(item.vid)+'#t=0.2" muted playsinline preload="metadata"></video>'
+            :'<span class="sn-film-ph">'+safe(item.code)+'</span>')+
+          '<span class="sn-film-code">'+safe(item.code)+'</span><i class="sn-film-scan"></i></div>'
+        ).join('');
+      }else{
+        strip.hidden=true;strip.innerHTML='';
+      }
+    }
+  }
+  function updateLoader(patch={}){
+    const box=ref('slot');
+    if(!box)return;
+    const ld=box.querySelector('[data-score-el="loader"]');
+    if(!ld)return;
+    if(patch.pct!==undefined){
+      const next=Math.min(100,Math.max(0,Number(patch.pct)||0));
+      loaderState.targetPct=patch.reset?next:Math.max(loaderState.targetPct,next);
+      if(patch.reset)loaderState.pct=next;
+    }
+    if(patch.step!==undefined)loaderState.step=patch.step;
+    if(patch.phase!==undefined)loaderState.phase=patch.phase;
+    if(patch.text!==undefined)loaderState.text=patch.text;
+    if(patch.error!==undefined)loaderState.error=patch.error;
+    ld.classList.toggle('is-error',!!loaderState.error);
+    const msgEl=ld.querySelector('[data-ld-msg]');
+    if(msgEl)msgEl.textContent=loaderState.error||tr(loaderState.text||'正在初始化声场配乐台…');
+    const retryBtn=ld.querySelector('[data-nine="retry"]');
+    if(retryBtn)retryBtn.hidden=!loaderState.error;
+    // Update 4-step pipeline indicator
+    ld.querySelectorAll('[data-ld-step]').forEach(el=>{
+      const s=Number(el.dataset.ldStep);
+      el.classList.toggle('is-done',!loaderState.error&&s<loaderState.step);
+      el.classList.toggle('is-active',!loaderState.error&&s===loaderState.step);
+    });
+    // Sweep laser highlight across the real shot filmstrip!
+    const n=loaderState.shots.length;
+    if(n>0){
+      let activeIdx=0;
+      if(Number.isInteger(patch.shotIndex)&&patch.total>0){
+        activeIdx=Math.min(n-1,Math.max(0,Math.floor((patch.shotIndex/patch.total)*n)));
+      }else{
+        activeIdx=Math.min(n-1,Math.max(0,Math.floor((loaderState.targetPct/100)*n)));
+      }
+      loaderState.activeShot=activeIdx;
+      ld.querySelectorAll('.sn-film-cell').forEach((cell,i)=>{
+        cell.classList.toggle('is-done',loaderState.targetPct>=95||i<activeIdx);
+        cell.classList.toggle('is-active',loaderState.targetPct<95&&i===activeIdx);
+      });
+    }
+    if(!loaderState.raf&&box.hasAttribute('aria-busy'))startLoaderWave();
+  }
+  function buildLoaderHtml(){
+    return '<div class="sn-loader" data-score-el="loader">'+
+      '<div class="sn-loader-bg"></div>'+
+      '<div class="sn-loader-card">'+
+        '<div class="sn-loader-kicker"><i class="sn-pulse-dot"></i><span>09 '+safe(tr('声场配乐台'))+' · '+safe(tr('正在构建配乐工程'))+'</span></div>'+
+        '<h3 class="sn-loader-title" data-ld-title>'+safe(tr('正在读取配乐任务…'))+'</h3>'+
+        '<div class="sn-loader-meta" data-ld-meta>'+safe(tr('准备选区与电影连奏引擎'))+'</div>'+
+        '<div class="sn-wave-wrap"><canvas class="sn-load-wave" aria-hidden="true"></canvas>'+
+          '<div class="sn-pct-overlay"><span class="sn-pct-num" data-ld-pct>0%</span></div></div>'+
+        '<div class="sn-prog-track"><div class="sn-prog-fill" data-ld-fill style="width:6%"></div></div>'+
+        '<div class="sn-loader-msg" data-ld-msg>'+safe(tr('正在读取配乐任务…'))+'</div>'+
+        '<div class="sn-steps">'+
+          '<span class="sn-step is-active" data-ld-step="0"><b>01</b>'+safe(tr('读取选区镜头'))+'</span>'+
+          '<span class="sn-step" data-ld-step="1"><b>02</b>'+safe(tr('合成参考画面'))+'</span>'+
+          '<span class="sn-step" data-ld-step="2"><b>03</b>'+safe(tr('唤醒电影连奏'))+'</span>'+
+          '<span class="sn-step" data-ld-step="3"><b>04</b>'+safe(tr('进入声场台'))+'</span>'+
+        '</div>'+
+        '<div class="sn-filmstrip" data-ld-strip hidden></div>'+
+        '<div class="sn-loader-actions">'+
+          '<button type="button" class="btn sm pr" data-nine="retry" hidden>'+safe(tr('重新加载'))+'</button>'+
+          '<button type="button" class="btn sm sn-back-btn" data-nine="cancelLoad">'+safe(tr('取消并返回'))+'</button>'+
+        '</div>'+
+      '</div></div>';
+  }
   function detach(leave=true){
-    ++loading;flush();request?.abort();request=null;
+    ++loading;stopLoaderAnim();flush();request?.abort();request=null;
     if(previewing)call({kind:'stopPreview'}).catch(()=>{});
     previewing=null;host=null;mountToken='';current=null;issue='';
     if(leave)slot.leave();
@@ -86,19 +294,20 @@ window.DWScoreNine=(()=>{
     if(!el){if(host||slot.token)detach();return}
     const w=lib.workspace(),p=curProject();
     const rights=['02','03','04','05','06','07'].map(k=>lib.access(p,k)).join('.');
-    const guard=JSON.stringify([w.key,w.reason,w.error,rights]);
+    const guard=JSON.stringify([w.key,w.error,rights]);
     const key=guard+'@'+(window.DW_I18N?.getLang()||'zh');
-    if(el===host&&key===mountToken&&!captured?.pending&&!receiveId){slot.schedule();return}
+    if(el===host&&key===mountToken&&!captured?.pending&&!receiveId){syncLockState();slot.schedule();return}
     const changed=lockBefore&&lockBefore!==guard;
     lockBefore=guard;
     detach(!w.key);host=el;mountToken=key;const turn=++loading;
     if(!w.key){book=null;host.textContent=tr(w.error);return}
     if(captured&&captured.key!==w.key)captured=null;
     host.innerHTML='<div class="sn-header" data-score-el="tools"></div><div data-score-el="status" class="sn-status" role="status" hidden></div>'+
-      '<div class="sn-slot" data-score-el="slot" aria-busy="true"><img alt=""><small>'+safe(tr('正在读取配乐任务…'))+'</small>'+
+      '<div class="sn-slot" data-score-el="slot" aria-busy="true"><img alt="">'+buildLoaderHtml()+
       '<div data-score-return hidden><b>'+safe(tr('配乐台已在独立窗口打开'))+'</b><div class="sn-row">'+
       field('dock','收回到 09','pr')+field('window','定位窗口')+'</div></div></div>';
     host.onclick=click;
+    updateLoader({pct:6,step:0,text:'正在读取配乐任务与选区…',error:'',reset:true});
     try{
       const b=await lib.load(w.key);
       if(turn!==loading||!el.isConnected)return;
@@ -107,6 +316,7 @@ window.DWScoreNine=(()=>{
       const explicit=!!(captured?.pending&&captured.explicit);
       if(captured?.pending&&!changeTo){
         captured.pending=false;
+        updateLoader({pct:12,step:0,text:'正在解析所选镜头时间轴…'});
         try{
           const row=await call({kind:'capture',project:w.key});
           if(turn!==loading||!el.isConnected)return;
@@ -121,19 +331,23 @@ window.DWScoreNine=(()=>{
       if(!book.tasks.includes(current)&&w.writable)book.tasks.unshift(current);
       book.active=current.id;
       renderTask();
+      renderLoaderMeta(current);
+      updateLoader({pct:18,step:0,text:'正在连接声场配乐台…'});
       const t=current,keep=keepOnce;keepOnce=false;
       const mounted=await slot.mount(ref('slot'),w,t,version(t),{take:explicit||keep,replace:!!(changed||explicit||t.changed||changeTo&&!keep)});
       if(!mounted||turn!==loading||!chosen(t))return;
       if(mounted.independent&&!changeTo){
-        independent();slot.show();return
+        stopLoaderAnim();independent();slot.show();return
       }
       if(!mounted.preserve&&(!keep||mounted.other))await loadDesk(t);
       if(turn!==loading||!chosen(t))return;
+      updateLoader({pct:100,step:3,text:'配乐台已就绪，正在进入…'});
+      stopLoaderAnim();
       slot.show();
       if(issue)status(issue,true)
     }catch(e){
       if(turn!==loading||!host)return;
-      const box=ref('slot');if(box)box.querySelector('small').innerHTML=safe(tr(e.message))+' '+field('retry','重试');
+      updateLoader({error:e.message||'配乐台加载失败，请重试。'});
       report(e)
     }
   }
@@ -152,16 +366,20 @@ window.DWScoreNine=(()=>{
       await loadPreview(t,restore);
       if(tag!==slot.token||!chosen(t))return
     }
+    updateLoader({pct:94,step:2,text:'正在唤醒电影连奏音源与轨道…'});
     await slot.send('load',{id:t.id,base:version(t)?.id||''});
+    updateLoader({pct:99,step:3,text:'声场配乐台就绪'});
   }
   async function loadPreview(t,restore){
-    const s=t.source,key=book.key,track=previewing={id:t.id};
+    const s=t.source,key=book.key,track=previewing={id:t.id,scope:s.scope};
     status('正在准备选区画面…');
+    updateLoader({pct:22,step:1,text:'正在读取所选镜头素材…'});
     try{
       const data=await call({kind:'preview',project:key,scope:s.scope,stamp:s.stamp,start:s.start,end:s.end,
         previewStage:restore?s.stage:undefined});
       if(track!==previewing||book?.key!==key)return;
       const live=lib.previews.get(t.id)||{};live.preview=data;lib.previews.set(t.id,live);
+      updateLoader({pct:93,step:2,text:'参考画面已就绪，正在载入配乐台…'});
       if(chosen(t))status(data.missing?'部分素材缺失，已保留时长。':'')
     }catch(e){if(chosen(t)&&track===previewing){issue=e.message;status(issue,true)}}
     finally{if(track===previewing)previewing=null}
@@ -183,26 +401,51 @@ window.DWScoreNine=(()=>{
       safe((a.source?a.source.stage+' · ':'')+a.name+' · '+a.duration+' s'+(a.changed?' · '+tr('剪辑已变'):''))+'</option>').join('');
     const revisions=t.versions.map((x,i)=>'<option value="'+i+'" '+(i===t.index?'selected':'')+'>'+
       safe(code(i)+' · '+tr(x.origin)+(x.id===t.adopted?' ✓':''))+'</option>').join('');
-    ref('tools').innerHTML='<b>09 '+safe(tr('配乐'))+'</b><select data-score-el="tasks" data-no-i18n aria-label="'+tr('项目配乐')+'">'+
+    const locked=!!w.locked;
+    ref('tools').innerHTML='<b>09 '+safe(tr('配乐'))+'</b>'+
+      '<button type="button" class="btn sm v31-lock-btn'+(locked?' on':'')+'" data-act="toggleStageLock" data-a="09" data-locked="'+locked+'">'+safe(tr(locked?'已锁定':'锁定环节'))+'</button>'+
+      '<select data-score-el="tasks" data-no-i18n aria-label="'+tr('项目配乐')+'">'+
       (options||'<option>'+tr('暂无任务')+'</option>')+'</select>'+
       field('list','任务总览','sm')+field('new','＋ 新配乐','sm')+
       '<select data-score-el="versions" data-no-i18n aria-label="'+tr('版本')+'" '+(v?'':'disabled')+'>'+
       (revisions||'<option>'+tr('草稿')+'</option>')+'</select>'+field('more','版本操作','sm')+
       field('suggestion','按建议新建版本','sm sn-ac')+field('cancel','取消生成','sm')+
       '<span class="sn-flex"></span><small data-score-el="saved">'+safe(tr(w.writable?t.draft?'草稿已存于本机':'本机草稿':w.reason))+'</small>'+
-      '<button type="button" class="btn sm" data-act="toggleStageLock" data-a="09">'+tr(window.__DW_isStageLocked?.('09',curProject())?'解锁环节':'锁定环节')+'</button>'+
       field('window','独立窗口','sm sn-open');
     const tools=ref('tools');
     tools.dataset.task=t.id;tools.dataset.base=v?.id||'';
     const lock=tools.querySelector('[data-act=toggleStageLock]');
-    lock.dataset.locked=String(!!window.__DW_isStageLocked?.('09',curProject()));
+    lock.dataset.locked=String(locked);
     DWScoreToolbar.decorate(tools);
     ref('tasks').onchange=e=>selectTask(e.target.value).catch(onError);
     ref('versions').onchange=e=>selectTask(t.id,Number(e.target.value)).catch(onError);
     agentScopeChanged();showModel();refreshModel();
-    if(t.changed)status('剪辑已变，请重新选取时间轴。',true);
-    else if(t.trackChanged)status('原音乐块已移动或删除，写回前请重新检查。',true);
-    else if(!w.writable)status(w.reason,true);
+    applyTaskStatus(t,w);
+  }
+  function syncLockState(explicitLocked){
+    const w=lib.workspace();
+    syncCount();
+    if(chosen()&&ref('tools')){
+      const t=current,locked=!!w.locked;
+      const lock=ref('tools').querySelector('[data-act=toggleStageLock]');
+      if(lock){
+        lock.classList.toggle('on',locked);
+        lock.dataset.locked=String(locked);
+        const span=lock.querySelector('.sb-label')||lock.querySelector('span');
+        if(span)span.textContent=tr(locked?'已锁定':'锁定环节');
+        else lock.textContent=tr(locked?'已锁定':'锁定环节');
+        lock.title=tr(locked?'已锁定：上游写入不会覆盖本环节':'未锁定：上游拆分 / 更新可写入本环节');
+        DWScoreToolbar.decorate(ref('tools'));
+      }
+      const saved=ref('saved');
+      if(saved)saved.textContent=tr(w.writable?t.draft?'草稿已存于本机':'本机草稿':w.reason);
+      showModel();
+      applyTaskStatus(t,w);
+      slot.sendBar(true);
+    }
+    if(w.key){
+      slot.sendAccess({project:w.key,locked:!!w.locked,writable:!!w.writable,reason:w.reason||'',announce:explicitLocked!==undefined});
+    }
   }
   function more(t){
     const v=version(t),w=lib.workspace();
@@ -614,7 +857,7 @@ window.DWScoreNine=(()=>{
     }else{
       const button=k==='lock'?ref('tools').querySelector('[data-act=toggleStageLock]'):act(k);
       if(!button||button.disabled||button.hidden||!ref('tools').contains(button))return stale();
-      if(k==='lock')button.click();
+      if(k==='lock')ACT.toggleStageLock('09');
       else await run(k,current)
     }
     return {ok:true}
@@ -767,6 +1010,12 @@ window.DWScoreNine=(()=>{
         break
       }
       case 'retry':mountToken='';await sync();break;
+      case 'cancelLoad':{
+        const back=loaderState.stageBack||'06';
+        detach(true);
+        if(typeof ACT?.stage==='function')ACT.stage(back);
+        break
+      }
       case 'window':case 'dock':await slot.send(key);break;
       case 'json':textModal('配乐 JSON',JSON.stringify(music.planObject(v.song),null,2),t.name+'-'+code(t.index));break;
       case 'cancel':request?.abort();break;
@@ -782,9 +1031,25 @@ window.DWScoreNine=(()=>{
   }
   async function click(event){
     const button=event.target.closest?.('[data-nine]');
-    if(!button||button.disabled||!host?.contains(button)||!chosen())return;
-    try{await run(button.dataset.nine,current)}catch(e){onError(e)}
+    if(!button||button.disabled||!host?.contains(button))return;
+    const k=button.dataset.nine;
+    if(k!=='retry'&&k!=='cancelLoad'&&!chosen())return;
+    try{await run(k,current)}catch(e){onError(e)}
   }
+  window.dwDesktop?.onScoreProgress?.((data)=>{
+    if(!data||!onPage()||!host?.isConnected)return;
+    if(book?.key&&data.project&&data.project!==book.key)return;
+    const step=data.phase==='done'?2:(data.phase==='encode'?1:0);
+    updateLoader({
+      pct:data.pct,
+      step,
+      phase:data.phase,
+      text:data.text,
+      shotIndex:data.shotIndex,
+      total:data.total
+    });
+    if(data.text)status(data.text);
+  });
   ACT.scoreNineSettings=()=>api.settings().catch(onError);
   ACT.scoreNineAgent=openAgent;
   window.DW_RUNTIME?.on('render:after',()=>{
@@ -794,5 +1059,5 @@ window.DWScoreNine=(()=>{
   window.addEventListener('DOMContentLoaded',()=>sync().catch(onError));
   window.addEventListener('focus',()=>{if(chosen())refreshModel()});
   window.addEventListener('pagehide',()=>{flush();slot.leave()});
-  return {shell,fromTimeline,leavingTimeline,capture,workspace:()=>lib.workspace(),revision,receive,present,live,guide,hubTile,hubDetails,statusBar,stats,progress,portfolio,preload,agentContext,agentScopeChanged,agentHint,ticket,advice,composeForAgent,inspectVersion,refreshModel,profile:()=>profile}
+  return {shell,fromTimeline,leavingTimeline,capture,workspace:()=>lib.workspace(),revision,receive,present,live,guide,hubTile,hubDetails,statusBar,stats,progress,portfolio,preload,agentContext,agentScopeChanged,agentHint,ticket,advice,composeForAgent,inspectVersion,refreshModel,syncLockState,profile:()=>profile}
 })();

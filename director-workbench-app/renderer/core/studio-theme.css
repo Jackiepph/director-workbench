@@ -395,3 +395,41 @@ table.t tr.on td, .sl-table-scroll .v31-table tbody tr.v33-row-sel td {
     border-bottom: 1px solid var(--line);
   }
 }
+
+/* 桌面端原生交互规范：全局按钮、导航、标签、提示与界面壳体默认不可误选中；
+   仅输入框、代码/日志/提示词/剧本正文与明确需复制的文档区域允许划词选中。 */
+html, body {
+  user-select: none;
+  -webkit-user-select: none;
+}
+button, select, label, summary, [role="button"], [role="tab"] {
+  user-select: none;
+  -webkit-user-select: none;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="color"]),
+textarea,
+[contenteditable="true"],
+[contenteditable=""],
+pre,
+code,
+#scr_ed,
+#up_paste_box,
+.scr-body #fx_view .tx,
+.writing-input,
+.script-notebook article p,
+.stream,
+.fx-pre,
+.tpl-pre,
+.canvas-rich-prompt,
+.card-b,
+.take-diff-row,
+.brief-line,
+.sysnote,
+#original,
+#pathMsg,
+.help p,
+.help li,
+.dw-selectable {
+  user-select: text;
+  -webkit-user-select: text;
+}

@@ -14,16 +14,18 @@
 #studioBar .sc-route select,#aiPanel .sc-style select{flex:1;margin:0;min-width:0;text-overflow:ellipsis;width:auto;font-size:12px;height:30px;padding-block:4px}
 #aiPanel .actions .mini,#aiPanel .sc-route .mini{padding-inline:7px}
 #aiPanel .actions{flex-wrap:wrap;gap:6px}
-#aiPanel #studioWish{margin:3px 0 5px;min-height:47px;height:52px;line-height:1.45;padding:5px 8px}
-#aiPanel #studioFrameOpt:not([hidden]){display:flex;align-items:center;gap:6px;margin:4px 0}
-#studioHint,#studioWarn{line-height:1.5;font-size:12px;color:var(--tx2)}
+#aiPanel #studioApiBox:not([hidden]){display:flex;flex-direction:column;flex:1.25 0 auto}
+#aiPanel #studioApiBox>label:first-child{display:flex;flex-direction:column;flex:1 0 auto;min-height:0}
+#aiPanel #studioWish{flex:1 0 64px;min-height:64px;height:auto;margin:4px 0 5px;line-height:1.5;padding:6px 9px;resize:vertical}
+#aiPanel #studioFrameOpt:not([hidden]){display:flex;align-items:center;gap:6px;margin:4px 0;flex:none}
+#studioHint,#studioWarn{line-height:1.5;font-size:12px;color:var(--tx2);flex:none}
 #studioWarn{color:var(--warn);margin-top:5px}
-#studioApiBox .actions{margin-top:6px}
+#studioApiBox .actions{margin-top:6px;flex:none}
 #studioApiBox .actions .primary{flex:1}
 #studioResult{padding:4px 6px 4px 9px;background:var(--acs);border:1px solid var(--studio-ac-line);border-radius:var(--r);color:var(--ok);font-size:12px;line-height:1.45}
 #aiPanel #aiMsg:not(:empty){padding:7px 9px;background:var(--well);border-radius:5px;overflow-wrap:anywhere}
 #studioResult:not([hidden])+#aiMsg{display:none}
-#aiPanel #planJSON{margin-top:0;min-height:62px;font:12px/1.5 var(--mono)}
+#aiPanel #planJSON{flex:1 0 72px;min-height:72px;height:auto;margin-top:0;font:12px/1.55 var(--mono);resize:vertical}
 #studioPreviewDialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;width:min(730px,93vw);max-height:91vh;overflow:hidden}
 #studioPreviewDialog .body{gap:9px;display:block;min-height:0;overflow:auto;overscroll-behavior:contain;padding:14px 18px}
 #studioDest{font-size:14px;overflow-wrap:anywhere}
@@ -43,7 +45,7 @@
  #aiPanel{padding:7px 9px;gap:6px}
  #aiPanel .sc-mode button{min-height:24px;font-size:12px}
  #studioBar .sc-route select,#aiPanel .sc-style select{height:27px}
- #aiPanel #studioWish{min-height:44px;height:46px}
+ #aiPanel #studioWish{min-height:48px;height:auto}
  #aiPanel #studioApiBox .actions,#aiPanel .sc-tools{gap:5px}
  #studioHint{font-size:11px}
  #studioPreviewDialog .body,#studioPreviewDialog .sc-foot{padding:10px 12px}
@@ -52,7 +54,7 @@
 #expandedNote{color:var(--ok)}
 #studioFix{justify-self:start}
 #aiPanel:has(#studioResult:not([hidden])){gap:5px;padding-block-start:6px}
-#aiPanel:has(#studioResult:not([hidden])) #studioWish{height:44px;min-height:44px;margin-block:2px}
+#aiPanel:has(#studioResult:not([hidden])) #studioWish{min-height:46px;height:auto;margin-block:2px}
 #aiPanel:has(#studioResult:not([hidden])) .sc-mode button{min-height:24px;padding:2px 4px}
 #aiPanel:has(#studioResult:not([hidden])) #studioFrameOpt{margin:2px 0}
 #studioResult{scroll-margin-bottom:6px}

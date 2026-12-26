@@ -31,19 +31,31 @@
         context ||= new AudioContext({latencyHint:'interactive'});
         if(context.state==='suspended')context.resume().catch(()=>{});
         const gain=context.createGain(),source=context.createMediaElementSource(audio);
+        if(audio.muted||window.__DW_GLOBAL_MUTE__)gain.gain.value=0;
         source.connect(gain);gain.connect(context.destination);
         node={source,gain,stamp:null};
       }catch{node=null}
       audioGraph.set(audio,node);
     }
+    const silenced=!!audio.muted||!!window.__DW_GLOBAL_MUTE__;
     if(!node){
-      audio.volume=Math.min(1,env.level(m,d,offset));
+      audio.volume=silenced?0:Math.min(1,env.level(m,d,offset));
       return;
     }
-    // Schedule in the audio clock, not in frame-sized steps. Rebuild only on seek, drift or edit.
     const now=context.currentTime,ref=now-offset,p=node.gain.gain;
-    if(node.stamp!==null&&Math.abs(node.stamp-ref)<.035&&env.same(node.mix,m))return;
-    const smooth=node.stamp!==null ? .012 : 0;
+    if(silenced){
+      audio.volume=0;
+      if(node.stamp!=='muted'){
+        p.cancelScheduledValues(now);
+        p.setValueAtTime(0,now);
+        node.stamp='muted';
+      }
+      return;
+    }
+    if(audio.volume!==1)audio.volume=1;
+    // Schedule in the audio clock, not in frame-sized steps. Rebuild only on seek, drift or edit.
+    if(node.stamp!==null&&node.stamp!=='muted'&&Math.abs(node.stamp-ref)<.035&&env.same(node.mix,m))return;
+    const smooth=node.stamp!==null&&node.stamp!=='muted' ? .012 : 0;
     if(smooth&&p.cancelAndHoldAtTime)p.cancelAndHoldAtTime(now);
     else p.cancelScheduledValues(now);
     const value=env.level(m,d,offset+smooth);

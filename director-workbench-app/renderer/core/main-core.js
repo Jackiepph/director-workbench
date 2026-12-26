@@ -26501,22 +26501,50 @@ try{
     setLocked57(k, next, P);
     const st = (typeof STAGES!=='undefined') ? STAGES.find(s=>s.k===k) : null;
     const name = st ? (st.k+' '+st.n) : k;
-    tst(next ? (name+' 已锁定 · 上游写入不会覆盖') : ((st?st.n:k)+' 已解锁'), next?'w':'ok');
+    const isScoreNineActive = (k==='09' && S.screen==='main' && S.view==='stage' && S.stage==='09' && !!window.DWScoreNine);
+    if(!isScoreNineActive){
+      tst(next ? (name+' 已锁定 · 上游写入不会覆盖') : ((st?st.n:k)+' 已解锁'), next?'w':'ok');
+    }
     let updated = 0;
     try{
       document.querySelectorAll('.v31-lock-btn').forEach(btn=>{
         const ba = btn.getAttribute('data-a');
         if(ba && ba!==k) return;
         btn.classList.toggle('on', next);
+        btn.dataset.locked = String(next);
         btn.title = next ? '已锁定：上游写入不会覆盖本环节' : '未锁定：上游拆分 / 更新可写入本环节';
         const ic = next ? window.__DW_lockIc : window.__DW_unlockIc;
         const svg = btn.querySelector('svg');
         if(svg && typeof ic==='function'){ const t = document.createElement('div'); t.innerHTML = ic(12); if(t.firstElementChild) svg.replaceWith(t.firstElementChild); }
-        const span = btn.querySelector('span'); if(span) span.textContent = next ? '已锁定' : '锁定环节';
+        const span = btn.querySelector('span');
+        if(span) span.textContent = next ? '已锁定' : '锁定环节';
+        else if(!svg) btn.textContent = next ? '已锁定' : '锁定环节';
         updated++;
       });
       document.querySelectorAll('[data-stage="'+k+'"], .stage-pill[data-a="'+k+'"]').forEach(el=>el.classList.toggle('locked', next));
+      document.querySelectorAll('.navi[data-a="'+k+'"] .num').forEach(el=>{
+        if(next){
+          el.classList.add('num-lock');
+          if(typeof window.__DW_lockIc==='function') el.innerHTML = window.__DW_lockIc(12);
+          el.title = k+' 已锁定';
+        } else {
+          el.classList.remove('num-lock');
+          el.textContent = k;
+          el.removeAttribute('title');
+        }
+      });
+      document.querySelectorAll('.rb[data-a="'+k+'"]').forEach(el=>{
+        if(next && typeof window.__DW_lockIc==='function') el.innerHTML = '<span class="num-lock">'+window.__DW_lockIc(11)+'</span>';
+        else if(!next) el.textContent = k;
+      });
     }catch(_e){}
+    if(isScoreNineActive){
+      try{ window.DWScoreNine.syncLockState?.(next); }catch(_e){}
+      return;
+    }
+    if(k==='09' && window.DWScoreNine?.syncLockState){
+      try{ window.DWScoreNine.syncLockState(next); }catch(_e){}
+    }
     const needTable = !!document.querySelector('.v31-table, .v32-edit-on');
     if(needTable || updated===0){ try{ render(); }catch(_e){} }
     else { try{ if(typeof renderStatus==='function') renderStatus(); }catch(_e){}
@@ -26530,6 +26558,7 @@ try{
   /* 08：进入环节后右侧检查器 / Agent 被误收成轨道（class=railed，内容宽度 0）→ 还原 */
   function keepRight57(){
     try{
+      if(typeof TL!=='undefined' && TL && TL.playing && document.getElementById('tl_mon_stage')) return;
       if(!document.body.classList.contains('pf08-on') || typeof S==='undefined' || !S.showRight) return;
       const r = document.querySelector('.main>.right');
       if(r && r.classList.contains('railed') && Date.now()-(window.__DW_kr57||0)>1500){ window.__DW_kr57=Date.now(); render(); }
@@ -49755,12 +49784,11 @@ try{
 
       // Anchor the boundary detector on the new playhead, including after a paused seek.
       if (packPlay?.clips?.length) window.__DW_T311_CLIP_IDX__ = tlCur(packPlay.clips, TL.t);
-      /* __DW_T316_PLAY_ORDER__ · set playing=true + clear holds BEFORE any sync/apply */
+      /* __DW_T316_PLAY_ORDER__ · set playing=true BEFORE sync/apply; only clear hold once active buffer is actually decoded */
       try { TL.__8415_raf = 1; } catch (e) {}
       TL.playing = true;
       clearLegacyTimer8413e();
       try{ if (TL.timer) { clearInterval(TL.timer); TL.timer = null; } }catch(e){}
-      clearHoldForPlay315();
       paintTlUi8413e();
       startRaf8413e();
       try {
@@ -49771,7 +49799,11 @@ try{
         } else if (typeof window.syncTimelineMonitor309 === 'function') {
           window.syncTimelineMonitor309({ forceSeek: true, scrub: false, playSwap: true, fromPlay: true });
         }
-        clearHoldForPlay315();
+        var stPlay = document.getElementById('tl_mon_stage');
+        var actPlay = stPlay && stPlay.querySelector('video.dw-tl-buf307.is-active307');
+        if (stPlay && !stPlay.dataset.heldFrame && !stPlay.pendingCut && actPlay && actPlay.readyState >= 2 && !actPlay.seeking && actPlay.videoWidth > 0 && stPlay.dataset.mediaReady === 'video') {
+          clearHoldForPlay315(stPlay);
+        }
       } catch (e) {}
     } catch (e) {
       try { console.warn('[8413e] tlPlay', e && e.message); } catch (e2) {}
@@ -69100,6 +69132,9 @@ try{
       if (!alive) return;
       try{
         if (typeof TL !== 'undefined' && TL && document.getElementById('tl_mon_stage')) {
+          if (TL.playing && !window.__DW_TL_SCRUB302__ && window.__DW_FIX8413E_TL__ && window.__DW_TL_APPLY316__) {
+            requestAnimationFrame(tick); return;
+          }
           if (TL.playing || window.__DW_TL_SCRUB302__) {
             /* ~20fps while scrubbing, ~15fps while playing (video mostly freewheels) */
             var gap = window.__DW_TL_SCRUB302__ ? 50 : 66;
@@ -70743,6 +70778,9 @@ try{
       try{
         if (typeof TL !== 'undefined' && TL && document.getElementById('tl_mon_stage')) {
           var scrub = !!window.__DW_TL_SCRUB302__;
+          if (TL.playing && !scrub && window.__DW_FIX8413E_TL__ && window.__DW_TL_APPLY316__) {
+            requestAnimationFrame(tick); return;
+          }
           if (TL.playing || scrub) {
             var gap = scrub ? 30 : 50;
             if (!last || (ts - last) >= gap) {
@@ -71389,7 +71427,10 @@ try{
           img = document.createElement('img');
           img.className = 'dw-tl-img307';
           img.setAttribute('data-mark', '__DW_T307_CUT_NO_BLACK__');
+          img.setAttribute('data-full-resolution', '');
           stage.appendChild(img);
+        } else if (!img.hasAttribute('data-full-resolution')) {
+          img.setAttribute('data-full-resolution', '');
         }
         var alreadyShown = img.getAttribute('data-src') === src && img.complete && img.naturalWidth > 0;
         var commitImage = function(){
@@ -71581,6 +71622,9 @@ try{
         if (typeof TL !== 'undefined' && TL && document.getElementById('tl_mon_stage')) {
           if (window.__DW_T312_SCRUBBING__ || window.__DW_TL_SCRUB302__) return; /* __DW_T312_SCRUB_PERF__ */
           var scrub = !!window.__DW_TL_SCRUB302__;
+          if (TL.playing && !scrub && window.__DW_FIX8413E_TL__ && window.__DW_TL_APPLY316__) {
+            requestAnimationFrame(tick); return;
+          }
           if (TL.playing || scrub) {
             var gap = 50;
             if (!last || (ts - last) >= gap) {
@@ -71721,7 +71765,7 @@ try{
     stCss308.textContent = [
       '/* __DW_T308_TL_NO_FLICKER__ */',
       '#tl_mon_stage.dw-playing308 .dw-tl-poster307{opacity:0!important;pointer-events:none!important}',
-      '#tl_mon_stage.dw-playing308 video.dw-tl-buf307.is-active307{opacity:1!important;z-index:4!important}',
+      '#tl_mon_stage[data-media-ready="video"].dw-playing308 video.dw-tl-buf307.is-active307{opacity:1!important;z-index:4!important}',
       '#tl_mon_stage.dw-playing308 video.dw-tl-vid306,#tl_mon_stage.dw-playing308 video.dw-tl-vid303,#tl_mon_stage.dw-playing308 video.dw-tl-vid299{opacity:1!important}',
       '#tl_mon_stage.dw-playing308{background:#12151a!important}',
       '#tl_mon_stage.dw-trans308:not(.dw-playing308) .dw-tl-poster307{opacity:1!important}',
@@ -72367,7 +72411,8 @@ try{
       '#tl_mon_stage.dw-poster-ok309 .dw-tl-poster307{opacity:1!important;z-index:8!important}',
       '#tl_mon_stage.dw-poster-on307 video.dw-tl-buf307.is-active307{opacity:1!important}',
       '#tl_mon_stage.dw-poster-ok309 video.dw-tl-buf307.is-active307{opacity:1!important;z-index:4!important}',
-      '#tl_mon_stage.dw-playing308 video.dw-tl-buf307.is-active307{opacity:1!important;z-index:4!important;background:#12151a!important}',
+      '#tl_mon_stage[data-media-ready="video"].dw-playing308 video.dw-tl-buf307.is-active307{opacity:1!important;z-index:4!important;background:#12151a!important}',
+      '#tl_mon_stage:not([data-media-ready="video"]) video.dw-tl-buf307{opacity:0.001!important;z-index:1!important}',
       '#tl_mon_stage.dw-playing308:not([data-held-frame]) .dw-tl-poster307{opacity:0!important}',
       '#tl_mon_stage.dw-playing308:not([data-held-frame]).dw-poster-ok309 .dw-tl-poster307{opacity:0!important}',
       '#tl_mon_stage.dw-playing308.dw-poster-ok309 video.dw-tl-buf307.is-active307{opacity:1!important}',
@@ -73018,27 +73063,49 @@ try{
       hideStageImages309();
       stage.dataset.mediaReady = 'video';
       try{
-        try{ if (typeof clearHoldForPlay315 === 'function') clearHoldForPlay315(stage); }catch(e){}
-        delete stage.dataset.heldFrame;
-        stage.classList.add('dw-playing308');
-        stage.classList.remove('dw-scrub-hold304');
-        stage.classList.remove('dw-cut-hold306');
-        stage.classList.remove('dw-poster-ok309');
-        clearPosterOk309(stage);
+        if (!stage.__dwReleasePending312 && !stage.pendingCut) {
+          try{ if (typeof clearHoldForPlay315 === 'function') clearHoldForPlay315(stage); }catch(e){}
+          delete stage.dataset.heldFrame;
+          stage.classList.add('dw-playing308');
+          stage.classList.remove('dw-scrub-hold304');
+          stage.classList.remove('dw-cut-hold306');
+          stage.classList.remove('dw-poster-ok309');
+          clearPosterOk309(stage);
+        }
         act.muted = false; act.volume = 1;
-        /* __DW_T313_PLAY_RESUME__ · tighter drift so pause/play lands on head */
+        /* Avoid mid-playback fastSeek flicker: allow gentle drift during steady play, and freeze frame on poster before any required seek. */
         var drift = Math.abs((act.currentTime || 0) - srcT);
-        if (drift > 0.12) {
+        var explicitSync = !!(opts.fromPlay || opts.forceSeek || opts.scrubEnd);
+        var maxDrift = explicitSync ? 0.16 : 0.55;
+        if (drift > maxDrift && !act.seeking) {
           try{
-            if (typeof act.fastSeek === 'function') act.fastSeek(Math.max(0, srcT));
-            else act.currentTime = Math.max(0, srcT);
-          }catch(e){ try{ act.currentTime = Math.max(0, srcT); }catch(e2){} }
+            var seekDest = Math.max(0, srcT);
+            if (act.readyState >= 2 && act.videoWidth > 0 && typeof paintPosterFrom307 === 'function' && paintPosterFrom307(stage, act)) {
+              stage.querySelector('canvas.dw-tl-poster307')?.setAttribute('data-ok', '1');
+              stage.dataset.heldFrame = key;
+              stage.__dwReleasePending312 = 1;
+              var doneSeek = false;
+              var clearSeekHold = function(){
+                if (doneSeek) return;
+                doneSeek = true;
+                stage.__dwReleasePending312 = 0;
+                if (stage.dataset.heldFrame === key) delete stage.dataset.heldFrame;
+              };
+              var fbSeek = setTimeout(clearSeekHold, 280);
+              act.addEventListener('seeked', function(){
+                var reveal = function(){ requestAnimationFrame(function(){ clearTimeout(fbSeek); clearSeekHold(); }); };
+                if (act.requestVideoFrameCallback) act.requestVideoFrameCallback(reveal);
+                else reveal();
+              }, { once: true });
+            }
+            act.currentTime = seekDest;
+          }catch(e){}
         }
         if (act.paused) { var p = act.play(); if (p && p.catch) p.catch(function(){}); }
       }catch(e){}
       try{
         var rem = (Number(k.dur)||0) - localT;
-        if (rem >= 0 && rem <= 1.5 && typeof nextClipInfo307 === 'function') {
+        if (rem >= 0 && rem <= 2.5 && typeof nextClipInfo307 === 'function') {
           var nx = nextClipInfo307(ctx);
           if (nx && nx.src && nx.key !== st309.preloadKey) {
             st309.preloadKey = nx.key;
@@ -73089,6 +73156,7 @@ try{
         }
       }
       function releaseFrame(){
+        stage.__dwReleasePending312 = 0;
         if (stage.cutToken === cutToken && stage.dataset.heldFrame === key) delete stage.dataset.heldFrame;
       }
 
@@ -73107,11 +73175,12 @@ try{
             var p2 = v.play(); if (p2 && p2.catch) p2.catch(function(){});
             // The first submitted frame may not be on screen yet. Keep the matching
             // decoded picture through composition, never a still from the previous shot.
+            stage.__dwReleasePending312 = 1;
             let callback;
             const fallback = setTimeout(()=>{
               if (callback != null) v.cancelVideoFrameCallback?.(callback);
               releaseFrame();
-            }, 180);
+            }, 220);
             const submitted = ()=>requestAnimationFrame(()=>{clearTimeout(fallback);releaseFrame()});
             if (v.requestVideoFrameCallback) callback = v.requestVideoFrameCallback(submitted);
             else requestAnimationFrame(submitted);
@@ -73147,7 +73216,8 @@ try{
         cancel:release,
         updateTarget(t){
           wantTime=t;
-          if(incoming.readyState>=1 && !incoming.seeking && Math.abs((incoming.currentTime||0)-t)>0.06){
+          // During playback avoid interrupting an active decode with repeated fastSeek calls; onFrame seeks once to liveT.
+          if(!TL.playing && incoming.readyState>=1 && !incoming.seeking && Math.abs((incoming.currentTime||0)-t)>0.06){
             try{
               if(typeof incoming.fastSeek==='function') incoming.fastSeek(Math.max(0.001, t));
               else incoming.currentTime=Math.max(0.001, t);
@@ -73328,10 +73398,13 @@ try{
           stage.classList.remove('dw-poster-ok309');
         }
         var scrubbing = !!((typeof TLS !== 'undefined' && TLS) || window.__DW_TL_SCRUB302__ || window.__DW_T312_SCRUBBING__);
-        /* while playing (not scrubbing and not mid-cut hold), never cover */
-        if (typeof TL !== 'undefined' && TL && TL.playing && !scrubbing && !st309.arrowDir && !stage.dataset.heldFrame && !stage.pendingCut) {
-          stage.classList.add('dw-playing308');
-          clearPosterOk309(stage);
+        /* while playing (not scrubbing and not mid-cut hold), never cover — but only after active video actually has decoded frames */
+        if (typeof TL !== 'undefined' && TL && TL.playing && !scrubbing && !st309.arrowDir && !stage.dataset.heldFrame && !stage.pendingCut && !stage.__dwReleasePending312) {
+          var actP = stage.querySelector('video.dw-tl-buf307.is-active307');
+          if (actP && actP.readyState >= 2 && !actP.seeking && actP.videoWidth > 0 && stage.dataset.mediaReady === 'video') {
+            if (!stage.classList.contains('dw-playing308')) stage.classList.add('dw-playing308');
+            if (stage.classList.contains('dw-poster-ok309') || stage.classList.contains('dw-poster-on307')) clearPosterOk309(stage);
+          }
         }
       }catch(e){}
       requestAnimationFrame(tick);
@@ -73707,7 +73780,9 @@ try{
       if (typeof TL === 'undefined' || !TL || !TL.playing) return;
       if ((typeof TLS !== 'undefined' && TLS) || window.__DW_TL_SCRUB302__ || window.__DW_T312_SCRUBBING__) return;
       var stage = document.getElementById('tl_mon_stage');
-      if (!stage || stage.dataset.heldFrame || stage.pendingCut) return;
+      if (!stage || stage.dataset.heldFrame || stage.pendingCut || stage.__dwReleasePending312 || stage.dataset.mediaReady !== 'video') return;
+      var act315 = stage.querySelector('video.dw-tl-buf307.is-active307');
+      if (!act315 || act315.readyState < 2 || act315.seeking || !act315.videoWidth) return;
       if (stage.classList.contains('dw-scrub-hold304') || stage.classList.contains('dw-poster-ok309')) {
         if (typeof clearHoldForPlay315 === 'function') clearHoldForPlay315(stage);
         else {
@@ -73747,11 +73822,11 @@ try{
       st.setAttribute('data-mark', '__DW_T316_APPLY__');
       st.textContent = [
         '/* __DW_T316_APPLY__ */',
-        '#tl_mon_stage.dw-playing308 video.dw-tl-buf307.is-active307{opacity:1!important;z-index:6!important}',
-        '#tl_mon_stage.dw-playing308.dw-scrub-hold304 video.dw-tl-buf307.is-active307,',
-        '#tl_mon_stage.dw-playing308.dw-poster-ok309.dw-scrub-hold304 video.dw-tl-buf307.is-active307,',
-        '#tl_mon_stage.dw-playing308.dw-poster-ok309.dw-cut-hold306 video.dw-tl-buf307.is-active307{opacity:1!important;z-index:6!important}',
-        '#tl_mon_stage.dw-playing308:not([data-held-frame]) .dw-tl-poster307,',
+        '#tl_mon_stage[data-media-ready="video"].dw-playing308 video.dw-tl-buf307.is-active307{opacity:1!important;z-index:6!important}',
+        '#tl_mon_stage[data-media-ready="video"].dw-playing308.dw-scrub-hold304 video.dw-tl-buf307.is-active307,',
+        '#tl_mon_stage[data-media-ready="video"].dw-playing308.dw-poster-ok309.dw-scrub-hold304 video.dw-tl-buf307.is-active307,',
+        '#tl_mon_stage[data-media-ready="video"].dw-playing308.dw-poster-ok309.dw-cut-hold306 video.dw-tl-buf307.is-active307{opacity:1!important;z-index:6!important}',
+        '#tl_mon_stage[data-media-ready="video"].dw-playing308:not([data-held-frame]) .dw-tl-poster307,',
         '#tl_mon_stage.dw-playing308 .dw-tl-hold304,',
         '#tl_mon_stage.dw-playing308 .dw-tl-hold306{opacity:0!important;display:none!important;pointer-events:none!important}'
       ].join('\n');
@@ -74019,7 +74094,7 @@ try{
       if (tickOk && actPre.dataset.src===src) {
         done = true;
         stage.dataset.mediaReady='video';
-        if(wantPlay && dur-localT<1.5 && !stage.pendingCut){
+        if(wantPlay && dur-localT<2.5 && !stage.pendingCut){
           const next=nextClipInfo307(ctx);
           if(next && next.src){
             if(/\.(mp4|mov|webm|m4v|mkv)(?:[?#]|$)/i.test(next.src)){
@@ -74126,7 +74201,8 @@ try{
       if (TL.playing && TL.timer) { clearInterval(TL.timer); TL.timer = null; }
       if (TL.playing && !((typeof TLS !== 'undefined' && TLS) || window.__DW_TL_SCRUB302__ || window.__DW_T312_SCRUBBING__)) {
         var stage = document.getElementById('tl_mon_stage');
-        if (stage && !stage.dataset.heldFrame && !stage.pendingCut && (stage.classList.contains('dw-scrub-hold304') || stage.classList.contains('dw-poster-ok309'))) {
+        var act316p = stage && stage.querySelector('video.dw-tl-buf307.is-active307');
+        if (stage && !stage.dataset.heldFrame && !stage.pendingCut && !stage.__dwReleasePending312 && stage.dataset.mediaReady === 'video' && act316p && act316p.readyState >= 2 && !act316p.seeking && act316p.videoWidth > 0 && (stage.classList.contains('dw-scrub-hold304') || stage.classList.contains('dw-poster-ok309'))) {
           clearHold316(stage);
           stage.classList.add('dw-playing308');
         }
@@ -74962,14 +75038,26 @@ try{
       var outName = m.querySelector('#ex_name').value.trim();
       if(st) st.textContent = '正在导出 ' + base.length + ' 段 · 首段 ' + String((base[0] && base[0].path) || '').split(/[\/]/).pop() + '…';
       this.disabled = true;
-      /* 收集时间轴「音效/音乐」轨，作为混音输入 */
+      /* 收集时间轴「音效/音乐/辅助音频」轨，作为混音输入（尊重静音/独奏/音量） */
       const extraAudio=[];
-      const tracks=window.__DW336_A||{};
-      for(const item of [...(tracks[boardKey]||[]),...(tracks[boardKey+'#music']||[])]){
-        for(const range of intervals){
-          const at=Number(item.at)||0;
-          const start=Math.max(at,range.start),end=Math.min(at+(Number(item.dur)||3),range.end);
-          if(item.path && end>start)extraAudio.push({...item,sourceDuration:item.dur,in:start-at,at:range.offset+start-range.start,dur:end-start});
+      if(window.DWExtraAudioTracks?.resolveAudioItems){
+        for(const entry of window.DWExtraAudioTracks.resolveAudioItems(boardKey)){
+          if(entry.muted)continue;
+          const item=entry.item;
+          for(const range of intervals){
+            const at=Number(item.at)||0;
+            const start=Math.max(at,range.start),end=Math.min(at+(Number(item.dur)||3),range.end);
+            if(item.path && end>start)extraAudio.push({...item,gain:entry.volume,sourceDuration:item.dur,in:start-at,at:range.offset+start-range.start,dur:end-start});
+          }
+        }
+      } else {
+        const tracks=window.__DW336_A||{};
+        for(const item of [...(tracks[boardKey]||[]),...(tracks[boardKey+'#music']||[])]){
+          for(const range of intervals){
+            const at=Number(item.at)||0;
+            const start=Math.max(at,range.start),end=Math.min(at+(Number(item.dur)||3),range.end);
+            if(item.path && end>start)extraAudio.push({...item,sourceDuration:item.dur,in:start-at,at:range.offset+start-range.start,dur:end-start});
+          }
         }
       }
       const res=m.querySelector('#ex_res').value;
@@ -81494,7 +81582,9 @@ try{ console.info('[DCTW] t413 vid-thumb-track · hist remap + video poster + tl
   }
   // 延迟创建的看板也有机会取回自己的分组；活跃项目就绪后自动停止空转轮询。
   var iv551 = setInterval(function(){
-    if(sync()) render();
+    if(sync()){
+      if(!(typeof TL !== 'undefined' && TL && TL.playing && document.getElementById('tl_mon_stage'))) render();
+    }
     var p = storageProject();
     var st = p && states.get(p);
     if(st && st.ready && st.scanned) { clearInterval(iv551); iv551 = null; }
@@ -81593,7 +81683,7 @@ try{ console.info('[DCTW] t413 vid-thumb-track · hist remap + video poster + tl
     try{
       if(typeof curProject === 'function' && curProject()){
         var n = sweep();
-        if(n){ console.log('[t591] 修正失效媒体路径 ' + n + ' 处'); try{ render(); }catch(e){} }
+        if(n){ console.log('[t591] 修正失效媒体路径 ' + n + ' 处'); if(!(typeof TL !== 'undefined' && TL && TL.playing && document.getElementById('tl_mon_stage'))) try{ render(); }catch(e){} }
         clearInterval(t);
       }
     }catch(e){}
@@ -81602,7 +81692,7 @@ try{ console.info('[DCTW] t413 vid-thumb-track · hist remap + video poster + tl
 
   document.addEventListener('click', function(){
     setTimeout(function(){
-      try{ var n = sweep(); if(n) render(); }catch(e){}
+      try{ var n = sweep(); if(n && !(typeof TL !== 'undefined' && TL && TL.playing && document.getElementById('tl_mon_stage'))) render(); }catch(e){}
     }, 200);
   }, true);
 
@@ -81658,21 +81748,36 @@ try{ console.info('[DCTW] t413 vid-thumb-track · hist remap + video poster + tl
   ].join(String.fromCharCode(10));
   (window.DW_RUNTIME?window.DW_RUNTIME.mountStyle(st):document.head.appendChild(st));
 
+  function trackKindOf(row){
+    if(!row) return null;
+    var dk = row.getAttribute('data-tl-track');
+    if(dk === 'd' || dk === 's' || dk === 'm' || dk === 'v') return dk;
+    var lab = row.querySelector('.tl-lab');
+    var eye = lab && lab.querySelector('[data-dw-eye]');
+    if(eye){
+      var ek = eye.getAttribute('data-dw-eye');
+      if(ek === 'd' || ek === 's' || ek === 'm' || ek === 'v') return ek;
+    }
+    var t = lab ? (lab.textContent || '') : '';
+    if(/对白/.test(t)) return 'd';
+    if(/音效/.test(t)) return 's';
+    if(/音乐/.test(t)) return 'm';
+    return null;
+  }
+
   function applyClass(){
     var b = document.body;
     try{
       b.classList.toggle('dw-trk-hide', !state.d.on);
       b.classList.toggle('dw-trk-hide-v', !state.v.on);
-      /* 音效/音乐各自隐藏 */
-      document.querySelectorAll('.tl-row.a').forEach(function(row){
-        var lab = row.querySelector('.tl-lab');
-        var t = lab ? (lab.textContent || '') : '';
-        var off = false;
-        if(/对白/.test(t)) off = !state.d.on;
-        else if(/音效/.test(t)) off = !state.s.on;
-        else if(/音乐/.test(t)) off = !state.m.on;
-        row.style.opacity = off ? '0.15' : '';
-        row.style.filter = off ? 'grayscale(1)' : '';
+      /* 对白/音效/音乐：隐藏或静音时统一样式变灰（不再依赖会被 iconize 替换掉的中文文本） */
+      document.querySelectorAll('.tl-row.a:not(.dw-extra-row)').forEach(function(row){
+        var kind = trackKindOf(row);
+        if(!kind || !state[kind]) return;
+        var off = !state[kind].on || !!state[kind].mute;
+        row.classList.toggle('dw-trk-off', off);
+        row.style.opacity = '';
+        row.style.filter = '';
         row.querySelectorAll('.tl-audio,.tl-music').forEach(function(el){
           el.style.pointerEvents = off ? 'none' : '';
         });
@@ -81682,15 +81787,21 @@ try{ console.info('[DCTW] t413 vid-thumb-track · hist remap + video poster + tl
 
   function muteAll(){
     try{
-      /* 对白轨：字幕不用静音（无音源）；音效/音乐轨的 audio 元素 */
       document.querySelectorAll('.tl-row.a audio').forEach(function(a){
         var row = a.closest('.tl-row');
-        var lab = row && row.querySelector('.tl-lab');
-        var t = lab ? (lab.textContent || '') : '';
-        var inst = /音效/.test(t) ? state.s : (/音乐/.test(t) ? state.m : null);
+        var kind = trackKindOf(row);
+        var inst = (kind === 's' || kind === 'm') ? state[kind] : null;
         if(!inst) return;
-        a.muted = !inst.on || !!inst.mute;
+        a.muted = !!window.__DW_GLOBAL_MUTE__ || !inst.on || !!inst.mute;
       });
+      if(typeof TL !== 'undefined' && typeof window.__DW336_syncAudio === 'function'){
+        window.__DW336_syncAudio(TL.t, !!TL.playing);
+      }
+      if(!state.v.on || state.v.mute){
+        document.querySelectorAll('#tl_mon_stage video, .tl-prev video').forEach(function(v){ v.muted = true; v.volume = 0; });
+      } else if(typeof window.DW_SYNC_GLOBAL_MUTE_UI === 'function'){
+        window.DW_SYNC_GLOBAL_MUTE_UI();
+      }
     }catch(e){}
   }
 
@@ -81702,7 +81813,7 @@ try{ console.info('[DCTW] t413 vid-thumb-track · hist remap + video poster + tl
     b.onclick = function(ev){
       ev.preventDefault(); ev.stopPropagation();
       var s = state[kind];
-      /* 单击 = 显示/隐藏；Alt+单击 = 静音切换 */
+      /* 单击 = 启用 / 静音隐藏；Alt+单击 = 静音切换 */
       if(ev.altKey) s.mute = !s.mute; else s.on = !s.on;
       saveState(state);
       paint();
@@ -81720,17 +81831,16 @@ try{ console.info('[DCTW] t413 vid-thumb-track · hist remap + video poster + tl
       lab.appendChild(b);
       if(!state.v.on) b.classList.add('off');
     });
-    document.querySelectorAll('.tl-row.a').forEach(function(row){
+    document.querySelectorAll('.tl-row.a:not(.dw-extra-row)').forEach(function(row){
       var lab = row.querySelector('.tl-lab');
       if(!lab || lab.querySelector('[data-dw-eye]')) return;
-      var t = lab.textContent || '';
-      var kind = /对白/.test(t) ? 'd' : (/音效/.test(t) ? 's' : (/音乐/.test(t) ? 'm' : null));
-      if(!kind) return;
-      var b = mkBtn(kind, (kind === 'd' ? '对白轨' : kind === 's' ? '音效轨' : '音乐轨') + '：单击显示/隐藏（Alt+单击 静音）');
+      var kind = trackKindOf(row);
+      if(!kind || kind === 'v') return;
+      var b = mkBtn(kind, (kind === 'd' ? '对白轨：单击显示/隐藏' : kind === 's' ? '音效轨：单击启用 / 静音停用' : '音乐轨：单击启用 / 静音停用'));
       lab.appendChild(b);
       if(!state[kind].on) b.classList.add('off');
       if(state[kind].mute) b.classList.add('mute');
-      b.textContent = state[kind].on ? '' : '';
+      b.textContent = '';
     });
     /* 标记视觉：用图标字符 */
     document.querySelectorAll('[data-dw-eye]').forEach(function(b){
@@ -82485,24 +82595,37 @@ try{ console.info('[DCTW] t413 vid-thumb-track · hist remap + video poster + tl
     try{
       var el = new Audio(audioUrl(path));
       el.addEventListener('loadedmetadata', function(){
-        if(isFinite(el.duration) && el.duration > 0){ item.dur = el.duration; try{ render(); }catch(e){} }
+        if(isFinite(el.duration) && el.duration > 0){
+          item.dur = el.duration;
+          if(String(key).includes('#extra:'))window.DWExtraAudioTracks?.persistClips(keyNow());
+          try{ render(); }catch(e){}
+        }
       });
       el.addEventListener('error', function(){ try{ toast('该音频无法解码播放（仍已加入轨道）', 'w'); }catch(e){} });
     }catch(e){}
+    if(String(key).includes('#extra:'))window.DWExtraAudioTracks?.persistClips(keyNow());
     try{ addHist({ type:'note', target:null, text:'时间轴加入音频 ' + name }); }catch(e){}
     try{ render(); }catch(e){}
     try{ toast('已加入音频：' + name, 'ok'); }catch(e){}
   }
 
   ACT.tlAudioAdd = function(track){
-    const key=keyNow()+(track==='music'?'#music':'');
-    var m = modal('加入音频', '<div class="hint" style="margin-bottom:10px">选择来源</div>'
+    const raw = String(track || '');
+    const isExtra = raw.startsWith('extra:');
+    const extraId = isExtra ? raw.slice(6) : '';
+    const extraMeta = isExtra ? window.DWExtraAudioTracks?.findTrack(keyNow(), extraId) : null;
+    const key = isExtra ? (keyNow() + '#' + raw) : (keyNow() + (raw === 'music' ? '#music' : ''));
+    const showScore = raw === 'music' && window.DW_SCORE;
+    const showSwap = (raw === 'music' || extraMeta?.kind === 'music') && typeof ACT.scoreSwap === 'function';
+    var m = modal('加入音频' + (extraMeta ? (' · ' + extraMeta.name) : ''), '<div class="hint" style="margin-bottom:10px">选择来源</div>'
       + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pr" id="au_local">本地文件…</button>'
       + '<button class="btn" id="au_asset">从资产音频导入…</button>'
-      + (track==='music' && window.DW_SCORE ? '<button class="btn dw-score-btn" id="au_score">声场配乐台</button>' : '') + '</div>'
-      + '<div class="hint" style="margin-top:10px">资产音频来自 <span class="mono">04_assets\audio\</span>；加入后会落在播放头位置，可拖动。</div>',
+      + (showSwap ? '<button class="btn dw-score-btn" id="au_swap">换配乐 ▾</button>' : '')
+      + (showScore ? '<button class="btn dw-score-btn" id="au_score">声场配乐台</button>' : '') + '</div>'
+      + '<div class="hint" style="margin-top:10px">资产音频来自 <span class="mono">04_assets\\audio\\</span>；加入后会落在播放头位置，可拖动。</div>',
       '<span class="sp1"></span><button class="btn" data-act="closeModal">取消</button>', 'sm');
     if(m.querySelector('#au_score')) m.querySelector('#au_score').onclick = function(){ closeModal(); ACT.scoreTimeline(); };
+    if(m.querySelector('#au_swap')) m.querySelector('#au_swap').onclick = function(){ closeModal(); ACT.scoreSwap(isExtra ? raw : undefined); };
     m.querySelector('#au_local').onclick = function(){
       closeModal();
       if(!(window.dwDesktop && window.dwDesktop.pickAudio)){ try{ toast('仅桌面版可选音频','w'); }catch(e){} return; }
@@ -82540,7 +82663,9 @@ try{ console.info('[DCTW] t413 vid-thumb-track · hist remap + video poster + tl
     var key = keyNow();
     const score=list(key+'#music').find(a=>a.score && a.id===id);
     if(score && window.DW_SCORE) return window.DW_SCORE.unlink(score);
-    for(const track of [key,key+'#music'])window.__DW336_A[track]=list(track).filter(a=>a.id!==id);
+    const extraKeys=(window.DWExtraAudioTracks?.getTracks(key)||[]).map(t=>window.DWExtraAudioTracks.trackFullKey(key,t.id));
+    for(const track of [key,key+'#music',...extraKeys])window.__DW336_A[track]=list(track).filter(a=>a.id!==id);
+    window.DWExtraAudioTracks?.persistClips(key);
     try{ render(); }catch(e){}
   };
 
@@ -82568,31 +82693,41 @@ try{ console.info('[DCTW] t413 vid-thumb-track · hist remap + video poster + tl
   }, true);
   document.addEventListener('mouseup', function(){
     if(!drag) return;
-    const {a,at0}=drag; drag=null;
+    const {a,at0,el}=drag; drag=null;
     if(a.score) {
       if(a.at!==at0)return window.DW_SCORE.move(a,at0);
       return;
     }
+    if(el?.dataset?.track?.includes('#extra:'))window.DWExtraAudioTracks?.persistClips(keyNow());
     try{ render(); }catch(e){}
   }, true);
 
-  /* 与播放联动：每次 tlUpdate 同步一次 audio 元素 */
+  /* 与播放联动：每次 tlUpdate 同步一次 audio 元素（支持基础轨 + 辅助音轨 + 静音/独奏/音量） */
   const players=new Map();
   window.__DW336_syncAudio=function(time,playing){
     const key=keyNow();
-    const items=playing && key ? [...list(key),...list(key+'#music')] : [];
-    const audible=new Set(items.filter(item=>!item.missing && time>=item.at && time<item.at+item.dur));
+    const resolved = (playing && key)
+      ? (window.DWExtraAudioTracks?.resolveAudioItems
+          ? window.DWExtraAudioTracks.resolveAudioItems(key)
+          : [...list(key).map(item=>({item,muted:false,volume:Math.max(0,Math.min(1,item.gain??.85))})),
+             ...list(key+'#music').map(item=>({item,muted:false,volume:Math.max(0,Math.min(1,item.gain??.85))}))])
+      : [];
+    const audibleEntries=resolved.filter(e=>!e.item.missing && time>=e.item.at && time<e.item.at+e.item.dur);
+    const audibleSet=new Set(audibleEntries.map(e=>e.item));
     for(const [item,audio] of players){
-      if(audible.has(item))continue;
+      if(audibleSet.has(item))continue;
       audio.pause();
       if(item.score)window.DWScoreMix?.release(audio);
       audio.removeAttribute('src');audio.load();audio.remove();
       players.delete(item);
     }
-    for(const item of audible){
+    for(const entry of audibleEntries){
+      const item=entry.item;
       let audio=players.get(item);
       if(!audio){
         audio=document.createElement('audio');audio.dataset.timelineTrack=key;audio.hidden=true;
+        audio.muted=!!entry.muted;
+        if(entry.muted)audio.volume=0;
         audio.src=audioUrl(item.path);
         // Set the pending start position before playback, including a seek into a running fade.
         if(item.score&&time>item.at)audio.currentTime=time-item.at;
@@ -82600,11 +82735,16 @@ try{ console.info('[DCTW] t413 vid-thumb-track · hist remap + video poster + tl
       }
       const offset=time-item.at;
       if(audio.readyState && Math.abs(audio.currentTime-offset)>.2)audio.currentTime=offset;
-      const mixer=window.__DW610_state?.[list(key+'#music').includes(item)?'m':'s'];
-      if(mixer)audio.muted=!mixer.on || !!mixer.mute;
-      if(item.score&&window.DWScoreMix)window.DWScoreMix.sync(audio,item,offset);
-      else audio.volume=Math.max(0,Math.min(1,item.gain??.85));
+      audio.muted=!!entry.muted;
+      if(item.score&&window.DWScoreMix){
+        audio.volume=entry.muted?0:1;
+        window.DWScoreMix.sync(audio,item,offset);
+      }
+      else audio.volume=entry.muted?0:entry.volume;
       if(audio.paused)audio.play().catch(()=>{});
+    }
+    if(window.__DW_GLOBAL_MUTE__){
+      document.querySelectorAll('#tl_mon_stage video, .tl-prev video').forEach(v=>{ if(!v.muted)v.muted=true; });
     }
   };
 })();
@@ -82897,7 +83037,7 @@ try{ console.info('[DCTW] t413 vid-thumb-track · hist remap + video poster + tl
       var a=document.getElementById('dw_zh'); if(a) a.value=String(ppsNow());
       var av=document.getElementById('dw_zhv'); if(av) av.textContent=ppsNow()+'px/秒';
       var b=document.getElementById('dw_zv'); if(b) b.value=String(hvNow());
-      var bv=document.getElementById('dw_zvv'); if(bv) bv.textContent=hvNow()+'px';
+      var bv=document.getElementById('dw_zvv'); if(bv) bv.textContent=String(hvNow());
       var lab=document.getElementById('tl_zoomv'); if(lab) lab.textContent=ppsNow()+'px/秒';
     }catch(e){}
   }
@@ -82914,10 +83054,7 @@ try{ console.info('[DCTW] t413 vid-thumb-track · hist remap + video poster + tl
         row.setAttribute('data-dw-zrow','1');
         row.innerHTML='<span class="lbl">横向缩放</span>'
           + '<input type="range" id="dw_zh" min="15" max="300" step="1" value="60">'
-          + '<span class="val" id="dw_zhv">60px/秒</span>'
-          + '<span class="lbl" style="margin-left:12px">轨道高度</span>'
-          + '<input type="range" id="dw_zv" min="36" max="180" step="1" value="70">'
-          + '<span class="val" id="dw_zvv">70px</span>';
+          + '<span class="val" id="dw_zhv">60px/秒</span>';
         wrap.appendChild(row);
       }
       syncUI();
@@ -83113,7 +83250,7 @@ try{ console.info('[DCTW] t413 vid-thumb-track · hist remap + video poster + tl
   var MAP = Object.create(null);     /* 源文件绝对路径(小写) → 缩略图 file:// URL */
   var originals = new Map();         /* 缓存被清理时，仍可回到原素材 */
   var WANT = Object.create(null);    /* 已排队 */
-  var W = 320;
+  var W = 960;
 
   function normPath(u){
     try{
@@ -83157,7 +83294,7 @@ try{ console.info('[DCTW] t413 vid-thumb-track · hist remap + video poster + tl
   function loadManifest(){
     try{
       if(!(window.dwDesktop && window.dwDesktop.thumbManifest)) return;
-      window.dwDesktop.thumbManifest().then(function(r){
+      window.dwDesktop.thumbManifest({ minWidth: W, maxQ: 2 }).then(function(r){
         if(!r || !r.ok || !r.items) return;
         var n = 0;
         r.items.forEach(function(it){
@@ -83197,7 +83334,7 @@ try{ console.info('[DCTW] t413 vid-thumb-track · hist remap + video poster + tl
       }catch(e){ delete WANT[job.key]; failCounts[job.key] = (failCounts[job.key] || 0) + 1; running--; }
     }
   }
-  function fullSize(el){return !!el?.closest('#lightbox .lbmid, .brief-film .brief-still, .detail .bigth, [data-full-resolution]');}
+  function fullSize(el){return !!el?.closest('#lightbox .lbmid, .review-wrap, .brief-film .brief-still, .bigth, #tl_mon_stage, #tl_mon_vp, .tl-prev-stage, .dw-tl-img307, [data-full-resolution]');}
   function want(u, el){
     if(fullSize(el)) return;
     var k = normPath(u);
@@ -83256,7 +83393,7 @@ try{ console.info('[DCTW] t413 vid-thumb-track · hist remap + video poster + tl
     if(_desc && _desc.set && !_desc.set.__dw991){
       var setH = function(html){
         try{
-          if(typeof html === 'string' && html.includes('file://') && this.id!=='lightbox' && !fullSize(this) && !html.includes('class="lbmid"')){
+          if(typeof html === 'string' && html.includes('file://') && this.id!=='lightbox' && !fullSize(this) && !html.includes('class="lbmid"') && !html.includes('class="review-wrap"')){
             html = html.replace(/(<img[^>]+src=")(file:[^"]+)(")/gi, function(m, a, u, b){
               if(a.includes('data-full-resolution'))return m;
               var hit = window.__DW991_resolve(u);
@@ -83849,8 +83986,16 @@ try{ console.info('[DCTW] t413 vid-thumb-track · hist remap + video poster + tl
       if(!(window.dwDesktop && window.dwDesktop.pathsExist)) return;
       window.dwDesktop.pathsExist({ paths: batch }).then(function(r){
         if(r && r.ok && r.map){
-          Object.keys(r.map).forEach(function(p){ OK[key(p)] = !!r.map[p]; });
-          try{ if(typeof render === 'function') render(); }catch(e){}
+          var changed = false;
+          Object.keys(r.map).forEach(function(p){
+            var k = key(p), v = !!r.map[p];
+            if(OK[k] !== v){ OK[k] = v; changed = true; }
+          });
+          // Never tear down the timeline monitor mid-playback for a background path-existence check!
+          var tlPlayingNow = typeof TL !== 'undefined' && TL && TL.playing && document.getElementById('tl_mon_stage');
+          if(changed && !tlPlayingNow){
+            try{ if(typeof render === 'function') render(); }catch(e){}
+          }
         }
         if(queue.length) schedule();
       }).catch(function(){});
