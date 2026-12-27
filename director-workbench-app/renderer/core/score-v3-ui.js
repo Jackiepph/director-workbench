@@ -94,10 +94,10 @@
       activeTrackEnv = -1;
       if (typeof refresh === 'function') refresh();
       if (typeof record === 'function') record();
-      if (typeof toast === 'function') toast('已启用 V3 电影/现代演奏引擎：解锁 85 区校准、现代音色、三维空间、可视化留白与单轨包络。');
-      if (typeof message === 'function') message('V3 引擎已就绪 · 在「动态留白」轨拖动手柄调淡入淡出，或点音轨「线」展开单轨包络');
+      if (typeof toast === 'function') toast('已启用电影连奏引擎：解锁三档编配、换旋律、可视化留白与单轨包络。');
+      if (typeof message === 'function') message('电影连奏已就绪 · 在「动态留白」轨拖动手柄调淡入淡出，或点音轨「线」展开单轨包络');
     } catch (e) {
-      if (typeof toast === 'function') toast('升级 V3 失败：' + (e?.message || e));
+      if (typeof toast === 'function') toast('启用电影连奏失败：' + (e?.message || e));
     }
   }
 
@@ -214,15 +214,21 @@
     return 'pure-acoustic';
   }
 
+  function currentStylePreset(c) {
+    if (!isV3(c) || !window.DWOneSignal?.normalizeStylePreset) return 'balanced';
+    return window.DWOneSignal.normalizeStylePreset(c.performance.stylePreset, c);
+  }
+
   function switchProfile(profileId) {
     const c = getSong();
     if (!c || Number(c.id) !== 6) return;
     if (!window.DWOneSignal?.PROFILES?.[profileId]) return;
     const prof = window.DWOneSignal.PROFILES[profileId];
+    const presetId = currentStylePreset(c);
     if (!isV3(c)) {
-      window.DWOneSignal.applyToSong(c, { profile: profileId });
+      window.DWOneSignal.applyToSong(c, { profile: profileId, stylePreset: presetId });
     } else if (c.performance.composerVersion === 7) {
-      DWMusic.v3.recompileOneSignal(c, { profile: profileId, preserveWindows: true });
+      DWMusic.v3.recompileOneSignal(c, { profile: profileId, stylePreset: presetId, preserveWindows: true });
     } else {
       // Preserve custom hand-crafted events on non-V7 songs unless user clicks explicit V7 recompile
       c.performance.orchestrationProfile = profileId;
@@ -230,19 +236,24 @@
     }
     if (typeof refresh === 'function') refresh();
     if (typeof record === 'function') record('');
-    if (typeof message === 'function') message(`已切换编配档位：${prof.name}（${prof.desc}）`);
+    const presetName = window.DWOneSignal.STYLE_PRESETS?.[presetId]?.name;
+    if (typeof message === 'function') {
+      message(`已切换编配档位：${prof.name}${presetId !== 'balanced' && presetName ? ' · ' + presetName : ''}（${prof.desc}）`);
+    }
   }
 
   function recompileV7(newSeed = false) {
     const c = getSong();
     if (!c || Number(c.id) !== 6 || !window.DWOneSignal) return;
     const profId = currentProfile(c);
+    const presetId = currentStylePreset(c);
     const nextSeed = newSeed
       ? (((c.performance?.seed || 20261235) + 1009 + Math.floor(Math.random() * 8999)) >>> 0)
       : (c.performance?.seed || 20261235);
     try {
       DWMusic.v3.recompileOneSignal(c, {
         profile: profId,
+        stylePreset: presetId,
         seed: nextSeed,
         preserveWindows: !newSeed && Boolean(c.performance?.silenceWindows?.length)
       });
@@ -250,10 +261,12 @@
       if (typeof refresh === 'function') refresh();
       if (typeof record === 'function') record('');
       const profName = window.DWOneSignal.PROFILES[profId]?.name || profId;
+      const presetName = window.DWOneSignal.STYLE_PRESETS?.[presetId]?.name;
+      const tag = presetId !== 'balanced' && presetName ? `${presetName} · ${profName}` : profName;
       if (typeof message === 'function') {
         message(newSeed
-          ? `已换用全新原创旋律并重新编曲（${profName}）`
-          : `已按当前分段重新编曲（${profName} · 全片顺滑连奏）`);
+          ? `已换用全新原创旋律并重新编曲（${tag}）`
+          : `已按当前分段重新编曲（${tag} · 全片顺滑连奏）`);
       }
     } catch (e) {
       if (typeof toast === 'function') toast('重新编曲失败：' + (e?.message || e));
@@ -573,7 +586,34 @@
     const bar = byId('v3Bar');
     if (!bar) return;
     const c = getSong();
-    if (!c || Number(c.id) !== 6) {
+    if (!c) {
+      bar.hidden = true;
+      return;
+    }
+    const cid = Number(c.id);
+    if (cid >= 0 && cid <= 5) {
+      const styleObj = window.DWMusic?.styles?.[cid];
+      if (!styleObj || !window.DWOneSignal) {
+        bar.hidden = true;
+        return;
+      }
+      bar.hidden = false;
+      bar.className = 'v3-bar v3-convert';
+      bar.innerHTML = `
+        <div class="v3-left">
+          <span class="v3-badge legacy">经典手法</span>
+          <span class="note">当前为 <b>${styleObj.name}</b>（${styleObj.author}），可保留全部分段与对白，一键转为该风格的 7 轨电影连奏</span>
+        </div>
+        <div class="v3-right">
+          <button type="button" class="mini accent v3-convert-btn" id="v3ConvertStyleBtn" title="保持当前分段与对白设置，按「${styleObj.name}」的调性与律动生成全片连奏交响">✦ 按「${styleObj.name}」风格转为全片连奏</button>
+        </div>
+      `;
+      bar.querySelector('#v3ConvertStyleBtn').onclick = () => {
+        if (typeof window.DW_SCORE_CONVERT_STYLE === 'function') window.DW_SCORE_CONVERT_STYLE(cid);
+      };
+      return;
+    }
+    if (cid !== 6) {
       bar.hidden = true;
       return;
     }
@@ -584,7 +624,7 @@
       bar.innerHTML = `
         <div class="v3-left">
           <span class="v3-badge legacy">经典连奏</span>
-          <span class="note">开启「电影连奏」即可使用 <b>三档编配</b>、<b>换旋律</b>、<b>留白淡入淡出</b> 与 <b>单轨包络</b></span>
+          <span class="note">开启「电影连奏」即可使用 <b>七大风格</b>、<b>三档编配</b>、<b>换旋律</b>、<b>留白淡入淡出</b> 与 <b>单轨包络</b></span>
         </div>
         <div class="v3-right">
           <button type="button" class="mini accent" id="v3UpgradeBtn">启用电影连奏</button>
@@ -599,19 +639,27 @@
     if (selectedIdx >= wins.length) selectedIdx = wins.length - 1;
     const sel = selectedIdx >= 0 ? wins[selectedIdx] : null;
     const profId = currentProfile(c);
+    const presetId = currentStylePreset(c);
     const isV7 = p.composerVersion === 7;
+    const presetList = window.DWOneSignal?.STYLE_PRESET_IDS || ['balanced'];
+    const presetMap = window.DWOneSignal?.STYLE_PRESETS || {};
+    const styleOptionsHtml = presetList.map(id => {
+      const info = presetMap[id] || { name: id };
+      return `<option value="${id}"${id === presetId ? ' selected' : ''}>风格：${info.name}</option>`;
+    }).join('');
 
     bar.className = 'v3-bar v3-active';
     bar.innerHTML = `
       <div class="v3-left">
         <span class="v3-badge" title="全片统一节拍连奏 · 物理延音踏板 · 双席立体声弦乐 · 85区声学校准">${isV7 ? '✦ 电影连奏' : '✦ 精修演奏'}</span>
+        ${window.DWOneSignal ? `<select class="v3-style-sel" id="v7StyleSelect" aria-label="全片连奏风格" title="一键切换全片连奏的风格基底（与左侧六大手法一一对应）">${styleOptionsHtml}</select>` : ''}
         <div class="v3-prof-group" role="group" aria-label="编配风格">
           <button type="button" class="v3-prof" data-prof="pure-acoustic" aria-pressed="${profId === 'pure-acoustic'}" title="100% 实录钢琴、毡琴、竖琴与室内乐弦乐，无电子音与刺耳跳弓">纯原声电影</button>
           <button type="button" class="v3-prof" data-prof="trailer-epic" aria-pressed="${profId === 'trailer-epic'}" title="大气电影宣传片交响：弦乐与竖琴之上叠加圆号与克制影院定音鼓">宣传片史诗</button>
           <button type="button" class="v3-prof" data-prof="modern-hybrid" aria-pressed="${profId === 'modern-hybrid'}" title="现代电钢、宽广合成铺底与现代轻律动鼓组">现代流行</button>
         </div>
         <div class="v3-toggles" role="group" aria-label="连奏快捷工具与实时开关">
-          <button type="button" class="v3-pill v3-action" id="v7RerollBtn" title="保持当前分段情绪与时长，换一条全新的原创主旋律">换旋律</button>
+          <button type="button" class="v3-pill v3-action" id="v7RerollBtn" title="保持当前风格与分段情绪，换一条全新的原创主旋律">换旋律</button>
           <button type="button" class="v3-pill v3-action" id="v7RecompileBtn" title="按当前各段情绪、节奏感、快乐与留白标记，一键重新编排全片">重新编曲</button>
           <button type="button" class="v3-pill" data-flag="calBypass" aria-pressed="${!p.calBypass}" title="切换 85 区采样起音与响度校准">85区校准</button>
           <button type="button" class="v3-pill" data-flag="spaceBypass" aria-pressed="${!p.spaceBypass}" title="切换三维早反射 + 厅堂空间">三维空间</button>
@@ -627,11 +675,17 @@
           <button type="button" class="mini v3-preset" data-preset="breath" title="紧致气口 0.085s / 深度 0%">气口</button>
           <button type="button" class="mini v3-del" title="删除当前选中留白区间（Delete）">删除</button>
         ` : `
-          <span class="note v3-tip-inline">拖手柄调留白 · 双击新增 · 点音轨<b>「线」</b>调包络</span>
+          <span class="note v3-tip-inline">拖手柄调留白 · 双击新增 · 点<b>「线」</b>调包络</span>
         `}
       </div>
     `;
 
+    const styleSel = bar.querySelector('#v7StyleSelect');
+    if (styleSel) {
+      styleSel.onchange = () => {
+        if (typeof window.DW_SCORE_CONVERT_STYLE === 'function') window.DW_SCORE_CONVERT_STYLE(styleSel.value);
+      };
+    }
     bar.querySelectorAll('.v3-prof').forEach(btn => {
       btn.onclick = () => switchProfile(btn.dataset.prof);
     });

@@ -947,6 +947,7 @@ function normalizePlan(p,expected){
  }
  const out={style:p.style,duration:d,bpm:p.bpm,hit:p.hit==null?null:clamp(roundTime(p.hit),.001,roundTime(d-.001)),summary:p.summary.trim().slice(0,4000),cues,melody};
  if(typeof p.orchestrationProfile==='string'&&['pure-acoustic','trailer-epic','modern-hybrid'].includes(p.orchestrationProfile))out.orchestrationProfile=p.orchestrationProfile;
+ if(typeof p.stylePreset==='string'&&['balanced','layered-pulse','flowing-lullaby','intimate-silence','fractured-signal','syncopated-impact','descending-strings'].includes(p.stylePreset))out.stylePreset=p.stylePreset;
  if(Number.isInteger(p.seed)&&p.seed>=0)out.seed=p.seed>>>0;
  if(typeof p.world==='string'&&['lyrical','suspense','scifi','pentatonic'].includes(p.world))out.world=p.world;
  return out;
@@ -1647,6 +1648,13 @@ const SCORE_MUSIC_V3_BLOCK = (function () {
       }
       result.orchestrationProfile = perf.orchestrationProfile;
     }
+    if (perf.stylePreset !== undefined && perf.stylePreset !== null) {
+      const validPresets = ["balanced", "layered-pulse", "flowing-lullaby", "intimate-silence", "fractured-signal", "syncopated-impact", "descending-strings"];
+      if (typeof perf.stylePreset !== "string" || !validPresets.includes(perf.stylePreset)) {
+        fail("performance.stylePreset 无效");
+      }
+      result.stylePreset = perf.stylePreset;
+    }
     if (perf.trackEnvelopes !== undefined && perf.trackEnvelopes !== null) {
       const teObj = objectValue(perf.trackEnvelopes, "performance.trackEnvelopes");
       const cleanTe = {};
@@ -1759,6 +1767,9 @@ const SCORE_MUSIC_V3_BLOCK = (function () {
     }
     if (p.orchestrationProfile) {
       out.orchestrationProfile = p.orchestrationProfile;
+    }
+    if (p.stylePreset) {
+      out.stylePreset = p.stylePreset;
     }
     if (p.trackEnvelopes) {
       out.trackEnvelopes = {};
@@ -5377,8 +5388,12 @@ const SCORE_MUSIC_V3_BLOCK = (function () {
       const profile = p.orchestrationProfile ||
         (base && base.performance && base.performance.orchestrationProfile) ||
         "pure-acoustic";
+      const stylePreset = p.stylePreset ||
+        (base && base.performance && base.performance.stylePreset) ||
+        undefined;
       return window.DWOneSignal.applyToSong(result, {
         profile,
+        stylePreset,
         seed: Number.isInteger(p.seed) ? p.seed : undefined,
         world: p.world,
         melody: p.melody,

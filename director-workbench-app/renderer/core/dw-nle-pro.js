@@ -384,6 +384,7 @@
       b.type='button';
       b.classList.add('btn','sm');
       b.setAttribute('data-nle-icon','');
+      b.setAttribute('data-no-i18n','1');
       b.setAttribute('aria-label',tr(name));
       if(key)b.setAttribute('aria-keyshortcuts',key);
       b.title=tr(name)+(key?' · '+key:'')+(['I','O'].includes(key)?'  /  '+tr('清除选区')+' · Alt+X':'');
@@ -392,7 +393,15 @@
   }
   function mountHud() {
     const ctrl = document.querySelector('.tl-ctrl');
-    if (!ctrl || document.getElementById('dw_nle_hud')) return;
+    if (!ctrl) return;
+    const existingHud = document.getElementById('dw_nle_hud');
+    if (existingHud) {
+      const grp = existingHud.closest('.dw-tl-tools') || ctrl;
+      if (grp.classList?.contains('dw-tl-tools')) grp.setAttribute('aria-label', tr('时间轴工具'));
+      decorateBar(grp);
+      updateHudState();
+      return;
+    }
     ensureNleStyle();
     const TL_ = gTL();
     if (TL_ && TL_.snap === undefined) TL_.snap = true;

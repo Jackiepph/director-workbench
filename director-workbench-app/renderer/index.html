@@ -2144,18 +2144,18 @@ const ACT = {
   openHistoryGenMenu:()=>{ const el=document.querySelector('[data-act="openHistoryGen"], .dhs-tool-list .navi[title*="历史生成"]'); if(el){el.click();return;} ACT.timeline?.(); },
   view:a=>{ const k=curBoardKey(); if(!k){ toast('当前视图没有卡片板','w'); return; } if(a==='timeline' && !/:0[4567]$/.test(k)){ toast('时间轴用于 05 故事板、06 镜头卡与 07 成片环节','w'); return; } BOARDS[k].view=a; render(); },
   insTab:a=>{ S.insTab=a; S.showRight=true; render(); },
-  keys:()=>modal(S.lang==='en'?'Keyboard Shortcuts':'快捷键速查', `
+  keys:()=>{ const tr=s=>window.DW_I18N?.t?.(s)||s; modal(tr('快捷键速查'), `
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px">
       <div>
-        <div class="sec-h" style="margin:0 0 6px">${S.lang==='en'?'Navigation & Workspace':'导航与工作区'}</div>
-        <table class="t">${[['Ctrl+K','命令面板 / 全局搜索'],['Ctrl+H','导演中枢（项目主页）'],['Ctrl+0 … Ctrl+9','快速切换 00 创意 – 09 配乐'],['Ctrl+B / Ctrl+I','展开 / 收起 左侧栏 / 检查器'],['Ctrl+\\','同时展开 / 收起左右面板'],['Ctrl+Shift+B','收起时切换：轨道条 ↔ 隐藏'],['F11','专家沉浸模式（Esc 退出）'],['Ctrl+,','打开首选项']].map(r=>`<tr><td class="mono">${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>
+        <div class="sec-h" style="margin:0 0 6px">${tr('导航与工作区')}</div>
+        <table class="t">${[['Ctrl+K','命令面板 / 全局搜索'],['Ctrl+H','导演中枢（项目主页）'],['Ctrl+0 … Ctrl+9','快速切换 00 创意 – 09 配乐'],['Ctrl+B / Ctrl+I','展开 / 收起 左侧栏 / 检查器'],['Ctrl+\\','同时展开 / 收起左右面板'],['Ctrl+Shift+B','收起时切换：轨道条 ↔ 隐藏'],['F11','专家沉浸模式（Esc 退出）'],['Ctrl+,','打开首选项']].map(r=>`<tr><td class="mono">${r[0]}</td><td>${tr(r[1])}</td></tr>`).join('')}</table>
       </div>
       <div>
-        <div class="sec-h" style="margin:0 0 6px">${S.lang==='en'?'Timeline (NLE) & Review':'专业时间轴与审片灯箱'}</div>
-        <table class="t">${[['Space / J / K / L','播放暂停 / 倒放 / 停止 / 倍速快进'],['I / O','标记当前镜头入点 / 出点'],['C','剃刀工具：在播放头切分片段'],['[ / ]','微调出点（Shift + [ / ] 调入点）'],['1 / 2 / 3','审片灯箱快速定级（通过 / 待改 / 淘汰）'],['↑ / ↓（聚焦分隔条）','调整时间轴高度（Home 复位）'],['Ctrl+G / Ctrl+U','API 生成 / 手动上传素材'],['Ctrl+Z / Ctrl+Shift+Z','全局撤销 / 重做（含时间轴与画布）']].map(r=>`<tr><td class="mono">${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>
+        <div class="sec-h" style="margin:0 0 6px">${tr('专业时间轴与审片灯箱')}</div>
+        <table class="t">${[['Space / J / K / L','播放暂停 / 倒放 / 停止 / 倍速快进'],['I / O','标记当前镜头入点 / 出点'],['C','剃刀工具：在播放头切分片段'],['[ / ]','微调出点（Shift + [ / ] 调入点）'],['1 / 2 / 3','审片灯箱快速定级（通过 / 待改 / 淘汰）'],['↑ / ↓（聚焦分隔条）','调整时间轴高度（Home 复位）'],['Ctrl+G / Ctrl+U','API 生成 / 手动上传素材'],['Ctrl+Z / Ctrl+Shift+Z','全局撤销 / 重做（含时间轴与画布）']].map(r=>`<tr><td class="mono">${r[0]}</td><td>${tr(r[1])}</td></tr>`).join('')}</table>
       </div>
-    </div>`, undefined, 'wide'),
-  dirs:()=>modal(S.lang==='en'?'Data Directories':'数据目录说明', `<div class="kv"><div>制作库</div><div>当前所选项目根目录（projects\\）</div><div>公共资产库</div><div>跨项目共享资产目录</div><div>本地配置</div><div>%APPDATA%\\DirectorWorkbench\\（云端凭据使用系统级加密存储）</div><div>云端保险库</div><div>本机 PBKDF2-SHA256 + AES-256-GCM 端到端加密后上传至 NAS</div></div>`, undefined, 'sm'),
+    </div>`, undefined, 'wide'); },
+  dirs:()=>{ const tr=s=>window.DW_I18N?.t?.(s)||s; modal(tr('数据目录说明'), `<div class="kv"><div>${tr('制作库')}</div><div>${tr('当前所选项目根目录（projects\\）')}</div><div>${tr('公共资产库')}</div><div>${tr('跨项目共享资产目录')}</div><div>${tr('本地配置')}</div><div>${tr('%APPDATA%\\DirectorWorkbench\\（云端凭据使用系统级加密存储）')}</div><div>${tr('云端保险库')}</div><div>${tr('本机 PBKDF2-SHA256 + AES-256-GCM 端到端加密后上传至 NAS')}</div></div>`, undefined, 'sm'); },
   about:()=>{ const ver=new URLSearchParams(location.search).get('v')||'1.34'; modal(S.lang==='en'?'About Director Workbench':'关于导演工作台', `<p style="font-size:15px;margin:0 0 4px"><b>DWB · Director Workbench</b></p><p style="margin:0 0 8px"><b>导演工作台 · DWB V${esc(ver)}</b></p><p class="hint" style="line-height:1.7">专业影视创作与 AI 制片工作站。覆盖「00 创意 → 08 外部平台」全流程制片管线，内置专业 NLE 时间轴、审片灯箱、制片数据驾驶舱、私有云端协作与权限矩阵、零知识加密配置保险库及手机伴侣端。</p><p class="about-bili" style="margin:10px 0">B站：<a href="https://space.bilibili.com/256773874" target="_blank" rel="noopener">https://space.bilibili.com/256773874</a><br>QQ 交流群：1135832438</p><p class="dim tiny" style="margin-top:8px">Copyright © 2026 二次元bug. All rights reserved.</p>`, undefined, 'sm'); },
   presetPop:(a,el)=>{ const ex=$('#presetpop'); if(ex){ ex.remove(); if(S.presetPop===a){ S.presetPop=null; return; } } S.presetPop=a; renderPresetPop(a, el); },
   presetSave:a=>{ closeAllPop(); presetSave(a); }, presetCompare:a=>{ closeAllPop(); presetCompare(a); },
@@ -6929,7 +6929,7 @@ document.addEventListener('dblclick',e=>{ if(e.target.closest&&e.target.closest(
     saveStrip(o);
     S.hideStageStrip=!cur;
     render();
-    toast((!cur?(S.lang==='en'?'Stage overview collapsed':'环节概况已折叠'):(S.lang==='en'?'Stage overview expanded':'环节概况已展开')));
+    toast(window.DW_I18N?.t?.(!cur?'环节概况已折叠':'环节概况已展开')||(!cur?'环节概况已折叠':'环节概况已展开'));
   };
   /* seed S.hideStageStrip */
   S.hideStageStrip = stageStripCollapsed();
@@ -6960,7 +6960,8 @@ document.addEventListener('dblclick',e=>{ if(e.target.closest&&e.target.closest(
     window.xbarHTML = function(){
       let h=_xbar.apply(this, arguments);
       const col=stageStripCollapsed();
-      const lab=S.lang==='en'?(col?'▾ Overview':'▴ Overview'):(col?'▾ 环节概况':'▴ 环节概况');
+      const tr=s=>window.DW_I18N?.t?.(s)||s;
+      const lab=col?tr('▾ 环节概况'):tr('▴ 环节概况');
       return h + ` <button class="btn sm" data-act="toggleStageStrip">${lab}</button>`;
     };
   }
@@ -6970,21 +6971,15 @@ document.addEventListener('dblclick',e=>{ if(e.target.closest&&e.target.closest(
   ACT.prefsOpen = function(a){
     const sec = ['provider','apiModels','api'].includes(a)?'api':String(a||'lang');
     const lang = S.lang||'zh';
-    const L = (k)=>(S.lang==='en'?({
-      prefs:'Preferences', lang:'Appearance & Language', cloud:'Cloud & Sync', api:'API & Models', storage:'Storage', explorer:'Data Folder',
-      langZh:'简体中文', langEn:'English', close:'Close', apply:'Apply',
-      storageHint:'Open the storage usage panel (suggestions only; nothing is deleted automatically).',
-      explorerHint:'Reveal the current project folder in File Explorer.',
-      openStorage:'Open storage…', openFolder:'Open current project folder',
-      providerHint:'Open Provider / Agent / routing / fallback panels.'
-    }[k]):({
+    const tr=s=>window.DW_I18N?.t?.(s)||s;
+    const L = (k)=>tr(({
       prefs:'首选项', lang:'外观与语言', cloud:'云端与协作', api:'API 配置', storage:'存储占用', explorer:'数据目录',
       langZh:'简体中文', langEn:'English', close:'关闭', apply:'应用',
       storageHint:'打开存储占用面板（只给建议，不会自动删除）。',
       explorerHint:'在资源管理器中打开当前项目文件夹。',
       openStorage:'打开存储占用…', openFolder:'打开当前项目文件夹',
       providerHint:'打开 Provider / Agent / 路由 / 降级面板。'
-    }[k]))||k;
+    }[k])||k);
     modal(L('prefs'), `
       <div class="prefs-layout">
         <div class="prefs-nav">
@@ -7023,22 +7018,22 @@ document.addEventListener('dblclick',e=>{ if(e.target.closest&&e.target.closest(
           closeModal();
           if(tv!==S.theme) ACT.theme(tv);
           if(lv!==S.lang) ACT.setLang(lv);
-          else { render(); toast(S.lang==='en'?'Appearance updated':'外观设置已保存','ok'); }
+          else { render(); toast(tr('外观设置已保存'),'ok'); }
         };
       } else if(cur==='cloud'){
         const cs=window.DW_CLOUD_UI?.getState?.()||{};
         const isCloud=!!(cs.session&&cs.session.user)||cs.config?.mode==='cloud';
-        const userTxt=cs.session?.user?`${cs.session.user.displayName||cs.session.user.username} (@${cs.session.user.username})`:(S.lang==='en'?'Not signed in':'未登录');
-        body.innerHTML=`<div class="sec-h" style="margin-left:0">${S.lang==='en'?'Work Mode & NAS Cloud Sync':'工作模式与 NAS 云端协作'}</div>
-          <div class="dim tiny" style="margin-bottom:12px;line-height:1.6">随时在「纯本地单机模式」与「云端协作模式」之间一键切换。开启云端后支持手机备忘录同步、跨电脑加密备份与团队分环节权限。</div>
+        const userTxt=cs.session?.user?`${cs.session.user.displayName||cs.session.user.username} (@${cs.session.user.username})`:tr('未登录');
+        body.innerHTML=`<div class="sec-h" style="margin-left:0">${tr('工作模式与 NAS 云端协作')}</div>
+          <div class="dim tiny" style="margin-bottom:12px;line-height:1.6">${tr('随时在「纯本地单机模式」与「云端协作模式」之间一键切换。开启云端后支持手机备忘录同步、跨电脑加密备份与团队分环节权限。')}</div>
           <div class="kv" style="margin-bottom:14px">
-            <div>当前模式</div><div><b>${isCloud?'云端协作模式':'本地单机模式'}</b></div>
-            <div>服务器地址</div><div class="mono">${esc(cs.config?.serverUrl||'尚未配置')}</div>
-            <div>当前账号</div><div>${esc(userTxt)}</div>
+            <div>${tr('当前模式')}</div><div><b>${isCloud?tr('云端协作模式'):tr('本地单机模式')}</b></div>
+            <div>${tr('服务器地址')}</div><div class="mono">${esc(cs.config?.serverUrl||tr('尚未配置'))}</div>
+            <div>${tr('当前账号')}</div><div>${esc(userTxt)}</div>
           </div>
           <div class="ovw-act" style="gap:8px;flex-wrap:wrap">
-            <button class="btn pr" id="prefs_cloud_open">${S.lang==='en'?'Open Cloud & Team Center…':'打开云端同步与团队协作中心…'}</button>
-            <button class="btn" id="prefs_cloud_toggle">${isCloud?(S.lang==='en'?'Switch to Local Mode':'切换为本地单机模式'):(S.lang==='en'?'Enable Cloud Mode':'切换为云端协作模式')}</button>
+            <button class="btn pr" id="prefs_cloud_open">${tr('打开云端同步与团队协作中心…')}</button>
+            <button class="btn" id="prefs_cloud_toggle">${isCloud?tr('切换为本地单机模式'):tr('切换为云端协作模式')}</button>
           </div>`;
         $('#prefs_cloud_open',m).onclick=()=>{ closeModal(); window.DW_CLOUD_UI?.openModal?.('auth'); };
         $('#prefs_cloud_toggle',m).onclick=()=>{ closeModal(); window.DW_CLOUD_UI?.setMode?.(isCloud?'local':'cloud'); };
@@ -7113,37 +7108,23 @@ document.addEventListener('dblclick',e=>{ if(e.target.closest&&e.target.closest(
       std:'Standard', expert:'Expert (immersive)', custom:'Custom…'
     }
   };
-  function T(k){ return (I18N[S.lang]||I18N.zh)[k]||(I18N.zh[k]||k); }
+  function T(k){
+    const zh = I18N.zh[k] || k;
+    if (S.lang === 'zh' || !S.lang) return zh;
+    if (S.lang === 'en' && I18N.en[k]) return I18N.en[k];
+    return window.DW_I18N?.t?.(zh) || (I18N[S.lang]?.[k]) || zh;
+  }
   window.__T = T;
 
   function applyChromeI18n(){
-    /* top menus already handled by part20 MENU_EN; expand item labels when EN */
-    if(S.lang!=='en'){
-      MENUS.forEach(m=>{ if(m._zh) m.m=m._zh; (m.items||[]).forEach(it=>{ if(it&&it._zh) it.t=it._zh; }); });
-      return;
-    }
-    const ITEM={
-      '新建创意':'New Idea','新建项目…':'New Project…','打开创意 / 项目文件夹…':'Open Idea / Project Folder…','最近打开':'Recent','项目管理…':'Manage Projects…','回到启动页':'Start Page',
-      '导出…':'Export…','审查':'Review','改动影响范围…':'Impact Rules…','历史':'History','首选项…':'Preferences…','退出':'Quit',
-      '撤销':'Undo','重做':'Redo','剪切':'Cut','复制':'Copy','粘贴':'Paste','全选当前面板':'Select All','取消选择':'Clear Selection','命令面板 / 全局搜索…':'Command Palette…',
-      '项目主页（导演中枢）':'Director Hub','导演意图卡':'Director Intent','孵化为项目…':'Incubate to Project…','搁置 / 恢复':'Shelve / Restore','项目设置…':'Project Settings…','关闭项目':'Close Project',
-      '00 创意':'00 Idea','01 导演意图':'01 Director Intent','02 剧本':'02 Script','03 分镜头脚本':'03 Shot Script','04 资产':'04 Assets','05 故事板':'05 Storyboard','06 镜头卡':'06 Shot Cards','07 成片':'07 Final Cut','08 外部平台':'08 External','09 配乐':'09 Scoring',
-      'API 生成…':'API Generate…','手动上传…':'Upload…','新建空白卡片':'New Blank Card',
-      '公共资产库（跨项目共享）…':'Public Asset Library…','提示词库…':'Prompt Library…','API 用量统计':'API Usage','历史生成记录':'Generation History',
-      '打开全局日历':'Open Global Calendar','日历视图':'Calendar Views',
-      '云端同步与团队协作中心…':'Cloud & Team Center…','灵感收件箱（手机同步）':'Mobile Idea Inbox','项目同步与网盘备份':'Project Sync & Backup','加密配置保险库':'Encrypted Config Vault',
-      '切换为云端协作模式':'Switch to Cloud Mode','切换为本地单机模式':'Switch to Local Mode',
-      '左侧栏':'Left Sidebar','检查器':'Inspector','左右面板一起':'Toggle Both Panes','状态栏':'Status Bar','收起时保留轨道条':'Keep Rail When Collapsed','环节概况条':'Stage Strip',
-      '卡片板 / 列表':'Board / List','时间轴':'Timeline','卡片显示模式':'Card Display Mode','重置布局（回到标准模式）':'Reset Layout',
-      '外观主题':'Theme','界面语言':'Language','缩放':'Zoom','快捷键':'Shortcuts','数据目录说明':'Data Directories','查看日志':'View Logs','关于':'About'
-    };
+    /* Restore canonical Chinese source first, then translate cleanly to en / ja / ko via DW_I18N */
     MENUS.forEach(m=>{
       if(!m._zh) m._zh=m.m;
-      m.m = ({'文件':'File','编辑':'Edit','项目':'Project','环节':'Stages','工具':'Tools','协作':'Cloud','视图':'View','帮助':'Help'})[m._zh]||m._zh;
+      m.m = S.lang==='zh'||!S.lang ? m._zh : (window.DW_I18N?.t?.(m._zh) || m._zh);
       (m.items||[]).forEach(it=>{
         if(!it||typeof it!=='object'||!it.t) return;
         if(!it._zh) it._zh=it.t;
-        it.t = ITEM[it._zh]||it._zh;
+        it.t = S.lang==='zh'||!S.lang ? it._zh : (window.DW_I18N?.t?.(it._zh) || it._zh);
       });
     });
   }
@@ -7237,8 +7218,9 @@ document.addEventListener('dblclick',e=>{ if(e.target.closest&&e.target.closest(
       const h=stageHealth(P,s.k);
       return {k:s.k,n:s.n,later:!!s.later, pend:h.cc.pend||0, stale:h.cc.stale||0, ok:h.cc.ok||0, health:h.health, nCards:h.cs.length};
     });
-    const pub={k:'pub',n:S.lang==='en'?'Public library':'公共资产库',health:'ok'};
-    const ext={k:'ext',n:S.lang==='en'?'External platforms':'外部平台',health:'ok'};
+    const tr=s=>window.DW_I18N?.t?.(s)||s;
+    const pub={k:'pub',n:tr('公共资产库'),health:'ok'};
+    const ext={k:'ext',n:tr('外部平台'),health:'ok'};
     const W=920,H=340;
     const layout=[
       {k:'00',x:40,y:40},{k:'01',x:160,y:40},{k:'02',x:280,y:40},
@@ -7272,13 +7254,13 @@ document.addEventListener('dblclick',e=>{ if(e.target.closest&&e.target.closest(
       const inh=inherit.some(([x,y])=>x===a&&y===b);
       return `<path d="M${A.x+140},${A.y+28} C${A.x+180},${A.y+28} ${B.x-40},${B.y+28} ${B.x},${B.y+28}" fill="none" stroke="${inh?'#36b6a6':'#3a3e46'}" stroke-width="${inh?2:1}" stroke-dasharray="${inh?'':'4 3'}" opacity=".85"/>`;
     }).join('');
-    return `<div class="panel full mm-panel"><h3>${T('mindmap')}<span class="a hint">${S.lang==='en'?'Single-click summary · Double-click enter stage':'单击概况 · 双击进入环节'}</span></h3>
+    return `<div class="panel full mm-panel"><h3>${T('mindmap')}<span class="a hint">${tr('单击概况 · 双击进入环节')}</span></h3>
       <div class="mm-wrap"><svg class="mm-svg" viewBox="0 0 ${W} ${H}" width="100%" height="${H}">
         <defs><marker id="mmArrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#36b6a6"/></marker></defs>
         ${lines}
         ${allNodes.map(nodeEl).join('')}
       </svg></div>
-      <div class="mm-leg">${[['ok','#36b6a6',S.lang==='en'?'Healthy':'健康'],['stale','#e8982a',S.lang==='en'?'Stale':'待重审'],['pend','#e85a5a',S.lang==='en'?'Pending review':'待审']].map(([k,c,l])=>`<span class="dl"><i style="background:${c}"></i>${l}</span>`).join('')}</div>
+      <div class="mm-leg">${[['ok','#36b6a6',tr('健康')],['stale','#e8982a',tr('待重审')],['pend','#e85a5a',tr('待审')]].map(([k,c,l])=>`<span class="dl"><i style="background:${c}"></i>${l}</span>`).join('')}</div>
     </div>`;
   }
 
@@ -7301,8 +7283,9 @@ document.addEventListener('dblclick',e=>{ if(e.target.closest&&e.target.closest(
     const now=Date.now();
     if(now-_mmLast<320 && S._mmPrev===a){ ACT.mmEnter(a); _mmLast=0; return; }
     _mmLast=now; S._mmPrev=a;
-    if(a==='pub'){ ovSet({type:'text', title:T('mindmap'), body:S.lang==='en'?'Public asset library feedback loop.':'公共资产库反馈回路。'}); return; }
-    if(a==='ext'){ ovSet({type:'text', title:T('mindmap'), body:S.lang==='en'?'External platform feedback.':'外部平台反馈回路。'}); return; }
+    const tr=s=>window.DW_I18N?.t?.(s)||s;
+    if(a==='pub'){ ovSet({type:'text', title:T('mindmap'), body:tr('公共资产库反馈回路。')}); return; }
+    if(a==='ext'){ ovSet({type:'text', title:T('mindmap'), body:tr('外部平台反馈回路。')}); return; }
     const P=curProject(); if(!P) return;
     const h=stageHealth(P,a); const s=STAGES.find(x=>x.k===a);
     const body = `${s?s.k+' '+s.n:a}\n${T('pending')}: ${h.cc.pend} · ${T('restale')}: ${h.cc.stale} · ${T('passed')}: ${h.cc.ok}\n${S.lang==='en'?'Cards':'卡片'}: ${h.cs.length}`;
@@ -7328,15 +7311,17 @@ document.addEventListener('dblclick',e=>{ if(e.target.closest&&e.target.closest(
     if(S._mmSummary && !S.focus){
       const tabs=[['lineage',T('lineage')],['notes',T('notes')],['agent',T('agentTab')],['hist',T('hist')]];
       const sum=S._mmSummary;
-      let b=`<div class="ins-h">${esc(sum.title)}</div><div class="hint">${S.lang==='en'?'Pipeline node summary':'流程节点概况'}</div>
+      const tr=s=>window.DW_I18N?.t?.(s)||s;
+      let b=`<div class="ins-h">${esc(sum.title)}</div><div class="hint">${tr('流程节点概况')}</div>
         <pre class="mono" style="white-space:pre-wrap;font-size:12px;color:var(--tx)">${esc(sum.text)}</pre>
-        <button class="btn pr" data-act="mmEnter" data-a="${sum.k}">${S.lang==='en'?'Enter stage':'进入环节'}</button>`;
+        <button class="btn pr" data-act="mmEnter" data-a="${sum.k}">${tr('进入环节')}</button>`;
       return `<div class="ins"><div class="tabs">${tabs.map(t=>`<button class="${S.insTab===t[0]?'on':''}" data-act="insTab" data-a="${t[0]}">${t[1]}</button>`).join('')}</div><div class="ins-b">${b}</div></div>`;
     }
     let html = _ri2.apply(this, arguments);
-    if(typeof html==='string' && S.lang==='en'){
-      html=html.replace(/>版本</g,'>Version<').replace(/>导演备注</g,'>Director notes<')
-        .replace(/>Agent 预审</g,'>Agent review<').replace(/>历史时间线</g,'>History<');
+    if(typeof html==='string' && S.lang && S.lang!=='zh'){
+      const tr=s=>window.DW_I18N?.t?.(s)||s;
+      html=html.replace(/>版本</g,`>${tr('版本')}<`).replace(/>导演备注</g,`>${tr('导演备注')}<`)
+        .replace(/>Agent 预审</g,`>${tr('Agent 预审')}<`).replace(/>历史时间线</g,`>${tr('历史')}<`);
     }
     return html;
   };

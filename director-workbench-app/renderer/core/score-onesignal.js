@@ -42,6 +42,107 @@
   });
 
   const PROFILE_IDS = Object.freeze(['pure-acoustic', 'trailer-epic', 'modern-hybrid']);
+
+  const STYLE_PRESETS = Object.freeze({
+    'balanced': {
+      id: 'balanced',
+      styleId: 6,
+      name: '多幕平衡',
+      short: '多幕平衡',
+      defaultBpm: 120,
+      world: null,
+      rootMidi: 62,
+      space: null,
+      desc: '自动跟随全片多幕情绪起伏的均衡电影连奏'
+    },
+    'layered-pulse': {
+      id: 'layered-pulse',
+      styleId: 0,
+      name: '逐层增压',
+      short: '逐层增压',
+      defaultBpm: 96,
+      world: 'scifi',
+      rootMidi: 62,
+      space: 21,
+      desc: '脉冲钢琴起手，声部沿时间轴逐层叠加至史诗弦乐高潮'
+    },
+    'flowing-lullaby': {
+      id: 'flowing-lullaby',
+      styleId: 1,
+      name: '流动童谣',
+      short: '流动童谣',
+      defaultBpm: 98,
+      world: 'pentatonic',
+      rootMidi: 60,
+      space: 22,
+      desc: '温暖治愈大调流动钢琴分解与轻盈竖琴，柔美弦乐托底'
+    },
+    'intimate-silence': {
+      id: 'intimate-silence',
+      styleId: 2,
+      name: '近景留白',
+      short: '近景留白',
+      defaultBpm: 82,
+      world: 'lyrical',
+      rootMidi: 60,
+      space: 26,
+      desc: '半速柔音毡琴与深沉大提琴轻叹，极简静谧留出充分呼吸空间'
+    },
+    'fractured-signal': {
+      id: 'fractured-signal',
+      styleId: 3,
+      name: '失谐脉冲',
+      short: '失谐脉冲',
+      defaultBpm: 108,
+      world: 'suspense',
+      rootMidi: 60,
+      space: 19,
+      desc: '冷峻小调非对称切分脉冲与冰晶竖琴泛音，营造现代张力'
+    },
+    'syncopated-impact': {
+      id: 'syncopated-impact',
+      styleId: 4,
+      name: '错拍冲击',
+      short: '错拍冲击',
+      defaultBpm: 118,
+      world: 'scifi',
+      rootMidi: 62,
+      space: 18,
+      desc: '3+3+2 错拍重音强势推进，钢琴低音与弦乐紧扣动感节拍'
+    },
+    'descending-strings': {
+      id: 'descending-strings',
+      styleId: 5,
+      name: '下行回忆',
+      short: '下行回忆',
+      defaultBpm: 88,
+      world: 'suspense',
+      rootMidi: 62,
+      space: 23,
+      desc: '宿命下行低音循环驱动双席深情弦乐与延时延留小提琴咏叹'
+    }
+  });
+
+  const STYLE_PRESET_IDS = Object.freeze([
+    'balanced',
+    'layered-pulse',
+    'flowing-lullaby',
+    'intimate-silence',
+    'fractured-signal',
+    'syncopated-impact',
+    'descending-strings'
+  ]);
+
+  const STYLE_ID_TO_PRESET = Object.freeze([
+    'layered-pulse',
+    'flowing-lullaby',
+    'intimate-silence',
+    'fractured-signal',
+    'syncopated-impact',
+    'descending-strings',
+    'balanced'
+  ]);
+
   const TEXTURES = Object.freeze(['normal', 'half', 'accel']);
   const TEXTURE_NAMES = Object.freeze({ normal: '流淌', half: '半速', accel: '加速' });
 
@@ -119,7 +220,12 @@
     bVImaj9: { b: 8,  c: 8,  n: [0, 3, 7, 10],  m: [8, 15],  h: [0, 8, 12, 15],  v: 12 },
     bVIIadd9:{ b: 10, c: 10, n: [2, 5, 10, 12], m: [5, 14],  h: [2, 10, 12, 14], v: 14 },
     iv9:     { b: 5,  c: 5,  n: [0, 5, 8, 15],  m: [5, 12],  h: [0, 5, 8, 15],   v: 12 },
-    v7:      { b: 7,  c: 7,  n: [2, 7, 10, 14], m: [7, 14],  h: [2, 7, 10, 14],  v: 14 }
+    v7:      { b: 7,  c: 7,  n: [2, 7, 10, 14], m: [7, 14],  h: [2, 7, 10, 14],  v: 14 },
+    // Lament Descending Bass Chords (monotonic 1 -> b7 -> b6 -> 5: D3 -> C3 -> Bb2 -> A2)
+    i9_lam:  { b: 12, c: 19, n: [0, 3, 7, 14],  m: [7, 15],  h: [0, 7, 12, 15],  v: 12 },
+    bVII_lam:{ b: 10, c: 17, n: [0, 3, 7, 10],  m: [7, 14],  h: [2, 7, 10, 14],  v: 10 },
+    bVI_lam: { b: 8,  c: 15, n: [0, 3, 7, 10],  m: [5, 12],  h: [0, 7, 10, 15],  v: 10 },
+    V7_lam:  { b: 7,  c: 14, n: [1, 4, 7, 12],  m: [4, 12],  h: [1, 7, 10, 14],  v: 9  }
   };
 
   const THEME_WORLDS = {
@@ -196,7 +302,7 @@
   function resolveChord(name, rootMidi) {
     const tpl = CHORD_TEMPLATES[name] || CHORD_TEMPLATES.Iadd9;
     const bassBase = rootMidi - 24; // e.g., D4 (62) -> D2 (38)
-    const bass = clamp(bassBase + tpl.b, 36, 52);
+    const bass = clamp(bassBase + tpl.b, 36, 55);
     const cello = clamp(bassBase + tpl.c, 40, 62);
     const notes = tpl.n.map(off => clamp(rootMidi + off, 55, 79));
     const mid = tpl.m.map(off => clamp(rootMidi - 12 + off, 50, 71));
@@ -206,8 +312,19 @@
     return { bass, cello, notes, mid, arpHarp, vln, horn };
   }
 
-  function detectWorld(song, opts) {
+  function normalizeStylePreset(preset, song) {
+    if (typeof preset === 'number' && Number.isInteger(preset) && preset >= 0 && preset < STYLE_ID_TO_PRESET.length) {
+      return STYLE_ID_TO_PRESET[preset];
+    }
+    if (typeof preset === 'string' && STYLE_PRESETS[preset]) return preset;
+    const p = song && song.performance;
+    if (p && typeof p.stylePreset === 'string' && STYLE_PRESETS[p.stylePreset]) return p.stylePreset;
+    return 'balanced';
+  }
+
+  function detectWorld(song, opts, presetCfg) {
     if (opts && opts.world && THEME_WORLDS[opts.world]) return THEME_WORLDS[opts.world];
+    if (presetCfg && presetCfg.world && THEME_WORLDS[presetCfg.world]) return THEME_WORLDS[presetCfg.world];
     const text = [song.summary || '', ...(song.cues || []).map(q => q.label || '')].join(' ').toLowerCase();
     if (/国风|古风|东方|山水|江南|五声|童谣|田园|pentatonic/.test(text)) return THEME_WORLDS.pentatonic;
     if (/科幻|星轨|太空|赛博|未来|机械|矩阵|neural|cyber|scifi|space/.test(text)) return THEME_WORLDS.scifi;
@@ -366,25 +483,50 @@
     const isEpic = profileId === 'trailer-epic';
     const isModern = profileId === 'modern-hybrid';
 
-    // Single unified breathing pulse! (Keep user's BPM if reasonable, else 120 BPM standard!)
-    const rawBpm = Number(opts.bpm || song.bpm || 120);
-    const bpm = clamp(Math.round(rawBpm >= 72 && rawBpm <= 140 ? rawBpm : 120), 72, 140);
+    const prevPerf = song.performance && song.performance.version === 3 ? song.performance : null;
+    const prevPresetId = prevPerf && prevPerf.stylePreset && STYLE_PRESETS[prevPerf.stylePreset]
+      ? prevPerf.stylePreset
+      : (prevPerf ? 'balanced' : null);
+    const stylePresetId = normalizeStylePreset(
+      opts.stylePreset !== undefined ? opts.stylePreset : (opts.preset !== undefined ? opts.preset : undefined),
+      song
+    );
+    const presetCfg = STYLE_PRESETS[stylePresetId];
+    const presetChanged = Boolean(
+      (opts.stylePreset !== undefined || opts.preset !== undefined) && prevPresetId !== stylePresetId
+    );
+    const isLayered = stylePresetId === 'layered-pulse';
+    const isLullaby = stylePresetId === 'flowing-lullaby';
+    const isIntimate = stylePresetId === 'intimate-silence';
+    const isFractured = stylePresetId === 'fractured-signal';
+    const isSyncopated = stylePresetId === 'syncopated-impact';
+    const isDescending = stylePresetId === 'descending-strings';
+
+    // Single unified breathing pulse! Adopt preset's signature BPM when switching styles unless explicit opts.bpm is given.
+    const defaultBpm = presetCfg.defaultBpm || 120;
+    const rawBpm = Number(
+      opts.bpm !== undefined
+        ? opts.bpm
+        : (presetChanged ? defaultBpm : (song.bpm || defaultBpm))
+    );
+    const bpm = clamp(Math.round(rawBpm >= 72 && rawBpm <= 140 ? rawBpm : defaultBpm), 72, 140);
     const BEAT = 60 / bpm;
     const BAR = BEAT * 4;
     const totalBars = Math.max(1, Math.ceil(dur / BAR));
 
     // Seed & Key/World Selection (deterministic & reproducible!)
-    const prevPerf = song.performance && song.performance.version === 3 ? song.performance : null;
     const seed = (Number.isInteger(opts.seed) ? opts.seed
       : (prevPerf && Number.isInteger(prevPerf.seed) ? prevPerf.seed
       : (20261235 + (Number(song.variant) || 0) * 1009))) >>> 0;
-    const world = detectWorld(song, opts);
+    const world = detectWorld(song, opts, presetCfg);
 
-    // Choose musical tonic around C4..F4 (default D4 = 62 for radiant ONE SIGNAL clarity!)
+    // Choose musical tonic around C4..F4 (preset-anchored default or canonical D4 = 62)
     const keyCandidates = [62, 60, 65, 64, 59]; // D4, C4, F4, E4, B3
     const rootMidi = Number.isInteger(opts.keyRoot)
       ? clamp(60 + ((opts.keyRoot % 12 + 12) % 12), 57, 67)
-      : (seed === 20261235 ? 62 : keyCandidates[(seed + (Number(song.variant) || 0)) % keyCandidates.length]);
+      : (stylePresetId !== 'balanced' && seed === 20261235
+        ? presetCfg.rootMidi
+        : (seed === 20261235 ? 62 : keyCandidates[(seed + (Number(song.variant) || 0)) % keyCandidates.length]));
 
     const theme = buildThemeBank(seed, world, rootMidi);
 
@@ -548,14 +690,23 @@
     const inAccelRange = (t) => accelCues.some(q => t >= q.at - 0.05 && t < q.end - 0.05);
 
     // Precompute bar states across the single unified grid
+    const lamentProg = ['i9_lam', 'bVII_lam', 'bVI_lam', 'V7_lam'];
     const barStates = [];
     for (let b = 0; b < totalBars; b++) {
       const t = b * BAR;
       const q = cueAt(Math.min(dur - 0.01, t + BAR * 0.35));
       const mood = q.mood;
-      const progKey = q.joy ? 'joy' : (world.progs[mood] ? mood : 'warm');
-      const prog = world.progs[progKey];
-      const chName = prog[b % prog.length];
+      let chName;
+      if (isDescending && !q.joy && mood !== 'coda') {
+        chName = lamentProg[b % 4];
+      } else if (isLayered && !q.joy && mood !== 'coda') {
+        const layerProg = ['i9', 'bVImaj9', 'bVIIadd9', 'IVmaj9', 'i9', 'bVIIadd9', 'IVmaj9', 'Vadd9'];
+        chName = layerProg[b % layerProg.length];
+      } else {
+        const progKey = q.joy ? 'joy' : (world.progs[mood] ? mood : 'warm');
+        const prog = world.progs[progKey];
+        chName = prog[b % prog.length];
+      }
       barStates.push({ b, t, q, mood, chName, ch: resolveChord(chName, rootMidi) });
     }
 
@@ -581,50 +732,127 @@
       const isTense = mood === 'tense';
       const lvl = clamp(0.45 + 0.55 * q.level, 0.32, 1.04);
       const barLimit = nextSilenceStart(t);
+      const posP = totalBars > 1 ? b / (totalBars - 1) : 0.5;
+      // Progressive build stage for `layered-pulse` (0: intro pulse, 1: mid layers, 2: full surge, 3: broad tail)
+      const layerStage = !isLayered ? 2 : (posP < 0.24 ? 0 : posP < 0.56 ? 1 : posP < 0.90 ? 2 : 3);
 
       // --- TR 1: CONTINUOUS LEGATO BASS FOUNDATION ---
-      const bassV = (isCoda ? (isLast ? 0.24 : 0.32) : isClimax ? 0.46 : isTense ? 0.42 : isJoy ? 0.38 : isHalf || isDlg ? 0.30 : 0.36) * lvl;
+      let bassV = (isCoda ? (isLast ? 0.24 : 0.32) : isClimax ? 0.46 : isTense ? 0.42 : isJoy ? 0.38 : isHalf || isDlg ? 0.30 : 0.36) * lvl;
+      if (isIntimate) bassV *= 0.80;
+      else if (isDescending) bassV *= 1.12;
+      else if (isLayered) bassV *= (0.76 + 0.32 * Math.min(1, posP * 1.25));
+
       if (isModern && !isCoda && !isDlg) {
-        add(1, t, BEAT * 1.85, ch.bass, bassV * 1.15, 'subBass', { maxEnd: barLimit });
-        add(1, t + BEAT * 2.5, BEAT * 1.45, ch.bass, bassV * 0.95, 'subBass', { maxEnd: barLimit });
+        if (isSyncopated && !isHalf) {
+          add(1, t, BEAT * 1.35, ch.bass, bassV * 1.22, 'subBass', { maxEnd: barLimit });
+          add(1, t + BEAT * 1.5, BEAT * 1.30, ch.bass, bassV * 1.10, 'subBass', { maxEnd: barLimit });
+          add(1, t + BEAT * 3.0, BEAT * 0.95, ch.bass, bassV * 1.15, 'subBass', { maxEnd: barLimit });
+        } else if (isFractured && !isHalf) {
+          add(1, t, BEAT * 1.40, ch.bass, bassV * 1.16, 'subBass', { maxEnd: barLimit });
+          add(1, t + BEAT * 1.5, BEAT * 0.85, ch.bass, bassV * 0.95, 'subBass', { maxEnd: barLimit });
+          add(1, t + BEAT * 2.5, BEAT * 1.35, ch.bass, bassV * 1.05, 'subBass', { maxEnd: barLimit });
+        } else {
+          add(1, t, BEAT * 1.85, ch.bass, bassV * 1.15, 'subBass', { maxEnd: barLimit });
+          add(1, t + BEAT * 2.5, BEAT * 1.45, ch.bass, bassV * 0.95, 'subBass', { maxEnd: barLimit });
+        }
       } else {
-        addLegatoBar(1, t, ch.bass, bassV, 'cello', { maxEnd: barLimit, anchor: b === 0 || q !== prevQ });
-        if ((isClimax || isTense || isEpic) && !isDlg && !isCoda) {
+        addLegatoBar(1, t, ch.bass, bassV, 'cello', {
+          maxEnd: barLimit,
+          noRebow: isIntimate,
+          anchor: b === 0 || q !== prevQ || (isDescending && b % 4 === 0)
+        });
+        if (isSyncopated && !isDlg && !isCoda && !isHalf) {
+          // 3+3+2 tresillo punchy acoustic bass accent (pure acoustic kinetic drive!)
+          add(1, t, BEAT * 1.35, ch.bass, bassV * 0.88, 'piano', { cutoff: 5200, maxEnd: barLimit });
+          add(1, t + BEAT * 1.5, BEAT * 1.30, ch.bass, bassV * 0.80, 'piano', { cutoff: 5200, maxEnd: barLimit });
+          add(1, t + BEAT * 3.0, BEAT * 0.95, ch.bass, bassV * 0.84, 'piano', { cutoff: 5200, maxEnd: barLimit });
+        } else if (isFractured && !isDlg && !isCoda && !isHalf) {
+          add(1, t, BEAT * 1.25, ch.bass, bassV * 0.74, 'piano', { cutoff: 4800, maxEnd: barLimit });
+          add(1, t + BEAT * 2.5, BEAT * 1.20, ch.bass, bassV * 0.66, 'piano', { cutoff: 4800, maxEnd: barLimit });
+        } else if ((isClimax || isTense || isEpic || (isLayered && layerStage >= 2)) && !isDlg && !isCoda && !isIntimate) {
           add(1, t, BEAT * 2.1, ch.bass, bassV * 0.72, 'piano', { cutoff: 5800, maxEnd: barLimit });
-          if (isClimax) add(1, t + BEAT * 2, BEAT * 2.1, ch.bass, bassV * 0.64, 'piano', { cutoff: 5800, maxEnd: barLimit });
+          if (isClimax || (isLayered && layerStage === 2)) {
+            add(1, t + BEAT * 2, BEAT * 2.1, ch.bass, bassV * 0.64, 'piano', { cutoff: 5800, maxEnd: barLimit });
+          }
         }
       }
 
-      // --- TR 2: WARM LEGATO CELLO BODY + LIQUID 4-BEAT HARP & AUTO TRANSITION GLISSANDOS ---
-      const bodyV = (isCoda ? 0.26 : isClimax ? 0.40 : isTense ? 0.36 : isHalf || isDlg ? 0.25 : 0.32) * lvl;
-      if (!isModern) {
-        addLegatoBar(2, t, ch.cello, bodyV, 'cello', { maxEnd: barLimit });
+      // --- TR 2: WARM LEGATO CELLO BODY + LIQUID HARP & AUTO TRANSITION GLISSANDOS ---
+      let bodyV = (isCoda ? 0.26 : isClimax ? 0.40 : isTense ? 0.36 : isHalf || isDlg ? 0.25 : 0.32) * lvl;
+      if (isDescending) bodyV *= 1.18;
+      else if (isIntimate) bodyV *= 0.74;
+      if (!isModern && (!isLayered || layerStage >= 1 || totalBars <= 4)) {
+        if (!isIntimate || b % 2 === 0 || isClimax) {
+          addLegatoBar(2, t, ch.cello, bodyV, 'cello', { maxEnd: barLimit, noRebow: isIntimate });
+        }
       }
 
       const bigEntry = b > 0 && (
         (isJoy && !prevQ.joy) ||
         (isClimax && prevQ.mood !== 'climax' && prevQ.mood !== 'grand') ||
+        (isLayered && (b === Math.floor(totalBars * 0.25) || b === Math.floor(totalBars * 0.58))) ||
         (mood === 'warm' && (prevQ.mood === 'calm' || prevQ.mood === 'tense') && !isDlg)
       );
-      const preLift = !isLast && !nextQ.silence && (
+      const preLift = !isLast && !nextQ.silence && !isIntimate && (
         (nextQ.joy && !isJoy) ||
         (nextQ.mood === 'climax' && mood !== 'climax') ||
         (nextQ.texture === 'accel' && q.texture !== 'accel')
       );
+      const hVoice = isModern ? 'synthPluck' : 'harp';
 
-      if (bigEntry && !isDlg) {
-        addHarpGliss(t, Math.min(0.68, BAR * 0.36), (isClimax ? 0.48 : 0.44) * lvl, isJoy);
+      if (bigEntry && !isDlg && !isIntimate) {
+        addHarpGliss(t, Math.min(0.68, BAR * 0.36), (isClimax ? 0.48 : 0.44) * lvl, isJoy || isLullaby);
       } else if (preLift && !isDlg) {
-        addHarpGliss(t + BEAT * 2.0, Math.min(0.95, BAR * 0.48), 0.45 * lvl, nextQ.joy);
+        addHarpGliss(t + BEAT * 2.0, Math.min(0.95, BAR * 0.48), 0.45 * lvl, nextQ.joy || isLullaby);
       } else if (isCoda) {
-        if (!isLast) addHarpGliss(t + 0.25, Math.min(0.92, BAR * 0.46), 0.34 * lvl, false);
-      } else if (isHalf) {
-        add(2, t + 0 * BEAT, BEAT * 2.2, ch.arpHarp[0], 0.25 * lvl, isModern ? 'bell' : 'harp', { panOff: -0.08, maxEnd: barLimit });
-        add(2, t + 2 * BEAT, BEAT * 2.2, ch.arpHarp[2], 0.23 * lvl, isModern ? 'bell' : 'harp', { panOff: 0.08, maxEnd: barLimit });
-      } else if (b > 0 || totalBars <= 4) {
+        if (!isLast) addHarpGliss(t + 0.25, Math.min(0.92, BAR * 0.46), (isIntimate ? 0.26 : 0.34) * lvl, isLullaby);
+      } else if (isIntimate || isHalf) {
+        // Minimalist spacious harp drops (precious breathing air!)
+        if (!isIntimate || b % 2 === 0) {
+          add(2, t + 0 * BEAT, BEAT * 2.4, ch.arpHarp[0], (isIntimate ? 0.21 : 0.25) * lvl, isModern ? 'bell' : 'harp', { panOff: -0.09, maxEnd: barLimit });
+        }
+        if (!isIntimate || b % 2 === 1) {
+          add(2, t + (isIntimate ? 2.5 : 2.0) * BEAT, BEAT * 2.2, ch.arpHarp[2], (isIntimate ? 0.19 : 0.23) * lvl, isModern ? 'bell' : 'harp', { panOff: 0.09, maxEnd: barLimit });
+        }
+      } else if (isFractured) {
+        // Cool crystalline off-beat harp harmonics (modern-noir pulse!)
+        const fV = (isDlg ? 0.22 : 0.35) * lvl;
+        const fBeats = [0.5, 1.5, 3.0, 3.5];
+        fBeats.forEach((bt, idx) => {
+          add(2, t + bt * BEAT, BEAT * 1.15, ch.arpHarp[(idx + 1) % 4], fV * (idx % 2 === 0 ? 1.0 : 0.82), hVoice, {
+            cutoff: isDlg ? 6400 : 9400,
+            panOff: idx % 2 ? 0.16 : -0.16,
+            maxEnd: barLimit
+          });
+        });
+      } else if (isSyncopated) {
+        // 3+3+2 tresillo harp strikes (beats 0, 1.5, 3.0!)
+        const sV = (isDlg ? 0.24 : 0.39) * lvl;
+        [0, 1.5, 3.0].forEach((bt, idx) => {
+          add(2, t + bt * BEAT, BEAT * 1.28, ch.arpHarp[idx], sV * (idx === 0 ? 1.08 : 0.94), hVoice, {
+            panOff: idx === 1 ? 0.14 : -0.12,
+            maxEnd: barLimit
+          });
+        });
+      } else if (isLullaby) {
+        // Sunlit rippling lullaby harp shimmer (gentle beats 0, 1.5, 2, 3.5)
+        const lV = (isDlg ? 0.22 : 0.35) * lvl;
+        [0, 1.5, 2.0, 3.5].forEach((bt, idx) => {
+          add(2, t + bt * BEAT, BEAT * 1.85, ch.arpHarp[idx], lV * (idx % 2 === 0 ? 1.02 : 0.80), hVoice, {
+            cutoff: isDlg ? 6000 : 8800,
+            panOff: idx % 2 ? 0.12 : -0.12,
+            maxEnd: barLimit
+          });
+        });
+      } else if (isDescending) {
+        // Gentle solemn 2-beat harp sigh underpinning the string lament
+        const dV = (isDlg ? 0.20 : 0.28) * lvl;
+        add(2, t, BEAT * 2.1, ch.arpHarp[0], dV, hVoice, { panOff: -0.10, maxEnd: barLimit });
+        add(2, t + 2 * BEAT, BEAT * 2.1, ch.arpHarp[2], dV * 0.88, hVoice, { panOff: 0.10, maxEnd: barLimit });
+      } else if ((!isLayered || layerStage >= 1) && (b > 0 || totalBars <= 4)) {
         const hV = (isJoy ? 0.40 : isClimax ? 0.42 : isDlg ? 0.23 : 0.34) * lvl;
-        const hVoice = isModern ? 'synthPluck' : 'harp';
         for (let k = 0; k < 4; k++) {
+          if (isLayered && layerStage === 1 && k % 2 === 1) continue;
           add(2, t + k * BEAT, BEAT * 1.68, ch.arpHarp[k], hV * (k === 0 ? 1.06 : 0.86), hVoice, {
             cutoff: isDlg ? 6200 : CRYSTAL_CUTOFF[hVoice],
             panOff: k % 2 ? 0.10 : -0.10,
@@ -644,10 +872,76 @@
         add(0, t + 0.00, Math.min(BAR * 1.6, barLimit - t), ch.notes[0], 0.42 * lvl, 'soft', { maxEnd: barLimit });
         add(0, t + 0.05, Math.min(BAR * 1.55, barLimit - t), ch.notes[1], 0.38 * lvl, 'soft', { maxEnd: barLimit });
         add(0, t + 0.10, Math.min(BAR * 1.50, barLimit - t), ch.notes[2], 0.40 * lvl, 'soft', { maxEnd: barLimit });
+      } else if (isIntimate) {
+        // Silky sparse felt-piano breathing with long physical damper sustain (2–3 notes/bar)
+        const fVoice = isModern ? 'epiano' : 'soft';
+        const iV = (isClimax ? 0.46 : isDlg ? 0.33 : 0.39) * lvl;
+        const beats = (b % 2 === 0) ? [0.0, 2.0, 3.0] : [0.0, 1.5, 2.5];
+        const idxMap = (b % 2 === 0) ? [0, 2, 1] : [0, 1, 3];
+        beats.forEach((bt, idx) => {
+          add(0, t + bt * BEAT, BEAT * 2.35, ch.notes[idxMap[idx]], iV * (idx === 0 ? 1.04 : 0.82), fVoice, {
+            cutoff: 4900, anchor: b === 0 && idx === 0, maxEnd: barLimit
+          });
+        });
       } else if (isHalf) {
         for (let k = 0; k < 4; k++) {
           const acc = k === 0 ? 1.06 : (k === 2 ? 0.94 : 0.80);
           add(0, t + k * BEAT, BEAT * 1.85, ch.notes[k], 0.42 * lvl * acc, isModern ? 'epiano' : 'soft', { maxEnd: barLimit });
+        }
+      } else if (isFractured) {
+        // Asymmetric syncopated noir pulse [0, 0.5, 1.5, 2.0, 2.5, 3.5]
+        const fVoice = isDlg ? 'soft' : (isModern ? 'epiano' : 'piano');
+        const vF = (isDlg ? 0.38 : isClimax ? 0.56 : 0.49) * lvl;
+        const grid = [[0.0, 0, 1.06], [0.5, 2, 0.80], [1.5, 3, 0.94], [2.0, 1, 0.88], [2.5, 2, 0.96], [3.5, 3, 0.84]];
+        for (const [bt, ni, acc] of grid) {
+          add(0, t + bt * BEAT, BEAT * 0.92, ch.notes[ni], vF * acc, fVoice, {
+            cutoff: isDlg ? 4800 : 8600, anchor: b === 0 && bt === 0, maxEnd: barLimit
+          });
+        }
+      } else if (isSyncopated) {
+        // Kinetic 3+3+2 tresillo chord-arp drive (beats 0, 0.5, 1.5, 2.0, 3.0, 3.5)
+        const sVoice = isDlg ? 'soft' : (isModern && !isClimax ? 'epiano' : 'piano');
+        const vS = (isDlg ? 0.40 : isClimax ? 0.60 : 0.52) * lvl;
+        const hits = [[0.0, 0, 1.12, 1.05], [0.5, 2, 0.74, 0.78], [1.5, 1, 1.06, 1.05], [2.0, 3, 0.78, 0.78], [3.0, 2, 1.08, 0.95], [3.5, 3, 0.80, 0.78]];
+        for (const [bt, ni, acc, ln] of hits) {
+          add(0, t + bt * BEAT, BEAT * ln, ch.notes[ni], vS * acc, sVoice, {
+            anchor: b === 0 && bt === 0, maxEnd: barLimit
+          });
+        }
+      } else if (isDescending) {
+        // Gently rocking mellow piano tucked underneath the weeping strings (strings-first balance!)
+        const dVoice = isModern ? 'epiano' : 'soft';
+        const vD = (isDlg ? 0.34 : 0.40) * lvl;
+        const rock = [ch.notes[0], ch.notes[1], ch.notes[2], ch.notes[1], ch.notes[0], ch.notes[2], ch.notes[3], ch.notes[2]];
+        for (let k = 0; k < 8; k++) {
+          const acc = k === 0 ? 1.02 : (k === 4 ? 0.90 : 0.76);
+          add(0, t + k * (BEAT / 2), BEAT * 1.25, rock[k], vD * acc, dVoice, {
+            cutoff: 4900, anchor: b === 0 && k === 0, maxEnd: barLimit
+          });
+        }
+      } else if (isLullaby) {
+        // Sunlit flowing storybook piano arpeggio (silky round contour)
+        const lVoice = isDlg ? 'soft' : (isModern ? 'epiano' : (b % 2 === 0 ? 'piano' : 'soft'));
+        const vL = (isDlg ? 0.38 : isClimax ? 0.52 : 0.45) * lvl;
+        const arp = [ch.notes[0], ch.notes[1], ch.notes[2], ch.notes[3], ch.notes[2], ch.notes[1], ch.notes[2], ch.notes[3]];
+        for (let k = 0; k < 8; k++) {
+          const acc = k === 0 ? 1.05 : (k === 4 ? 0.93 : (k % 2 === 0 ? 0.84 : 0.74));
+          add(0, t + k * (BEAT / 2), BEAT * 1.22, arp[k], vL * acc, lVoice, {
+            cutoff: isDlg ? 4800 : 7800, anchor: b === 0 && k === 0, maxEnd: barLimit
+          });
+        }
+      } else if (isLayered) {
+        // Steady hypnotic progressive pulse ostinato (intensifies cleanly across layerStage 0 -> 2!)
+        const pVoice = isDlg ? 'soft' : (isModern && layerStage < 2 ? 'epiano' : 'piano');
+        const vLay = (isDlg ? 0.38 : (0.40 + layerStage * 0.08)) * lvl;
+        const ost = layerStage === 0
+          ? [ch.notes[0], ch.notes[2], ch.notes[1], ch.notes[2], ch.notes[0], ch.notes[2], ch.notes[1], ch.notes[2]]
+          : [ch.notes[0], ch.notes[2], ch.notes[1], ch.notes[3], ch.notes[2], ch.notes[1], ch.notes[3], ch.notes[2]];
+        for (let k = 0; k < 8; k++) {
+          const acc = k === 0 ? 1.08 : (k === 4 ? 0.96 : (k % 2 === 0 ? 0.84 : 0.72));
+          add(0, t + k * (BEAT / 2), BEAT * 1.08, ost[k], vLay * acc, pVoice, {
+            cutoff: layerStage === 0 ? 6400 : 9400, anchor: b === 0 && k === 0, maxEnd: barLimit
+          });
         }
       } else if (isDlg || mood === 'calm') {
         const arp = [ch.notes[0], ch.notes[1], ch.notes[2], ch.notes[3], ch.notes[2], ch.notes[1], ch.notes[2], ch.notes[3]];
@@ -670,36 +964,70 @@
       }
 
       // --- TR 3: LEGATO VIOLA (PURE ACOUSTIC) / FRENCH HORN (TRAILER-EPIC) / SYNTH PAD (MODERN) ---
-      if (b >= 1 || totalBars <= 4) {
-        const viaV = (isCoda ? 0.22 : isClimax ? 0.36 : isTense ? 0.34 : isHalf || isDlg ? 0.22 : 0.28) * lvl;
+      const allowViola = isDescending
+        ? true
+        : isIntimate
+        ? (b >= 2 && (isClimax || mood === 'warm') && !isDlg)
+        : isLayered
+        ? (layerStage >= 1 || totalBars <= 4)
+        : (b >= 1 || totalBars <= 4);
+
+      if (allowViola) {
+        let viaV = (isCoda ? 0.22 : isClimax ? 0.36 : isTense ? 0.34 : isHalf || isDlg ? 0.22 : 0.28) * lvl;
+        if (isDescending) viaV *= 1.24;
+        else if (isIntimate) viaV *= 0.74;
+        else if (isLayered) viaV *= (0.78 + layerStage * 0.14);
+
         if (isModern) {
           addLegatoBar(3, t, ch.mid[1], viaV * 1.05, 'synthPad', { maxEnd: barLimit });
         } else {
-          addLegatoBar(3, t, ch.mid[1], viaV, 'viola', { maxEnd: barLimit });
-          if ((isClimax || isTense || isJoy) && !isDlg && !isCoda) {
-            addLegatoBar(3, t, ch.mid[0], viaV * 0.76, 'viola', { maxEnd: barLimit });
+          addLegatoBar(3, t, ch.mid[1], viaV, 'viola', { maxEnd: barLimit, noRebow: isIntimate });
+          if ((isClimax || isTense || isJoy || isDescending || isFractured) && !isDlg && !isCoda && !isIntimate) {
+            addLegatoBar(3, t, ch.mid[0], viaV * (isDescending ? 0.88 : 0.76), 'viola', { maxEnd: barLimit });
           }
-          if (isEpic && (isClimax || isTense) && !isDlg && !isCoda) {
-            addLegatoBar(3, t, ch.horn[0], 0.36 * lvl, 'brass', { maxEnd: barLimit });
-            addLegatoBar(3, t, ch.horn[1], 0.30 * lvl, 'brass', { maxEnd: barLimit });
+          if (isEpic && (isClimax || isTense || (isLayered && layerStage >= 2) || isSyncopated || isDescending) && !isDlg && !isCoda && !isIntimate) {
+            const hMul = isDescending ? 0.28 : 0.36;
+            addLegatoBar(3, t, ch.horn[0], hMul * lvl, 'brass', { maxEnd: barLimit });
+            addLegatoBar(3, t, ch.horn[1], (hMul - 0.06) * lvl, 'brass', { maxEnd: barLimit });
           }
         }
       }
 
       // --- TR 4: STRICTLY SILENT IN PURE-ACOUSTIC; EPIC DRUM IN TRAILER-EPIC; GROOVE IN MODERN ---
-      if (!isPureAcoustic && !isDlg && !isCoda && !isHalf) {
-        if (isEpic && (isClimax || isTense || mood === 'wonder')) {
-          const dv = (isClimax ? 0.56 : 0.36) * lvl;
-          add(4, t, 0.68, 60, dv, 'drum', { maxEnd: barLimit });
-          if (isClimax || isTense) add(4, t + BEAT * 2.5, 0.54, 60, dv * 0.72, 'drum', { maxEnd: barLimit });
+      if (!isPureAcoustic && !isDlg && !isCoda && !isHalf && !isIntimate) {
+        if (isEpic && (isClimax || isTense || mood === 'wonder' || isSyncopated || (isLayered && layerStage >= 1))) {
+          const dv = (isClimax || isSyncopated ? 0.56 : isLayered && layerStage === 1 ? 0.30 : 0.38) * lvl;
+          if (isSyncopated) {
+            add(4, t, 0.52, 60, dv, 'drum', { maxEnd: barLimit });
+            add(4, t + BEAT * 1.5, 0.48, 60, dv * 0.86, 'drum', { maxEnd: barLimit });
+            add(4, t + BEAT * 3.0, 0.44, 60, dv * 0.90, 'drum', { maxEnd: barLimit });
+          } else {
+            add(4, t, 0.68, 60, dv, 'drum', { maxEnd: barLimit });
+            if (isClimax || isTense || (isLayered && layerStage >= 2)) {
+              add(4, t + BEAT * 2.5, 0.54, 60, dv * 0.72, 'drum', { maxEnd: barLimit });
+            }
+          }
           add(4, t + BEAT * 1, 0.06, 84, 0.14 * lvl, 'tick', { maxEnd: barLimit });
           add(4, t + BEAT * 3, 0.06, 84, 0.14 * lvl, 'tick', { maxEnd: barLimit });
-        } else if (isModern) {
-          const dv = (isClimax ? 0.68 : 0.54) * lvl;
-          add(4, t, 0.24, 36, dv * 0.90, 'kick', { maxEnd: barLimit });
-          add(4, t + BEAT * 2.5, 0.22, 36, dv * 0.76, 'kick', { maxEnd: barLimit });
-          add(4, t + BEAT * 1.0, 0.18, 38, dv * 0.80, isClimax ? 'snare' : 'rim', { maxEnd: barLimit });
-          add(4, t + BEAT * 3.0, 0.18, 38, dv * 0.84, isClimax ? 'snare' : 'rim', { maxEnd: barLimit });
+        } else if (isModern && (!isLayered || layerStage >= 1)) {
+          const dv = (isClimax || isSyncopated ? 0.66 : isLullaby || isDescending ? 0.44 : 0.54) * lvl;
+          if (isSyncopated) {
+            add(4, t, 0.24, 36, dv * 0.96, 'kick', { maxEnd: barLimit });
+            add(4, t + BEAT * 1.5, 0.22, 36, dv * 0.88, 'kick', { maxEnd: barLimit });
+            add(4, t + BEAT * 3.0, 0.20, 36, dv * 0.90, 'kick', { maxEnd: barLimit });
+            add(4, t + BEAT * 1.0, 0.18, 38, dv * 0.82, 'snare', { maxEnd: barLimit });
+            add(4, t + BEAT * 2.5, 0.16, 38, dv * 0.72, 'rim', { maxEnd: barLimit });
+          } else if (isFractured) {
+            add(4, t, 0.24, 36, dv * 0.88, 'kick', { maxEnd: barLimit });
+            add(4, t + BEAT * 2.5, 0.20, 36, dv * 0.78, 'kick', { maxEnd: barLimit });
+            add(4, t + BEAT * 1.5, 0.16, 38, dv * 0.76, 'rim', { maxEnd: barLimit });
+            add(4, t + BEAT * 3.5, 0.16, 38, dv * 0.70, 'rim', { maxEnd: barLimit });
+          } else {
+            add(4, t, 0.24, 36, dv * 0.90, 'kick', { maxEnd: barLimit });
+            add(4, t + BEAT * 2.5, 0.22, 36, dv * 0.76, 'kick', { maxEnd: barLimit });
+            add(4, t + BEAT * 1.0, 0.18, 38, dv * 0.80, isClimax ? 'snare' : 'rim', { maxEnd: barLimit });
+            add(4, t + BEAT * 3.0, 0.18, 38, dv * 0.84, isClimax ? 'snare' : 'rim', { maxEnd: barLimit });
+          }
           for (let h = 0; h < 8; h++) {
             add(4, t + h * BEAT * 0.5, 0.10, 42, dv * (h % 2 === 0 ? 0.42 : 0.26), 'hat', { panOff: 0.15, maxEnd: barLimit });
           }
@@ -707,22 +1035,59 @@
       }
 
       // --- TR 5: VELVET VIOLIN HALO (STRICT <= 76 MIDI / E5 — NEVER SHRILL!) ---
-      if (!isCoda && !isDlg && (isClimax || isTense || isJoy || (mood === 'warm' && b >= 2))) {
-        const vlnV = (isClimax ? 0.34 : isTense ? 0.30 : isJoy ? 0.26 : 0.24) * lvl;
-        addLegatoBar(5, t, ch.vln, vlnV, 'violin', { swell: 0.20, maxEnd: barLimit });
+      const wantViolin = !isCoda && !isDlg && (
+        isDescending
+          ? (b >= 1 || totalBars <= 4)
+          : isIntimate
+          ? (isClimax && b >= 3)
+          : isLayered
+          ? (layerStage >= 2)
+          : isLullaby
+          ? (b >= 2 && (isJoy || isClimax || mood === 'warm'))
+          : (isClimax || isTense || isJoy || (mood === 'warm' && b >= 2))
+      );
+      if (wantViolin) {
+        let vlnV = (isClimax ? 0.34 : isTense ? 0.30 : isJoy ? 0.26 : 0.24) * lvl;
+        if (isDescending) {
+          // Signature weeping delayed suspension (+0.5 beat overlapping into next bar!)
+          vlnV = (isClimax ? 0.38 : 0.32) * lvl;
+          const tSusp = t + BEAT * 0.5;
+          const suspPitch = clamp(ch.vln + (b % 4 === 0 ? 2 : b % 4 === 1 ? 0 : b % 4 === 2 ? -2 : -3), 62, 76);
+          const dSusp = Math.min(BAR * 1.06, barLimit - tSusp);
+          if (dSusp > 0.22) {
+            add(5, tSusp, dSusp, suspPitch, vlnV, 'violin', { swell: 0.26, maxEnd: barLimit });
+          }
+        } else {
+          if (isIntimate) vlnV *= 0.72;
+          else if (isLullaby) vlnV *= 0.84;
+          addLegatoBar(5, t, clamp(ch.vln, 62, isLullaby ? 74 : 76), vlnV, 'violin', { swell: 0.20, maxEnd: barLimit });
+        }
       }
 
       // --- TR 6: UNIFIED LEITMOTIF SINGING LINE (SKIPPED WHERE EXTERNAL MELODY OWNS LEAD!) ---
       const spanEnd = Math.min(dur, t + BAR * 2);
-      if (b > phraseEndBar && !hasExtInRange(t, Math.min(dur, t + BAR))) {
+      const allowLead = (!isLayered || layerStage >= 1 || totalBars <= 3);
+      if (allowLead && b > phraseEndBar && !hasExtInRange(t, Math.min(dur, t + BAR))) {
         const remain = totalBars - b;
-        const leadVoice = isCoda || isHalf || isDlg || mood === 'calm'
+        const leadVoice = isCoda || isHalf || isDlg || mood === 'calm' || isIntimate
           ? 'soft'
           : (isModern && isClimax ? 'popLead' : 'piano');
-        const lVel = (isCoda ? 0.48 : isClimax ? 0.84 : isJoy ? 0.80 : isHalf || isDlg ? 0.52 : 0.74) * lvl;
+        const lVel = (isCoda ? 0.48 : isIntimate ? 0.56 : isClimax ? 0.84 : isJoy ? 0.80 : isHalf || isDlg ? 0.52 : 0.74) * lvl;
 
         if (isCoda) {
           add(6, t + 0.12, Math.min(BAR * 1.65, barLimit - t - 0.12), theme.alpha[4], lVel, 'soft', { maxEnd: barLimit });
+          phraseEndBar = b;
+        } else if (isIntimate) {
+          // Sparse tender 2-3 note poetic sighs with natural breath between phrases
+          if (b % 2 === 0 || remain <= 2) {
+            const p1 = clamp(theme.alpha[phraseStep % theme.alpha.length], 60, 76);
+            const p2 = clamp(theme.answer[(phraseStep + 1) % theme.answer.length], 57, 74);
+            add(6, t + BEAT * 0.5, BEAT * 2.4, p1, lVel * 0.92, 'soft', { anchor: b === 0, maxEnd: barLimit });
+            if (!isDlg) {
+              add(6, t + BEAT * 3.0, BEAT * 2.5, p2, lVel * 0.80, 'soft', { maxEnd: barLimit });
+            }
+            phraseStep++;
+          }
           phraseEndBar = b;
         } else if (isDlg) {
           // Sparse tender low-mid breathing answer leaving vocal band crystal-clear!
@@ -730,6 +1095,48 @@
           add(6, t + BEAT * 0.5, BEAT * 2.8, pLow, lVel * 0.84, 'soft', { maxEnd: barLimit });
           phraseStep++;
           phraseEndBar = b;
+        } else if (isFractured && remain >= 2 && !barStates[b + 1].q.silence && !hasExtInRange(t, spanEnd)) {
+          // Cool mysterious syncopated fragments + suspended cold echo
+          const fSeq = [
+            [0.5, 1.05, theme.gamma[0], 0.96],
+            [1.5, 0.95, theme.gamma[1], 0.86],
+            [2.5, 1.60, theme.gamma[3], 1.02],
+            [4.5, 1.05, theme.gamma[4], 0.98],
+            [6.0, 2.10, theme.gamma[2], 0.92]
+          ];
+          for (const [bt, ln, mp, mul] of fSeq) {
+            add(6, t + bt * BEAT, ln * BEAT, mp, lVel * mul, leadVoice, { anchor: bt === 0.5, maxEnd: barLimit });
+          }
+          phraseStep++;
+          phraseEndBar = b + 1;
+        } else if (isSyncopated && remain >= 2 && !barStates[b + 1].q.silence && !hasExtInRange(t, spanEnd)) {
+          // Bold 3+3+2 tresillo kinetic lead motif
+          const sSeq = [
+            [0.0, 1.35, theme.anthem[0], 1.02],
+            [1.5, 1.35, theme.anthem[1], 0.98],
+            [3.0, 0.95, theme.anthem[2], 1.06],
+            [4.0, 1.35, theme.anthem[3], 1.00],
+            [5.5, 1.35, theme.anthem[4], 0.96],
+            [7.0, 1.05, theme.anthem[5], 1.02]
+          ];
+          for (const [bt, ln, mp, mul] of sSeq) {
+            add(6, t + bt * BEAT, ln * BEAT, mp, lVel * mul, leadVoice, { anchor: bt === 0, maxEnd: barLimit });
+          }
+          phraseStep++;
+          phraseEndBar = b + 1;
+        } else if (isDescending && remain >= 2 && !barStates[b + 1].q.silence && !hasExtInRange(t, spanEnd)) {
+          // Descending bittersweet lament singing line
+          const dSeq = [
+            [0.0, 1.90, theme.answer[0], 0.96],
+            [2.0, 1.90, theme.answer[1], 0.92],
+            [4.0, 1.90, theme.answer[2], 0.98],
+            [6.0, 2.05, theme.answer[4], 0.88]
+          ];
+          for (const [bt, ln, mp, mul] of dSeq) {
+            add(6, t + bt * BEAT, ln * BEAT, mp, lVel * mul, 'soft', { anchor: bt === 0, maxEnd: barLimit });
+          }
+          phraseStep++;
+          phraseEndBar = b + 1;
         } else if (isClimax && remain >= 2 && !barStates[b + 1].q.silence && !hasExtInRange(t, spanEnd)) {
           // Pure-Acoustic Grand Anthem (2-bar or 3-bar soaring singing melody!)
           const seq = [
@@ -745,12 +1152,12 @@
           }
           phraseStep++;
           phraseEndBar = b + 1;
-        } else if (isJoy && remain >= 2 && !barStates[b + 1].q.silence && !hasExtInRange(t, spanEnd)) {
+        } else if ((isJoy || isLullaby) && remain >= 2 && !barStates[b + 1].q.silence && !hasExtInRange(t, spanEnd)) {
           const notesArr = phraseStep % 2 === 0 ? theme.joyLo : theme.joyHi;
           const rhythm = [[0, 1.50, 0.94], [1.5, 0.60, 0.90], [2.0, 1.50, 1.00], [3.5, 0.65, 0.98],
                           [4.0, 1.60, 1.04], [5.5, 0.65, 0.94], [6.0, 1.10, 0.96], [7.0, 1.20, 0.94]];
           rhythm.forEach(([bt, ln, mul], idx) => {
-            add(6, t + bt * BEAT, ln * BEAT, notesArr[idx % notesArr.length], lVel * mul, leadVoice, {
+            add(6, t + bt * BEAT, ln * BEAT, notesArr[idx % notesArr.length], lVel * (isLullaby ? 0.90 : 1.0) * mul, leadVoice, {
               anchor: idx === 0, maxEnd: barLimit
             });
           });
@@ -884,6 +1291,7 @@
       version: 3,
       composerVersion: 7,
       orchestrationProfile: profileId,
+      stylePreset: stylePresetId,
       soundMode: profile.soundMode,
       seed,
       events,
@@ -901,17 +1309,21 @@
       perf.trackEnvelopes = JSON.parse(JSON.stringify(prevPerf.trackEnvelopes));
     }
 
-    const summary = `电影连奏 · ${profile.name} · ${bpm} BPM · ${world.label}（${cues.length} 段）`;
+    const outSpace = presetCfg.space !== null && presetCfg.space !== undefined ? presetCfg.space : profile.space;
+    const summary = stylePresetId === 'balanced'
+      ? `电影连奏 · ${profile.name} · ${bpm} BPM · ${world.label}（${cues.length} 段）`
+      : `电影连奏 · ${presetCfg.name} · ${profile.name} · ${bpm} BPM（${cues.length} 段）`;
 
     return {
       performance: perf,
       mix,
-      space: profile.space,
+      space: outSpace,
       bpm,
       summary,
       meta: {
         composerVersion: 7,
         profileId,
+        stylePresetId,
         worldId: world.id,
         rootMidi,
         seed,
@@ -943,6 +1355,9 @@
     VERSION: 7,
     PROFILES,
     PROFILE_IDS,
+    STYLE_PRESETS,
+    STYLE_PRESET_IDS,
+    STYLE_ID_TO_PRESET,
     TEXTURES,
     TEXTURE_NAMES,
     THEME_WORLDS,
@@ -950,6 +1365,7 @@
     compile,
     applyToSong,
     normalizeProfile,
+    normalizeStylePreset,
     inferCueSemantics
   });
 

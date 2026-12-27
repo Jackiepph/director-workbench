@@ -747,19 +747,64 @@ function pane(id){
 const trackTone=(i,css=getComputedStyle(document.body))=>css.getPropertyValue('--voice-'+(i%7)).trim();
 function createPresets(){
  for(const [i,s] of styles.entries()){
-  const b=button('','preset',s.name+' · '+s.author,()=>selectStyle(i));
-  const glyph=node('span','glyph'),text=node('span');glyph.append(node('canvas'));
+  const b=button('','preset'+(i<6?' has-conv':''),s.name+' · '+s.author,()=>selectStyle(i));
+  b.dataset.styleId=String(i);
+  const glyph=node('span','glyph'),text=node('span','presetText');glyph.append(node('canvas'));
   text.append(node('strong','',s.name),node('small','',s.author));b.append(glyph,text);
-  $('presets').append(b);
+  if(i<6){
+   const wrap=node('div','presetItem');
+   const conv=button('转连奏','preset-conv','按「'+s.name+'」风格转为全片连奏交响',e=>{e.stopPropagation();convertStyleToContinuous(i)});
+   conv.dataset.convStyle=String(i);
+   wrap.append(b,conv);
+   $('presets').append(wrap);
+  }else{
+   $('presets').append(b);
+  }
  }
 }
+function convertStyleToContinuous(styleIdOrPreset){
+ if(!window.DWOneSignal){selectStyle(6);return}
+ const presetId=window.DWOneSignal.normalizeStylePreset(styleIdOrPreset);
+ const presetCfg=window.DWOneSignal.STYLE_PRESETS?.[presetId];
+ if(!presetCfg){selectStyle(6);return}
+ const alreadySame=song.id===6&&song.performance?.composerVersion===7&&(song.performance.stylePreset||'balanced')===presetId;
+ if(alreadySame){
+  toast('当前全片连奏已应用「'+presetCfg.name+'」风格，可点下方「换旋律」换一条新主题。');
+  return;
+ }
+ const old=song;
+ const prof=old?.performance?.orchestrationProfile||'pure-acoustic';
+ const keepWins=Boolean(old.id===6&&old.performance?.silenceWindows?.length);
+ const c=old.id===6?structuredClone(old):newSong(6,old.d);
+ if(old.id!==6){
+  for(const key of ['master','engine','fadeIn','fadeOut','duck','from','to','cues','loop','melody'])c[key]=structuredClone(old[key]);
+  c.fromShots=!!old.fromShots;
+ }
+ window.DWOneSignal.applyToSong(c,{
+  profile:prof,
+  stylePreset:presetId,
+  melody:c.melody,
+  preserveWindows:keepWins,
+  keepSummary:false
+ });
+ const resume=playing||starting;
+ stopPlayback();song=c;
+ if(position>=c.d-.08)position=0;
+ pane('music');refresh();record();if(resume)startPlayback();
+ const profName=window.DWOneSignal.PROFILES?.[prof]?.name||'纯原声电影';
+ const label=presetId==='balanced'?'多幕平衡':presetCfg.name;
+ message('已按「'+label+'」风格转为全片连奏交响 · '+profName+' · '+c.bpm+' BPM');
+ toast('已切换全片连奏风格：「'+label+'」（'+c.bpm+' BPM）');
+}
+window.DW_SCORE_CONVERT_STYLE=convertStyleToContinuous;
 function selectStyle(id){
  if(song.id===id){pane('music');return}
  const c=newSong(id,song.d),old=song;
  for(const key of ['master','engine','fadeIn','fadeOut','duck','from','to','cues','loop','melody','summary'])c[key]=structuredClone(old[key]);
  if(id===6&&window.DWOneSignal){
   const prof=old?.performance?.orchestrationProfile||'pure-acoustic';
-  window.DWOneSignal.applyToSong(c,{profile:prof,melody:c.melody,keepSummary:Boolean(old.summary)});
+  const preset=old?.performance?.stylePreset||'balanced';
+  window.DWOneSignal.applyToSong(c,{profile:prof,stylePreset:preset,melody:c.melody,keepSummary:Boolean(old.summary)});
  }else if(old.melody){
   c.bpm=old.bpm;c.mix=defaultMix(c);c.mix[songLead(c)]=structuredClone(old.mix[songLead(old)]);
  }
@@ -770,7 +815,7 @@ function selectStyle(id){
  // Switching away from a long/V3 cue onto a style whose post-hit/outro tail is silent: jump cleanly to 0s!
  if(position>=c.d*.8||(hitGap(c)&&position>=c.hit-.15)||expression(c,position)<.05)position=0;
  pane('music');refresh();record();if(resume)startPlayback();
- message('已切换至'+styles[id].name+(id===6&&window.DWOneSignal?' · 电影连奏（纯原声）':(song.melody?'，保留原创旋律与分段。':' · '+styles[id].tags.join(' / '))));
+ message('已切换至'+styles[id].name+(id===6&&window.DWOneSignal?' · 电影连奏':(song.melody?'，保留原创旋律与分段。':' · '+styles[id].tags.join(' / '))));
 }
 // View state stays out of song data, undo history and exports. The mixer and
 // canvases remain viewport-sized even when inspecting a long score at 32x.
@@ -1031,9 +1076,23 @@ function refresh(){
  scoreScope.clearFrame();
  chosen=song.id;position=clamp(position,0,song.d);
  const s=styles[chosen];
- $('styleName').textContent=s.name+' · '+s.author;
+ const activePresetId=(chosen===6&&song.performance?.composerVersion===7&&window.DWOneSignal)
+  ?window.DWOneSignal.normalizeStylePreset(song.performance.stylePreset,song):null;
+ const activePresetCfg=activePresetId&&window.DWOneSignal?.STYLE_PRESETS?.[activePresetId];
+ $('styleName').textContent=(activePresetCfg&&activePresetId!=='balanced')
+  ?(s.name+' · '+activePresetCfg.name)
+  :(s.name+' · '+s.author);
  $('english').textContent=s.en;$('title').textContent=s.name;$('desc').textContent=s.desc;
- [...$('presets').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===chosen));
+ document.querySelectorAll('#presets .preset').forEach((b,i)=>b.setAttribute('aria-pressed',i===chosen));
+ document.querySelectorAll('#presets .preset-conv').forEach(btn=>{
+  const sid=Number(btn.dataset.convStyle);
+  const linked=Boolean(activePresetId&&window.DWOneSignal?.STYLE_ID_TO_PRESET?.[sid]===activePresetId);
+  btn.classList.toggle('is-linked',linked);
+  btn.textContent=linked?'连奏中':'转连奏';
+  btn.title=linked?'当前全片连奏正采用「'+styles[sid].name+'」风格':'按「'+styles[sid].name+'」风格转为全片连奏交响';
+ });
+ const symphSub=document.querySelector('#presets .preset[data-style-id="6"] small');
+ if(symphSub)symphSub.textContent=(activePresetCfg&&activePresetId!=='balanced')?('连奏 · '+activePresetCfg.name):styles[6].author;
  $('activePlan').hidden=!song.melody;
  $('spotFromCues').textContent=hasFilm()?'按镜头编曲':'按当前分段编曲';
  $('planTitle').textContent=song.melody?song.summary+'　'+song.melody.length+' 个音符':'';
@@ -1052,7 +1111,7 @@ function styleRange(id,key,output,update){
   $(id+'Out').textContent=output(song[key]);if(update==='mix')updateMix();
   if(update!=='mix')drawLanes();
  };
- el.onchange=()=>{if(update!=='mix')recompose();record();resetTaskCopy()};
+ el.onchange=()=>{if(key==='bpm'&&song.id===6&&song.performance?.composerVersion===7)recompileCueIfV7();else if(update!=='mix')recompose();record();resetTaskCopy()};
 }
 function initUI(){
  createPresets();
@@ -1133,7 +1192,13 @@ function loopSection(i){
 function recompileCueIfV7(){
  if(song.id===6&&song.performance?.composerVersion===7&&window.DWOneSignal){
   try{
-   DWMusic.v3.recompileOneSignal(song,{profile:song.performance.orchestrationProfile||'pure-acoustic',keepSummary:true});
+   DWMusic.v3.recompileOneSignal(song,{
+    profile:song.performance.orchestrationProfile||'pure-acoustic',
+    stylePreset:song.performance.stylePreset||'balanced',
+    bpm:song.bpm,
+    preserveWindows:Boolean(song.performance.silenceWindows?.length),
+    keepSummary:true
+   });
   }catch{}
  }
  recompose();

@@ -26,5 +26,79 @@
       "label": "前往 GitHub 仓库主页",
       "url": "https://github.com/Jackiepph/director-workbench"
     }
-  ]
+  ],
+  "i18n": {
+    "en": {
+      "title": "Director Workbench · DWB V1.37 Release",
+      "body": [
+        "Hi! Welcome to Director Workbench V1.37 — 100% free, local-first, non-commercial open-source AI film & animation pipeline:",
+        "· 09 Score Desk V7 Cinema Legato Engine: One-click lossless switching between Pure Acoustic, Trailer Epic & Modern Pop palettes, per-cue pacing, instant melody swap, 85-zone calibration & 3D acoustics.",
+        "· Visual Mixing & Reference Track DNA: Drag-and-drop Dynamic Silence fade lane, per-track volume automation envelopes, automatic dialogue ducking from video waveforms, and local MP3/WAV style analysis.",
+        "· Multi-Track Timeline Upgrades: One-click Score Swap menu, up to 6 extra audio tracks, vertical track-height zoom, zero-leak Global Mute, and rock-solid flicker-free timeline playback.",
+        "· Screening Room & Polish: Full Undo/Redo (Ctrl+Z / Ctrl+Y) for frame-by-frame draw-overs, sharper HD thumbnails, Score Desk loading curtain with live FFmpeg progress, and full 4-language UI."
+      ],
+      "actions": [
+        {
+          "label": "📦 Download V1.37 Portable (Releases)",
+          "url": "https://github.com/Jackiepph/director-workbench/releases"
+        },
+        {
+          "label": "🎬 Official Trailer (YouTube)",
+          "url": "https://youtu.be/Q3T2bKX34ks"
+        },
+        {
+          "label": "⭐ GitHub Repository (English Guide)",
+          "url": "https://github.com/Jackiepph/director-workbench/blob/main/README.en.md"
+        }
+      ]
+    },
+    "ja": {
+      "title": "Director Workbench · DWB V1.37 正式アップデート",
+      "body": [
+        "こんにちは！Director Workbench V1.37（完全無料・ローカル優先の非商用オープンソース AI 映像制作ワークベンチ）へようこそ：",
+        "· 09 スコア制作 V7 シネマ連奏エンジン：純アコースティック／トレイラー壮大／モダンポップの 3 編成をワンクリック切替、旋律変更、85 帯域補正、3D 空間音響に対応。",
+        "· 可視化ミキシング＆リファレンス解析：ドラッグ操作の動的余白フェード、トラック別音量エンベロープ、動画原音からの自動ダッキング、ローカル MP3/WAV 解析を搭載。",
+        "· タイムライン音画強化：音楽ワンクリック切替、最大 6 本の補助音声トラック、縦方向トラック高さ調整、完全無音の全体ミュート、再生チラつき根絶。",
+        "· レビュー室＆ UI 精修：07 レビュー室のフレーム落書き Undo/Redo、高精細サムネイル、FFmpeg 進捗表示、4 言語 UI 対応。"
+      ],
+      "actions": [
+        {
+          "label": "📦 V1.37 ポータブル版をダウンロード",
+          "url": "https://github.com/Jackiepph/director-workbench/releases"
+        },
+        {
+          "label": "🎬 公式トレイラー (YouTube)",
+          "url": "https://youtu.be/Q3T2bKX34ks"
+        },
+        {
+          "label": "⭐ GitHub リポジトリ",
+          "url": "https://github.com/Jackiepph/director-workbench/blob/main/README.en.md"
+        }
+      ]
+    },
+    "ko": {
+      "title": "Director Workbench · DWB V1.37 정식 업데이트",
+      "body": [
+        "안녕하세요! Director Workbench V1.37(완전 무료·로컬 우선 비상업 오픈소스 AI 영상/애니메이션 워크벤치)에 오신 것을 환영합니다:",
+        "· 09 스코어 데스크 V7 시네마 레가토 엔진: 순수 어쿠스틱 / 트레일러 에픽 / 모던 팝 3가지 편성 원클릭 전환, 멜로디 변경, 85존 음향 보정 및 3D 공간감 지원.",
+        "· 시각화 믹싱 & 참조 음악 DNA 분석: 드래그 동적 여백 페이드 트랙, 트랙별 볼륨 엔벨로프, 원본 영상 음성 자동 덕킹, 로컬 MP3/WAV 스타일 분석 탑재.",
+        "· 멀티트랙 타임라인 업그레이드: 음악 원클릭 교체, 최대 6개 보조 오디오 트랙, 세로 트랙 높이 조절, 무누설 전체 음소거 및 깜빡임 없는 재생.",
+        "· 시사실 및 UI 개선: 07 시사실 프레임 드로잉 Undo/Redo(Ctrl+Z/Y), 고해상도 썸네일, FFmpeg 실시간 진행률, 4개 국어 UI 지원."
+      ],
+      "actions": [
+        {
+          "label": "📦 V1.37 포터블 다운로드 (Releases)",
+          "url": "https://github.com/Jackiepph/director-workbench/releases"
+        },
+        {
+          "label": "🎬 공식 트레일러 (YouTube)",
+          "url": "https://youtu.be/Q3T2bKX34ks"
+        },
+        {
+          "label": "⭐ GitHub 저장소",
+          "url": "https://github.com/Jackiepph/director-workbench/blob/main/README.en.md"
+        }
+      ]
+    }
+  }
 }

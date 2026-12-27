@@ -455,6 +455,13 @@ function musicOnly(name, data) {
       }
       result.orchestrationProfile = perf.orchestrationProfile;
     }
+    if (perf.stylePreset !== undefined && perf.stylePreset !== null) {
+      const validPresets = ["balanced", "layered-pulse", "flowing-lullaby", "intimate-silence", "fractured-signal", "syncopated-impact", "descending-strings"];
+      if (typeof perf.stylePreset !== "string" || !validPresets.includes(perf.stylePreset)) {
+        fail("performance.stylePreset 无效");
+      }
+      result.stylePreset = perf.stylePreset;
+    }
     if (perf.trackEnvelopes !== undefined && perf.trackEnvelopes !== null) {
       const teObj = objectValue(perf.trackEnvelopes, "performance.trackEnvelopes");
       const cleanTe = {};

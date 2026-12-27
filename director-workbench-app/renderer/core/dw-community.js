@@ -13,9 +13,13 @@
   const RELEASES_URL = 'https://github.com/Jackiepph/director-workbench/releases';
   const BILI_URL = 'https://space.bilibili.com/256773874';
   const PROMO_URL = 'https://www.bilibili.com/video/BV1LPU6zkEFi/';
+  const YT_PROMO_URL = 'https://youtu.be/Q3T2bKX34ks';
   const QQ_GROUP = '1135832438';
   const SEEN_KEY = 'dw_notice_seen_ids_v1';
   const CACHE_KEY = 'dw_notice_cache_v1';
+
+  const getLang = () => (root.DW_I18N?.getLang?.() || (typeof S !== 'undefined' && S.lang) || localStorage.getItem('dw_lang') || 'zh');
+  const tr = (s) => (root.DW_I18N?.t ? root.DW_I18N.t(s) : s);
 
   const state = {
     currentVersion: '1.37.0',
@@ -153,54 +157,61 @@
   function openSupportModal() {
     ensureStyle();
     closeModal();
+    const lang = getLang();
+    const isZh = lang === 'zh';
     const ver = new URLSearchParams(location.search).get('v') || state.currentVersion.replace(/\.0$/, '');
+    const repoUrl = isZh ? REPO_URL : (REPO_URL + '/blob/main/README.en.md');
     const mask = document.createElement('div');
     mask.className = 'dw-cm-mask';
     mask.id = 'dw_community_modal';
     mask.innerHTML = `
-      <div class="dw-cm-card" role="dialog" aria-label="关于导演工作台与支持作者">
+      <div class="dw-cm-card" role="dialog" aria-label="${escHtml(tr('关于导演工作台与支持作者'))}">
         <div class="dw-cm-head">
           <div style="display:flex;align-items:center;gap:12px">
             <img src="assets/app-icon.png" alt="DWB" style="width:42px;height:42px;border-radius:10px;flex:none" />
             <div>
-              <h3 class="dw-cm-title">导演工作台 · Director Workbench (DWB) V${escHtml(ver)}<span class="dw-cm-pill">开源免费</span></h3>
-              <div class="dw-cm-sub">把导演的思维，写成自己的工具 · 作者：二次元bug（一位在 AI 时代探索的动画人）</div>
+              <h3 class="dw-cm-title">${escHtml(isZh ? `导演工作台 · Director Workbench (DWB) V${ver}` : `Director Workbench (DWB) V${ver}`)}<span class="dw-cm-pill">${escHtml(tr('开源免费'))}</span></h3>
+              <div class="dw-cm-sub">${escHtml(tr('把导演的思维，写成自己的工具 · 作者：二次元bug（一位在 AI 时代探索的动画人）'))}</div>
             </div>
           </div>
-          <button type="button" class="dw-cm-x" data-cm-close title="关闭">✕</button>
+          <button type="button" class="dw-cm-x" data-cm-close title="${escHtml(tr('关闭'))}">✕</button>
         </div>
 
         <div class="dw-cm-intro">
-          覆盖「00 创意 → 09 声场配乐台」全流程动画导演管线，内置专业审片灯箱（洋葱皮 / 2.39:1 安全框 / 手绘帧批注）、NLE 非编时间轴、跨环节血缘联动与无限画布。<br>
-          <span style="color:#fcd34d">★ 官方开源渠道永久免费、无任何功能解锁门槛，谨防闲鱼 / 淘宝付费倒卖上当。</span>
+          ${escHtml(tr('覆盖「00 创意 → 09 声场配乐台」全流程动画导演管线，内置专业审片灯箱（洋葱皮 / 2.39:1 安全框 / 手绘帧批注）、NLE 非编时间轴、跨环节血缘联动与无限画布。'))}<br>
+          <span style="color:#fcd34d">${escHtml(tr('★ 官方开源渠道永久免费、无任何功能解锁门槛，谨防闲鱼 / 淘宝付费倒卖上当。'))}</span>
         </div>
 
         <div class="dw-cm-links">
-          <button type="button" class="dw-cm-link" data-cm-url="${PROMO_URL}">🎬 官方宣传片 (B站)</button>
-          <button type="button" class="dw-cm-link" data-cm-url="${REPO_URL}">⭐ GitHub 开源仓库</button>
-          <button type="button" class="dw-cm-link" data-cm-url="${RELEASES_URL}">📦 最新版下载 (Releases)</button>
-          <button type="button" class="dw-cm-link" data-cm-url="${BILI_URL}">📺 B站主页 · 二次元bug</button>
-          <button type="button" class="dw-cm-link" data-cm-copy="${QQ_GROUP}" data-cm-copy-label="QQ 交流群号">👥 QQ 交流群：${QQ_GROUP}（点击复制）</button>
+          ${isZh
+            ? `<button type="button" class="dw-cm-link" data-cm-url="${PROMO_URL}">🎬 官方宣传片 (B站)</button>
+               <button type="button" class="dw-cm-link" data-cm-url="${YT_PROMO_URL}">▶️ YouTube 英文宣传片</button>`
+            : `<button type="button" class="dw-cm-link" data-cm-url="${YT_PROMO_URL}">${escHtml(tr('🎬 官方宣传片 (YouTube)'))}</button>
+               <button type="button" class="dw-cm-link" data-cm-url="${PROMO_URL}">${escHtml(tr('🎬 官方宣传片 (B站)'))}</button>`}
+          <button type="button" class="dw-cm-link" data-cm-url="${repoUrl}">${escHtml(tr('⭐ GitHub 开源仓库'))}</button>
+          <button type="button" class="dw-cm-link" data-cm-url="${RELEASES_URL}">${escHtml(tr('📦 最新版下载 (Releases)'))}</button>
+          <button type="button" class="dw-cm-link" data-cm-url="${BILI_URL}">${escHtml(tr('📺 B站主页 · 二次元bug'))}</button>
+          <button type="button" class="dw-cm-link" data-cm-copy="${QQ_GROUP}" data-cm-copy-label="${escHtml(tr('QQ 交流群号'))}">${escHtml(tr('👥 QQ 交流群：'))}${QQ_GROUP}${escHtml(tr('（点击复制）'))}</button>
         </div>
 
         <div class="dw-cm-qrs">
           <div class="dw-cm-qrbox">
-            <img src="assets/qr-wechat.png" alt="微信赞赏码" />
-            <div class="dw-cm-qrtag wx">微信赞赏</div>
-            <div class="dw-cm-qrsub">随缘投喂一杯咖啡 ☕</div>
+            <img src="assets/qr-wechat.png" alt="${escHtml(tr('微信赞赏码'))}" />
+            <div class="dw-cm-qrtag wx">${escHtml(tr('微信赞赏'))}</div>
+            <div class="dw-cm-qrsub">${escHtml(tr('随缘投喂一杯咖啡 ☕'))}</div>
           </div>
           <div class="dw-cm-qrbox">
-            <img src="assets/qr-alipay.png" alt="支付宝收款码" />
-            <div class="dw-cm-qrtag ali">支付宝支持</div>
-            <div class="dw-cm-qrsub">支持继续做动画与工具</div>
+            <img src="assets/qr-alipay.png" alt="${escHtml(tr('支付宝收款码'))}" />
+            <div class="dw-cm-qrtag ali">${escHtml(tr('支付宝支持'))}</div>
+            <div class="dw-cm-qrsub">${escHtml(tr('支持继续做动画与工具'))}</div>
           </div>
         </div>
 
-        <p class="dw-cm-note">工具完全免费开源，自愿赞赏无任何附加权益；感谢每一位动画同行与创作者的支持！<br>Copyright © 2026 二次元bug · Non-Commercial Open Source</p>
+        <p class="dw-cm-note">${escHtml(tr('工具完全免费开源，自愿赞赏无任何附加权益；感谢每一位动画同行与创作者的支持！'))}<br>Copyright © 2026 二次元bug (Jackiepph) · Non-Commercial Open Source</p>
 
         <div class="dw-cm-foot">
-          <button type="button" class="dw-cm-act" data-cm-check-notice>📢 检查公告与新版本</button>
-          <button type="button" class="dw-cm-act primary" data-cm-close>关闭</button>
+          <button type="button" class="dw-cm-act" data-cm-check-notice>${escHtml(tr('📢 检查公告与新版本'))}</button>
+          <button type="button" class="dw-cm-act primary" data-cm-close>${escHtml(tr('关闭'))}</button>
         </div>
       </div>`;
 
@@ -209,19 +220,19 @@
       const u = e.target.closest('[data-cm-url]');
       if (u) {
         const orig = u.textContent;
-        u.textContent = '↗ 正在浏览器打开…';
+        u.textContent = tr('↗ 正在浏览器打开…');
         openLink(u.dataset.cmUrl);
         setTimeout(() => { if (u.isConnected) u.textContent = orig; }, 1400);
         return;
       }
       const cp = e.target.closest('[data-cm-copy]');
       if (cp) {
-        const label = cp.dataset.cmCopyLabel || '号码';
+        const label = cp.dataset.cmCopyLabel || tr('号码');
         const orig = cp.textContent;
         const done = () => {
           cp.classList.add('copied');
-          cp.textContent = '✅ 已复制 ' + label + '：' + cp.dataset.cmCopy;
-          showToast('已复制 ' + label + '：' + cp.dataset.cmCopy, 'ok');
+          cp.textContent = tr('✅ 已复制 ') + label + ': ' + cp.dataset.cmCopy;
+          showToast(tr('已复制 ') + label + ': ' + cp.dataset.cmCopy, 'ok');
           setTimeout(() => { if (cp.isConnected) { cp.classList.remove('copied'); cp.textContent = orig; } }, 1800);
         };
         if (navigator.clipboard?.writeText) {
@@ -245,21 +256,21 @@
     mask.className = 'dw-cm-mask';
     mask.id = 'dw_community_modal';
     mask.innerHTML = `
-      <div class="dw-cm-card" role="dialog" aria-label="正在检查公告与版本更新">
+      <div class="dw-cm-card" role="dialog" aria-label="${escHtml(tr('正在检查公告与版本更新'))}">
         <div class="dw-cm-head">
           <div>
-            <h3 class="dw-cm-title">公告与版本检查<span class="dw-cm-pill">当前版本 V${escHtml(state.currentVersion)}</span></h3>
-            <div class="dw-cm-sub">正在连接公告源，请稍候…</div>
+            <h3 class="dw-cm-title">${escHtml(tr('公告与版本检查'))}<span class="dw-cm-pill">${escHtml(tr('当前版本'))} V${escHtml(state.currentVersion)}</span></h3>
+            <div class="dw-cm-sub">${escHtml(tr('正在连接公告源，请稍候…'))}</div>
           </div>
-          <button type="button" class="dw-cm-x" data-cm-close title="取消">✕</button>
+          <button type="button" class="dw-cm-x" data-cm-close title="${escHtml(tr('取消'))}">✕</button>
         </div>
         <div class="dw-cm-loading">
           <span class="dw-cm-spin"></span>
-          <span>正在检查最新公告与版本更新（若离线或仓库暂未公开，数秒后自动显示离线提示）…</span>
+          <span>${escHtml(tr('正在检查最新公告与版本更新（若离线或仓库暂未公开，数秒后自动显示离线提示）…'))}</span>
         </div>
         <div class="dw-cm-foot" style="margin-top:16px">
-          <button type="button" class="dw-cm-act" data-cm-support>← 返回关于与支持</button>
-          <button type="button" class="dw-cm-act" data-cm-close>取消</button>
+          <button type="button" class="dw-cm-act" data-cm-support>${escHtml(tr('← 返回关于与支持'))}</button>
+          <button type="button" class="dw-cm-act" data-cm-close>${escHtml(tr('取消'))}</button>
         </div>
       </div>`;
     mask.addEventListener('click', (e) => {
@@ -272,42 +283,50 @@
   function openNoticeModal(notice, opts = {}) {
     ensureStyle();
     document.getElementById('dw_community_modal')?.remove();
+    const lang = getLang();
+    const loc = (notice && lang !== 'zh' && notice.i18n && (notice.i18n[lang] || notice.i18n.en)) || null;
+    const nTitle = loc?.title || (notice?.title ? tr(notice.title) : '');
+    const nBody = (loc?.body && loc.body.length) ? loc.body : (notice?.body || []).map(line => tr(line));
+    const nActions = (loc?.actions && loc.actions.length) ? loc.actions : (notice?.actions || []).map(a => ({ ...a, label: tr(a.label) }));
+
     const isOffline = !notice;
     const hasNewVer = Boolean(notice?.latestVersion && compareVer(notice.latestVersion, state.currentVersion) > 0);
     const pillHtml = hasNewVer
-      ? `<span class="dw-cm-pill warn">发现新版本 V${escHtml(notice.latestVersion)}</span>`
-      : `<span class="dw-cm-pill">当前版本 V${escHtml(state.currentVersion)}</span>`;
+      ? `<span class="dw-cm-pill warn">${escHtml(tr('发现新版本'))} V${escHtml(notice.latestVersion)}</span>`
+      : `<span class="dw-cm-pill">${escHtml(tr('当前版本'))} V${escHtml(state.currentVersion)}</span>`;
 
     const bodyHtml = isOffline
-      ? `<p>当前未能连接到公告源（可能处于离线或网络受限环境），软件本地全部功能可正常使用。</p>
-         <p style="color:#8ea1b5">你也可以随时前往 GitHub 仓库查看最新版本与更新日志。</p>`
-      : (notice.body || []).map(line => `<p>${escHtml(line)}</p>`).join('');
+      ? `<p>${escHtml(tr('当前未能连接到公告源（可能处于离线或网络受限环境），软件本地全部功能可正常使用。'))}</p>
+         <p style="color:#8ea1b5">${escHtml(tr('你也可以随时前往 GitHub 仓库查看最新版本与更新日志。'))}</p>`
+      : nBody.map(line => `<p>${escHtml(line)}</p>`).join('');
 
     const actions = isOffline
-      ? [{ label: '前往 GitHub Releases', url: RELEASES_URL }]
-      : (notice.actions && notice.actions.length ? notice.actions : (hasNewVer ? [{ label: '前往下载新版本', url: RELEASES_URL }] : []));
+      ? [{ label: tr('前往 GitHub Releases'), url: RELEASES_URL }]
+      : (nActions.length ? nActions : (hasNewVer ? [{ label: tr('前往下载新版本'), url: RELEASES_URL }] : []));
+
+    const subText = (notice?.publishedAt ? `${tr('发布日期：')}${notice.publishedAt} · ` : '') + tr('来自 二次元bug 的同步公告');
 
     const mask = document.createElement('div');
     mask.className = 'dw-cm-mask';
     mask.id = 'dw_community_modal';
     mask.innerHTML = `
-      <div class="dw-cm-card" role="dialog" aria-label="公告与版本更新">
+      <div class="dw-cm-card" role="dialog" aria-label="${escHtml(tr('公告与版本更新'))}">
         <div class="dw-cm-head">
           <div>
-            <h3 class="dw-cm-title">${escHtml(isOffline ? '公告与版本检查' : notice.title)}${pillHtml}</h3>
-            <div class="dw-cm-sub">${notice?.publishedAt ? `发布日期：${escHtml(notice.publishedAt)} · ` : ''}来自 二次元bug 的同步公告</div>
+            <h3 class="dw-cm-title">${escHtml(isOffline ? tr('公告与版本检查') : nTitle)}${pillHtml}</h3>
+            <div class="dw-cm-sub">${escHtml(subText)}</div>
           </div>
-          <button type="button" class="dw-cm-x" data-cm-close title="关闭">✕</button>
+          <button type="button" class="dw-cm-x" data-cm-close title="${escHtml(tr('关闭'))}">✕</button>
         </div>
 
         <div class="dw-cm-body">${bodyHtml}</div>
 
         <div class="dw-cm-foot">
           <div class="dw-cm-acts">
-            <button type="button" class="dw-cm-act" data-cm-support>☕ 关于与支持</button>
+            <button type="button" class="dw-cm-act" data-cm-support>${escHtml(tr('☕ 关于与支持'))}</button>
             ${actions.map(a => `<button type="button" class="dw-cm-act" data-cm-url="${escHtml(a.url)}">${escHtml(a.label)}</button>`).join('')}
           </div>
-          <button type="button" class="dw-cm-act primary" data-cm-ack>${notice ? '我知道了' : '关闭'}</button>
+          <button type="button" class="dw-cm-act primary" data-cm-ack>${escHtml(notice ? tr('我知道了') : tr('关闭'))}</button>
         </div>
       </div>`;
 
@@ -368,9 +387,9 @@
     if (!btn) return;
     btn.classList.toggle('unread', Boolean(state.unread));
     if (state.hasUpdate && state.notice?.latestVersion) {
-      btn.title = `发现新版本 V${state.notice.latestVersion} · 点击查看公告`;
+      btn.title = `${tr('发现新版本')} V${state.notice.latestVersion} · ${tr('查看官方公告与版本更新')}`;
     } else {
-      btn.title = '查看官方公告与版本更新';
+      btn.title = tr('查看官方公告与版本更新');
     }
   }
 
@@ -382,9 +401,12 @@
       if (next !== mh.textContent) mh.textContent = next;
     }
     if (document.title) {
+      const lang = getLang();
       let t = document.title.replace(/\bDCTW\b/g, 'DWB');
-      if (/^导演工作台\s+V[\d.]+$/i.test(t.trim())) {
+      if (lang === 'zh' && /^导演工作台\s+V[\d.]+$/i.test(t.trim())) {
         t = `导演工作台 · DWB V${ver}`;
+      } else if (lang !== 'zh' && /^导演工作台(?:\s*·\s*DWB)?\s+V[\d.]+$/i.test(t.trim())) {
+        t = `${tr('导演工作台')} · DWB V${ver}`;
       }
       if (t !== document.title) document.title = t;
     }
