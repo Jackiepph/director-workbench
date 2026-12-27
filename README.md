@@ -14,9 +14,10 @@
 ![License](https://img.shields.io/badge/License-Non--Commercial%20Open%20Source-f59e0b?style=flat-square)
 [![Bilibili](https://img.shields.io/badge/Bilibili-%E4%BA%8C%E6%AC%A1%E5%85%83bug-fb7299?style=flat-square)](https://space.bilibili.com/256773874)
 [![Promo](https://img.shields.io/badge/%E5%AE%98%E6%96%B9%E5%AE%A3%E4%BC%A0%E7%89%87-BV1LPU6zkEFi-00a1d6?style=flat-square)](https://www.bilibili.com/video/BV1LPU6zkEFi/)
+[![YouTube](https://img.shields.io/badge/YouTube%20Trailer-EN%201080p60-ff0000?style=flat-square&logo=youtube&logoColor=white)](https://youtu.be/Q3T2bKX34ks)
 ![QQ Group](https://img.shields.io/badge/QQ%20%E4%BA%A4%E6%B5%81%E7%BE%A4-1135832438-12b7f5?style=flat-square)
 
-[🎬 观看官方宣传片 (B站)](https://www.bilibili.com/video/BV1LPU6zkEFi/) · [📦 下载绿色免安装版 (Releases)](https://github.com/Jackiepph/director-workbench/releases) · [📺 作者 B 站主页](https://space.bilibili.com/256773874) · [🐛 反馈与建议 (Issues)](https://github.com/Jackiepph/director-workbench/issues) · [☕ 支持与交流](#-支持与交流)
+[🎬 观看官方宣传片 (B站)](https://www.bilibili.com/video/BV1LPU6zkEFi/) · [▶️ YouTube 英文宣传片](https://youtu.be/Q3T2bKX34ks) · [📦 下载绿色免安装版 (Releases)](https://github.com/Jackiepph/director-workbench/releases) · [📺 作者 B 站主页](https://space.bilibili.com/256773874) · [🐛 反馈与建议 (Issues)](https://github.com/Jackiepph/director-workbench/issues) · [☕ 支持与交流](#-支持与交流)
 
 <br/>
 

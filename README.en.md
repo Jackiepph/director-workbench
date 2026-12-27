@@ -13,18 +13,18 @@
 ![Platform](https://img.shields.io/badge/Platform-Windows%20x64%20%28Electron%2033%29-0ea5e9?style=flat-square)
 ![UI Languages](https://img.shields.io/badge/UI-EN%20%7C%20ZH%20%7C%20JA%20%7C%20KO-8b5cf6?style=flat-square)
 ![License](https://img.shields.io/badge/License-Non--Commercial%20Open%20Source-f59e0b?style=flat-square)
+[![YouTube Trailer](https://img.shields.io/badge/Official%20Trailer-YouTube-ff0000?style=flat-square&logo=youtube&logoColor=white)](https://youtu.be/Q3T2bKX34ks)
 [![Bilibili](https://img.shields.io/badge/Bilibili-%E4%BA%8C%E6%AC%A1%E5%85%83bug-fb7299?style=flat-square)](https://space.bilibili.com/256773874)
-[![Promo](https://img.shields.io/badge/Official%20Trailer-Bilibili-00a1d6?style=flat-square)](https://www.bilibili.com/video/BV1LPU6zkEFi/)
 
-[📦 Download Portable Build (Releases)](https://github.com/Jackiepph/director-workbench/releases) · [🎬 Watch Official Trailer](https://www.bilibili.com/video/BV1LPU6zkEFi/) · [🐛 Issues & Feedback](https://github.com/Jackiepph/director-workbench/issues) · [🌐 Switch UI to English](#-quick-start)
+[🎬 Watch Official Trailer (YouTube)](https://youtu.be/Q3T2bKX34ks) · [📦 Download Portable Build (Releases)](https://github.com/Jackiepph/director-workbench/releases) · [📺 Bilibili (CN)](https://www.bilibili.com/video/BV1LPU6zkEFi/) · [🐛 Issues & Feedback](https://github.com/Jackiepph/director-workbench/issues) · [🌐 Switch UI to English](#-quick-start)
 
 <br/>
 
-<a href="https://github.com/Jackiepph/director-workbench/releases">
-  <img src="docs/assets/showcase_01_hero.jpg" width="100%" alt="Director Workbench Project Overview" />
+<a href="https://youtu.be/Q3T2bKX34ks">
+  <img src="docs/assets/showcase_01_hero.jpg" width="100%" alt="Director Workbench Project Overview — Click to Watch Official YouTube Trailer" />
 </a>
 
-<sub>Built-in 4-language UI (<b>English / 简体中文 / 日本語 / 한국어</b>) · 100% Local-First · Bring Your Own API Key (BYOK) · Forever Free & Open Source</sub>
+<sub>👆 Click the image above to watch the <b>3-minute Official Trailer on YouTube (1080p 60fps · English Edition)</b> · Built-in 4-language UI (<b>English / 简体中文 / 日本語 / 한국어</b>) · 100% Local-First · BYOK · Forever Free & Open Source</sub>
 
 </div>
 
@@ -216,6 +216,7 @@ Licensed under **PolyForm-Noncommercial-1.0.0** (see [LICENSE](./LICENSE)):
 ## ☕ Links & Community
 
 - **Author**: 二次元bug (Jackiepph) — Animation Director
+- **YouTube Official Trailer (EN)**: https://youtu.be/Q3T2bKX34ks
 - **GitHub Releases**: https://github.com/Jackiepph/director-workbench/releases
 - **Issues & Feature Requests**: https://github.com/Jackiepph/director-workbench/issues
 - **Bilibili Channel**: https://space.bilibili.com/256773874
