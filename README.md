@@ -7,6 +7,8 @@
 **把导演的思维，写成自己的工具。**  
 *Full-Pipeline AI Film & Animation Workbench — Crafted by an Animation Director*
 
+**🇨🇳 简体中文** · [🇺🇸 English](./README.en.md)
+
 ![Version](https://img.shields.io/badge/Version-V1.37-2ee6c8?style=flat-square)
 ![Platform](https://img.shields.io/badge/Platform-Windows%20x64%20%28Electron%2033%29-0ea5e9?style=flat-square)
 ![License](https://img.shields.io/badge/License-Non--Commercial%20Open%20Source-f59e0b?style=flat-square)
