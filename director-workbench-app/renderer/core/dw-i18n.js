@@ -1413,6 +1413,157 @@
     '复制当前编辑区提示词': ['Copy editor prompt', '編集中のプロンプトをコピー', '현재 편집기 프롬프트 복사'],
     '载入完整七段式 v2.0 导演改稿/扩写系统指令': ['Load full 7-Part v2.0 director rewrite system prompt', '完全版 7部構成 v2.0 リライト指示を読込', '7단 v2.0 감독 리라이트 시스템 지침 불러오기'],
     '切换回精简通用影视提示词润色规则': ['Switch back to concise general film polish rules', '汎用映像リライト規則に戻す', '간결한 범용 영상 프롬프트 다듬기 규칙으로 전환'],
+
+    // ===== API 设置（6个标签页 + 编辑弹窗） / 首选项 API与模型 / 全局日历 / API 用量 / 存储 / 独立窗口全补齐 =====
+    'API 设置': ['API Settings', 'API 設定', 'API 설정'],
+    '服务商': ['Providers', 'プロバイダー', '프로바이더'],
+    'Agent 实例': ['Agent Instances', 'Agent インスタンス', 'Agent 인스턴스'],
+    '路由表': ['Routing', 'ルーティング', '라우팅 테이블'],
+    '调用诊断': ['Diagnostics', '接続診断', '호출 진단'],
+    '预审规则': ['Pre-review Rules', '事前審査ルール', '사전 검토 규칙'],
+    '连接测试': ['Test All', '接続テスト', '연결 테스트'],
+    '＋ 添加 Provider': ['+ Add Provider', '＋ プロバイダー追加', '＋ 프로바이더 추가'],
+    '+ 添加 Provider': ['+ Add Provider', '＋ プロバイダー追加', '＋ 프로바이더 추가'],
+    '测试': ['Test', 'テスト', '테스트'],
+    '图像': ['Image', '画像', '이미지'],
+    'OpenAI 兼容': ['OpenAI Compatible', 'OpenAI 互換', 'OpenAI 호환'],
+    'Legnext 专用': ['Legnext Dedicated', 'Legnext 専用', 'Legnext 전용'],
+    '连接失败': ['Connection Failed', '接続失敗', '연결 실패'],
+    'DeepSeek 主账号': ['DeepSeek Primary', 'DeepSeek メイン', 'DeepSeek 기본 계정'],
+    '快速网关（示例）': ['Fast Gateway (Sample)', '高速ゲートウェイ（例）', '고속 게이트웨이 (예시)'],
+    '本地 Ollama': ['Local Ollama', 'ローカル Ollama', '로컬 Ollama'],
+    'Anthropic（示例）': ['Anthropic (Sample)', 'Anthropic（例）', 'Anthropic (예시)'],
+    'claude-示例模型': ['claude-sample-model', 'claude-サンプルモデル', 'claude-예시모델'],
+    'Gemini（示例）': ['Gemini (Sample)', 'Gemini（例）', 'Gemini (예시)'],
+    'gemini-示例模型': ['gemini-sample-model', 'gemini-サンプルモデル', 'gemini-예시모델'],
+    '视频网关（示例）': ['Video Gateway (Sample)', '動画ゲートウェイ（例）', '비디오 게이트웨이 (예시)'],
+    '剧本 AI 排版': ['Script AI Formatting', '脚本 AI 整形', '대본 AI 서식 정리'],
+    '剧本润色': ['Script Polish', '脚本ブラッシュアップ', '대본 윤문'],
+    '拆分分镜头脚本': ['Split into Shot Script', 'コンテ台本へ分解', '콘티 대본으로 분할'],
+    '从分镜提取资产': ['Extract Assets from Shots', 'コンテからアセット抽出', '콘티에서 에셋 추출'],
+    '生成资产描述': ['Generate Asset Description', 'アセット説明を生成', '에셋 설명 생성'],
+    '智能生成 · 提示词润色': ['Smart Gen · Prompt Polish', 'スマート生成 · プロンプト調整', '스마트 생성 · 프롬프트 다듬기'],
+    '智能生成 · 节拍建议': ['Smart Gen · Beat Suggestions', 'スマート生成 · ビート提案', '스마트 생성 · 비트 제안'],
+    '生成窗口 · AI Rewrite': ['Gen Window · AI Rewrite', '生成ウィンドウ · AIリライト', '생성 창 · AI 리라이트'],
+    '导演 Agent 对话': ['Director Agent Chat', '監督 Agent チャット', '감독 Agent 대화'],
+    'List · 文本生成': ['List · Text Gen', 'リスト · テキスト生成', '목록 · 텍스트 생성'],
+    'Canvas · 文本生成': ['Canvas · Text Gen', 'キャンバス · テキスト生成', '캔버스 · 텍스트 생성'],
+    'List · 图像生成': ['List · Image Gen', 'リスト · 画像生成', '목록 · 이미지 생성'],
+    'Canvas · 图像生成': ['Canvas · Image Gen', 'キャンバス · 画像生成', '캔버스 · 이미지 생성'],
+    'List · 视频生成': ['List · Video Gen', 'リスト · 動画生成', '목록 · 영상 생성'],
+    'Canvas · 视频生成': ['Canvas · Video Gen', 'キャンバス · 動画生成', '캔버스 · 영상 생성'],
+    'List · 音频生成': ['List · Audio Gen', 'リスト · 音声生成', '목록 · 오디오 생성'],
+    'Canvas · 音频生成': ['Canvas · Audio Gen', 'キャンバス · 音声生成', '캔버스 · 오디오 생성'],
+    '项目进度、跨环节协调与软件操作': ['Project progress, cross-stage coordination & app actions', '進捗管理・工程間連携・アプリ操作', '프로젝트 진행, 단계 간 조율 및 앱 작업'],
+    '环节助手': ['Stage Assistant', '工程アシスタント', '단계 어시스턴트'],
+    '当前环节及卡片内容': ['Current stage and card contents', '現在の工程とカード内容', '현재 단계 및 카드 내용'],
+    '预审助手': ['Pre-review Assistant', '事前審査アシスタント', '사전 검토 어시스턴트'],
+    '依据当前环节规则检查提交版本': ['Checks submissions against active stage rules', '工程ルールに基づき提出版を検査', '현재 단계 규칙에 따라 제출 버전 검사'],
+    '整个项目库的进度、待办与工作台操作': ['Workspace-wide progress, to-dos & actions', 'ライブラリ全体の進捗・課題・操作', '전체 라이브러리 진행 상황, 할 일 및 작업'],
+    '最近连接测试': ['Recent Connection Tests', '最近の接続テスト', '최근 연결 테스트'],
+    '尚无测试记录。可在服务商卡片点击「测试」。': ['No test logs yet. Click “Test” on any provider card.', 'テスト履歴なし。プロバイダーの「テスト」を実行してください。', '테스트 기록이 없습니다. 프로바이더 카드에서 「테스트」를 클릭하세요.'],
+    '模型回退记录': ['Model Fallback Log', 'モデル切替履歴', '모델 폴백 기록'],
+    '尚无切换到备用模型的记录。': ['No fallback events recorded yet.', '予備モデルへの切替記録はありません。', '예비 모델 전환 기록이 없습니다.'],
+    '提交 Agent 预审时，会使用对应环节的规则。': ['Stage-specific rules are applied when submitting for Agent pre-review.', 'Agent 事前審査では各工程のルールが適用されます。', 'Agent 사전 검토 제출 시 해당 단계의 규칙이 적용됩니다.'],
+    '编辑预审规则': ['Edit Pre-review Rules', '事前審査ルールを編集', '사전 검토 규칙 편집'],
+    '当前规则': ['Active Rules', '現在のルール', '현재 규칙'],
+    '检查创意卡是否有清晰的一句话梗概、核心冲突与情绪目标；是否与参考素材方向一致；有无明显自相矛盾。': ['Check idea cards for a clear logline, core conflict, emotional goal, reference alignment, and consistency.', 'アイデアの一行要約・核となる葛藤・感情目標・参考素材との整合性を確認。', '아이디어 카드의 한 줄 로그라인, 핵심 갈등, 감정 목표 및 참고 소재 일관성을 점검.'],
+    '检查导演意图是否可执行：视觉/听觉风格、节奏、必须保留与禁止事项是否写清；是否能指导下游剧本与分镜。': ['Check whether Director Intent is actionable: visual/audio tone, pacing, must-keeps, guardrails, and downstream clarity.', '演出意図の実行性（映像/音響トーン・テンポ・必須/禁止事項）を確認。', '연출 의도의 실행 가능성(시청각 스타일, 템포, 필수/금지 사항)을 점검.'],
+    '检查剧本：场次完整、人物动机清楚、对白可演；是否落实导演意图；动作与情绪是否可拍。': ['Check script completeness, clear character motivation, playable dialogue, alignment with Director Intent, and filmable beats.', '脚本のシーン構成・動機・セリフ・演出意図の反映と撮影可能性を確認。', '대본의 씬 구성, 인물 동기, 대사 연기성 및 연출 의도 반영 여부를 점검.'],
+    '检查分镜头脚本：镜号连续、景别/运镜合理、与剧本场次对应；动作与轴线是否交代清楚。': ['Check shot script numbering, framing/camera moves, scene alignment, action clarity, and 180-degree axis continuity.', 'コンテ台本のカット番号・サイズ/カメラワーク・脚本対応・視線軸を確認。', '콘티 대본의 샷 번호, 샷 사이즈/카메라워크, 대본 대응 및 시선축을 점검.'],
+    '检查资产卡：锚定特征是否可复现、版本与来源是否齐全；与人物小传/场景设定是否一致；有无缺关键字段。': ['Check asset cards for reproducible locked traits, complete versions/sources, bio/setting consistency, and required fields.', 'アセットの固定特徴・バージョン・出典・設定整合性・必須項目を確認。', '에셋 카드의 고정 특성 재현성, 버전/출처, 설정 일관성 및 필수 항목을 점검.'],
+    '检查故事板：与剧本场次顺序一致、must_preserve 是否保留、相邻格轴线/光感是否冲突。': ['Check storyboard scene order, must_preserve constraints, and continuity of axis & lighting across adjacent frames.', '絵コンテのシーン順・必須維持要素・隣接コマの軸線と光感を確認。', '스토리보드의 씬 순서, 필수 유지 요소, 인접 컷 축선 및 조명 일관성을 점검.'],
+    '检查镜头卡：继承故事板机位与资产引用；视频版本与对白对位是否合理。': ['Check shot cards inherit storyboard camera & asset links, and verify video takes align with dialogue timing.', 'カットカードのカメラ/アセット継承と動画テイク・セリフ同期を確認。', '샷 카드의 카메라·에셋 상속 및 영상 테이크와 대사 싱크를 점검.'],
+    '检查成片：成片版本、音画同步、交付规格是否满足；与上游选用镜头是否对应。': ['Check final cut version, A/V sync, delivery specs, and correspondence with selected upstream shots.', '完成版のバージョン・音画同期・納品仕様・上流採用カットとの一致を確認。', '최종본 버전, 음화 싱크, 납품 규격 및 상위 채택 샷 일치 여부를 점검.'],
+    '检查外部平台导入：来源平台、文件归属、是否已正确分配到镜头卡；待分配是否积压。': ['Check external imports for source platform, file ownership, shot card assignment, and unassigned backlog.', '外部取込の元サイト・ファイル帰属・カット割当・未割当滞留を確認。', '외부 플랫폼 가져오기의 출처, 파일 귀속, 샷 배정 및 미배정 누적을 점검.'],
+    '协议': ['Protocol', 'プロトコル', '프로토콜'],
+    '模态': ['Modality', 'モダリティ', '모달리티'],
+    '模型列表（逗号或顿号分隔）': ['Models (comma-separated)', 'モデル一覧（カンマ区切り）', '모델 목록 (쉼표로 구분)'],
+    'API 模型名：': ['API model IDs:', 'API モデル名：', 'API 모델명:'],
+    '（产品 DeepSeek-V4.1-Flash-1017）、': [' (DeepSeek-V4.1-Flash-1017), ', '（DeepSeek-V4.1-Flash-1017）、', ' (DeepSeek-V4.1-Flash-1017), '],
+    '。填写展示名也会在发送时自动映射。': ['. Display names are mapped automatically on send.', '。表示名を入力しても送信時に自動変換されます。', '. 표시 이름을 입력해도 전송 시 자동 매핑됩니다.'],
+    'API Key · 已保存：': ['API Key · Saved:', 'API Key · 保存済：', 'API Key · 저장됨:'],
+    '空': ['Empty', '未設定', '비어 있음'],
+    '密钥只写入本机 localStorage，不会出现在表格明文中。OpenAI 兼容地址请带 /v1（若服务商要求）。': ['Keys are stored only in local storage and never shown in plain text. Include /v1 in OpenAI-compatible Base URLs if required.', 'キーはローカルのみに保存され平文表示されません。OpenAI互換URLは必要に応じて /v1 を含めてください。', '키는 로컬에만 저장되며 표에 평문 노출되지 않습니다. OpenAI 호환 주소는 필요 시 /v1을 포함하세요.'],
+    '如 my_openai': ['e.g. my_openai', '例: my_openai', '예: my_openai'],
+    '如 我的 OpenAI': ['e.g. My OpenAI', '例: My OpenAI', '예: 내 OpenAI'],
+    '请填写服务商的密钥': ['Enter your provider API key', 'プロバイダーの API キーを入力', '프로바이더 API 키를 입력하세요'],
+    '填写 API Key': ['Enter API Key', 'API Key を入力', 'API Key 입력'],
+    // Preferences -> API & Models (LLM Kill Switch & Default Models)
+    '管理服务商与功能模型': ['Manage Providers & Feature Models', 'プロバイダーと機能モデルを管理', '프로바이더 및 기능 모델 관리'],
+    '允许语言大模型调用': ['Allow Language LLM Calls', '言語 LLM の呼び出しを許可', '언어 LLM 호출 허용'],
+    '总开关（默认开启）。': ['Master switch (default ON).', 'マスタースイッチ（既定オン）。', '마스터 스위치 (기본 켜짐).'],
+    '· 启动：即使开启也不会自动打 deepseek；只有你点击 AI改写 / Agent 发送 / 生成 等按钮才放行一次。': ['· On launch: Never calls LLM automatically; runs only once per explicit click on AI Rewrite / Agent Send / Generate.', '· 起動時：オンでも自動通信せず、AIリライト・Agent送信・生成をクリックした時のみ1回実行します。', '· 시작 시: 켜져 있어도 자동 호출하지 않으며, AI 리라이트 / Agent 전송 / 생성 클릭 시에만 1회 허용됩니다.'],
+    '· 退出：切断进行中的语言请求并清空放行令牌，避免后台继续消耗。': ['· On exit: Aborts in-flight LLM requests and clears approval tokens to prevent background usage.', '· 終了時：進行中のリクエストを中断し許可トークンを破棄してバックグラウンド消費を防ぎます。', '· 종료 시: 진행 중인 언어 요청을 중단하고 허용 토큰을 비워 백그라운드 소모를 방지합니다.'],
+    '关闭后硬拦截所有 chat/completions。图片 / 视频 / 音频生成不受影响。': ['When OFF, all chat/completions are blocked. Image / Video / Audio generation is unaffected.', 'オフ時はすべての chat/completions を遮断します（画像・動画・音声生成には影響しません）。', '끄면 모든 chat/completions 호출이 차단됩니다. 이미지 / 영상 / 오디오 생성은 영향받지 않습니다.'],
+    '已开启 · 仍须点击生成/发送才会请求': ['Enabled · Only calls when you click Generate / Send', '有効 · 生成/送信をクリックした時のみ通信', '켜짐 · 생성/전송 클릭 시에만 요청'],
+    '已关闭 · 语言 LLM 全部拦截': ['Disabled · All language LLM calls blocked', '無効 · 言語 LLM 呼び出しを全遮断', '꺼짐 · 언어 LLM 호출 전체 차단'],
+    '今日拦截': ['Blocked Today', '本日の遮断', '오늘 차단'],
+    '次 · 放行调用见「API 用量」': [' · See “API Usage” for allowed calls', '件 · 許可履歴は「API 使用量」を参照', '회 · 허용 호출은 「API 사용량」 참조'],
+    '全部环节': ['All Stages', '全工程', '모든 단계'],
+    '文本生成': ['Text Gen', 'テキスト生成', '텍스트 생성'],
+    '图像生成': ['Image Gen', '画像生成', '이미지 생성'],
+    '视频生成': ['Video Gen', '動画生成', '영상 생성'],
+    '音频生成': ['Audio Gen', '音声生成', '오디오 생성'],
+    '生成窗口': ['Gen Window', '生成ウィンドウ', '생성 창'],
+    '默认模型': ['Default Models', '既定モデル', '기본 모델'],
+    '只给建议，不会自动删除 · 冷存储保留路径记录 · 历史永远不可删': ['Suggestions only — nothing auto-deleted · Cold storage preserves path records · History is never deleted', '提案のみ（自動削除なし）· コールド保存はパス保持 · 履歴は永久保持', '권장 사항만 표시 (자동 삭제 없음) · 콜드 스토리지 경로 유지 · 기록 영구 보존'],
+    '拖动调整宽度（180–420）· 双击复位 232px': ['Drag to resize (180–420) · Double-click to reset (232px)', 'ドラッグで幅調整（180–420）· ダブルクリックで初期化', '드래그하여 너비 조절 (180–420) · 더블클릭 초기화'],
+    // Global Calendar
+    '所有项目与创意': ['All Projects & Ideas', '全プロジェクト＆アイデア', '모든 프로젝트 및 아이디어'],
+    '今天': ['Today', '今日', '오늘'],
+    '月': ['Month', '月', '월'],
+    '周': ['Week', '週', '주'],
+    '日': ['Day', '日', '일'],
+    '添加里程碑': ['+ Milestone', 'マイルストーン追加', '마일스톤 추가'],
+    '项目筛选': ['Filter by Project', 'プロジェクト絞り込み', '프로젝트 필터'],
+    '显示全部': ['Show All', 'すべて表示', '모두 표시'],
+    '事件类型': ['Event Types', 'イベント種別', '이벤트 유형'],
+    '创意记录': ['Idea Note', 'アイデア記録', '아이디어 기록'],
+    '孵化': ['Incubated', 'プロジェクト化', '프로젝트 전환'],
+    '版本生成': ['Version Generated', 'バージョン生成', '버전 생성'],
+    '版本上传': ['Version Uploaded', 'バージョン登録', '버전 업로드'],
+    '待重审产生': ['Marked Stale', '再審査発生', '재검토 발생'],
+    '里程碑': ['Milestone', 'マイルストーン', '마일스톤'],
+    'Agent 预审（过程）': ['Agent Pre-review (Process)', 'Agent 事前審査（工程）', 'Agent 사전 검토 (과정)'],
+    '↕ 排序（过程）': ['↕ Reorder (Process)', '↕ 並び替え（工程）', '↕ 정렬 (과정)'],
+    '过程类事件（Agent 预审、排序）默认隐藏，可勾选显示。颜色 = 项目。点击事件跳到对应卡片 / 环节。里程碑由你手动添加。': ['Process events (Agent pre-review, reorder) are hidden by default. Color = Project. Click any event to jump to its card/stage.', '工程イベントは既定で非表示。色＝プロジェクト。クリックで該当カードへ移動。マイルストーンは手動追加。', '과정 이벤트(사전 검토·정렬)는 기본 숨김입니다. 색상 = 프로젝트. 클릭 시 해당 카드/단계로 이동합니다.'],
+    '周一': ['Mon', '月', '월'],
+    '周二': ['Tue', '火', '화'],
+    '周三': ['Wed', '水', '수'],
+    '周四': ['Thu', '木', '목'],
+    '周五': ['Fri', '金', '금'],
+    '周六': ['Sat', '土', '토'],
+    '周日': ['Sun', '日', '일'],
+    '终版定稿': ['Final Master', '最終確定版', '최종 확정본'],
+    '本地文件夹': ['Local Folder', 'ローカルフォルダ', '로컬 폴더'],
+    '单击查看项目日程，双击打开项目': ['Click to filter project schedule; double-click to open project', 'クリックで日程表示、ダブルクリックで開く', '클릭하여 일정 보기, 더블클릭하여 프로젝트 열기'],
+    // API Usage Dashboard
+    '本地仪表盘': ['Local Dashboard', 'ローカルダッシュボード', '로컬 대시보드'],
+    '本地统计 · 仅记录本机允许放行的 API 调用（含 chat/completions）。不上传、不替代服务商控制台。': ['Local stats · Logs allowed local API calls only. Never uploaded; does not replace provider billing.', 'ローカル統計 · 本機で許可されたAPI呼出のみ記録。送信なし・公式請求の代替ではありません。', '로컬 통계 · 이 PC에서 허용된 API 호출만 기록합니다. 외부 전송 없음.'],
+    '本地统计 · 记录本机每次放行/拦截的 API 调用（功能 / 环节 / 按钮 / 时段）。不上传、不替代服务商控制台账单。': ['Local stats · Logs allowed & blocked API calls (feature / stage / trigger / hour). Local only.', 'ローカル統計 · 許可/遮断されたAPI呼出を機能・工程・時間帯別に記録。ローカル限定。', '로컬 통계 · 허용/차단된 API 호출(기능/단계/버튼/시간대)을 로컬에만 기록합니다.'],
+    '今日 Token': ['Tokens Today', '本日の Token', '오늘 토큰'],
+    '本会话': ['This Session', '今セッション', '현재 세션'],
+    '近7日合计': ['Last 7 Days', '直近7日合計', '최근 7일 합계'],
+    '日期': ['Date', '日付', '날짜'],
+    '次数': ['Calls', '回数', '횟수'],
+    '输入': ['Input', '入力', '입력'],
+    '输出': ['Output', '出力', '출력'],
+    '合计': ['Total', '合計', '합계'],
+    '功能': ['Feature', '機能', '기능'],
+    '今日尚无记录': ['No records today', '本日の記録なし', '오늘 기록 없음'],
+    '最近调用': ['Recent Calls', '最近の呼び出し', '최근 호출'],
+    '暂无调用': ['No calls yet', '呼び出しなし', '호출 없음'],
+    '清除今日本地记录': ['Clear Today’s Local Log', '本日のローカル記録を消去', '오늘 로컬 기록 지우기'],
+    '按时段（小时桶）': ['By Hour', '時間帯別', '시간대별'],
+    '时段': ['Hour', '時間帯', '시간대'],
+    '合计 Token': ['Total Tokens', '合計 Token', '합계 토큰'],
+    '无时段数据': ['No hourly data', '時間帯データなし', '시간대 데이터 없음'],
+    '每一次调用': ['Every Call', '各呼び出し', '개별 호출'],
+    'AI 改写时使用的系统规则': ['System instructions used for AI Rewrite', 'AIリライトに使用するシステム規則', 'AI 리라이트에 사용할 시스템 규칙'],
+    // Standalone Windows (Manager / Hist / Diff / Prompt)
+    '上一个（←）': ['Previous (←)', '前へ（←）', '이전 (←)'],
+    '下一个（→）': ['Next (→)', '次へ（→）', '다음 (→)'],
     '＋ 新增音轨': ['+ Audio Track', '＋ 音声トラック', '＋ 오디오 트랙'],
     '新增音轨': ['Add Audio Track', '音声トラック追加', '오디오 트랙 추가'],
     '‹ 上镜': ['‹ Prev', '‹ 前へ', '‹ 이전'],
@@ -1538,7 +1689,7 @@
     }
     if ((m = trimmed.match(/^(.+?)\s*·\s*(\d\d)\s+(.+)$/))) {
       const st = DICT[m[2] + ' ' + m[3]]?.[idx];
-      if (st) return m[1] + ' · ' + st;
+      if (st) return (DICT[m[1].trim()]?.[idx] || m[1]) + ' · ' + st;
     }
     if ((m = trimmed.match(/^每行\s*自适应/))) {
       return trimmed.replace('每行 自适应', ['Per row: Auto', '1行: 自動', '행당: 자동'][idx]);
@@ -1819,12 +1970,33 @@
     if ((m = trimmed.match(/^Review Mode\s*·\s*单击右侧详情，双击放大.*每行\s*(\d+)\s*格$/))) {
       return [`Review Mode · Click details, double-click zoom · ←/→ browse · Enter fullscreen · ${m[1]}/row`, `レビューモード · クリックで詳細、ダブルクリックで拡大 · 1行 ${m[1]} コマ`, `검토 모드 · 클릭 상세, 더블클릭 확대 · ←/→ 이동 · 행당 ${m[1]}열`][idx];
     }
-    // Status bar breadcrumb: "Project / 04 资产 / 角色" or "Project / 06 镜头卡"
+    if ((m = trimmed.match(/^编辑\s*Provider\s*·\s*(.+)$/))) {
+      return [`Edit Provider · ${m[1]}`, `プロバイダー編集 · ${m[1]}`, `프로바이더 편집 · ${m[1]}`][idx];
+    }
+    if ((m = trimmed.match(/^当前默认[:：]\s*(.+)$/))) {
+      return [`Default: ${m[1]}`, `現在の既定：${m[1]}`, `현재 기본값: ${m[1]}`][idx];
+    }
+    if ((m = trimmed.match(/^(\d{4})\s*年\s*(\d{1,2})\s*月$/))) {
+      const enMonths = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      return [`${enMonths[(+m[2] - 1) % 12] || m[2]} ${m[1]}`, `${m[1]}年 ${m[2]}月`, `${m[1]}년 ${m[2]}월`][idx];
+    }
+    if ((m = trimmed.match(/^(\d+)\s*个事件$/))) {
+      return [`${m[1]} events`, `${m[1]} 件のイベント`, `이벤트 ${m[1]}건`][idx];
+    }
+    if ((m = trimmed.match(/^\+(\d+)\s*更多$/))) {
+      return [`+${m[1]} more`, `+${m[1]} 件`, `+${m[1]}개 더보기`][idx];
+    }
+    if ((m = trimmed.match(/^·\s*(.+)$/))) {
+      const sub = translateText(m[1], lang);
+      if (sub !== m[1]) return '· ' + sub;
+    }
+    // Status bar breadcrumb: "Project / 04 资产 / 角色" or "API 设置 / 04 Assets / Characters"
     if ((m = trimmed.match(/^(.+?)\s*\/\s*(\d\d)\s+([^/]+?)(?:\s*\/\s*(.+))?$/))) {
       const stKey = m[2] + ' ' + m[3].trim();
       const st = DICT[stKey]?.[idx] || (m[2] + ' ' + (DICT[m[3].trim()]?.[idx] || m[3].trim()));
       const grp = m[4] ? (DICT[m[4].trim()]?.[idx] || m[4].trim()) : '';
-      const proj = m[1].trim() === '雾港' && idx >= 0 ? (['Workspace', 'ワークスペース', '워크스페이스'][idx]) : m[1].trim();
+      const rawLead = m[1].trim();
+      const proj = rawLead === '雾港' ? (['Workspace', 'ワークスペース', '워크스페이스'][idx]) : translateText(rawLead, lang);
       return grp ? `${proj} / ${st} / ${grp}` : `${proj} / ${st}`;
     }
     if (trimmed.includes(' · ')) {

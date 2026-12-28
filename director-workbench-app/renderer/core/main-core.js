@@ -42334,14 +42334,14 @@ function ensureKillSwitchPrefs836(body){
     box.style.cssText='margin:0 0 16px;padding:14px 14px 12px;border:2px solid #2dd4bf;border-radius:10px;background:rgba(45,212,191,.10);box-shadow:0 0 0 1px rgba(45,212,191,.25)';
     const on=langLlmEnabled836();
     box.innerHTML='<div style="font-weight:800;font-size:14px;margin-bottom:6px;color:#2dd4bf">允许语言大模型调用</div>'
-      +'<div class="dim tiny" style="margin-bottom:10px;line-height:1.5">总开关（默认<strong>开启</strong>）。'
-      +'<br/>· <b>启动</b>：即使开启也不会自动打 deepseek；只有你点击 AI改写 / Agent 发送 / 生成 等按钮才放行一次。'
-      +'<br/>· <b>退出</b>：切断进行中的语言请求并清空放行令牌，避免后台继续消耗。'
-      +'<br/>关闭后硬拦截所有 chat/completions。图片 / 视频 / 音频生成不受影响。</div>'
+      +'<div class="dim tiny" style="margin-bottom:10px;line-height:1.5"><span>总开关（默认开启）。</span>'
+      +'<br/><span>· 启动：即使开启也不会自动打 deepseek；只有你点击 AI改写 / Agent 发送 / 生成 等按钮才放行一次。</span>'
+      +'<br/><span>· 退出：切断进行中的语言请求并清空放行令牌，避免后台继续消耗。</span>'
+      +'<br/><span>关闭后硬拦截所有 chat/completions。图片 / 视频 / 音频生成不受影响。</span></div>'
       +'<label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13px">'
       +'<input type="checkbox" id="dw_llm_ks_cb836" '+(on?'checked':'')+' style="width:18px;height:18px"/>'
       +'<span id="dw_llm_ks_lab836">'+(on?'已开启 · 仍须点击生成/发送才会请求':'已关闭 · 语言 LLM 全部拦截')+'</span></label>'
-      +'<div class="dim tiny" style="margin-top:8px">今日拦截 <b id="dw_llm_ks_blk836">0</b> 次 · 放行调用见「API 用量」</div>';
+      +'<div class="dim tiny" style="margin-top:8px"><span>今日拦截</span> <b id="dw_llm_ks_blk836">0</b> <span>次 · 放行调用见「API 用量」</span></div>';
     /* TOP of section — before sec-h */
     const sec=body.querySelector('.sec-h');
     if(sec && sec.parentNode) sec.parentNode.insertBefore(box, sec);
@@ -49078,14 +49078,19 @@ try{(function(){
   var V=(q&&q.get('v'))||''; if(!V){ try{ var m=String(document.title||'').match(/v(\d+\.\d+\.\d+)/); if(m) V=m[1]; }catch(_){} }
   if(!V) return;
   var mode=((q&&q.get('mode'))||'form').toLowerCase();
-  var WANT='导演工作台 · DWB V'+V;
+  function wantTitle174(){
+    var lang = 'zh';
+    try{ lang = (window.DW_I18N && window.DW_I18N.getLang && window.DW_I18N.getLang()) || localStorage.getItem('dw_lang') || 'zh'; }catch(_){}
+    return (lang === 'zh' ? '导演工作台' : 'Director Workbench') + ' · DWB V' + V;
+  }
+  var WANT = wantTitle174();
   window.__DW_APP_VERSION__=V; window.__DW_TITLE_OWNER174__=WANT;
   var TD=Object.getOwnPropertyDescriptor(Document.prototype,'title');
   if(TD&&TD.set){
     Object.defineProperty(document,'title',{configurable:false,enumerable:true,
       get:function(){ return TD.get.call(document); },
-      set:function(){ if(TD.get.call(document)!==WANT) TD.set.call(document,WANT); }});
-    TD.set.call(document,WANT);
+      set:function(){ var w=wantTitle174(); if(TD.get.call(document)!==w) TD.set.call(document,w); }});
+    TD.set.call(document,wantTitle174());
   }
   var IDS=[];
   var TC=Object.getOwnPropertyDescriptor(Node.prototype,'textContent'),IH=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML'),IT=Object.getOwnPropertyDescriptor(HTMLElement.prototype,'innerText');
